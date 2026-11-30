@@ -47,14 +47,34 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
+
+  /* ========================================================
+     4-POINT GRID SYSTEM SPACING TOKENS (Multiples of 4px)
+     ======================================================== */
+  --space-0: 0px;
+  --space-1: 4px;   /* 0.25rem */
+  --space-2: 8px;   /* 0.5rem  */
+  --space-3: 12px;  /* 0.75rem */
+  --space-4: 16px;  /* 1rem    */
+  --space-5: 20px;  /* 1.25rem */
+  --space-6: 24px;  /* 1.5rem  */
+  --space-7: 28px;  /* 1.75rem */
+  --space-8: 32px;  /* 2rem    */
+  --space-9: 36px;  /* 2.25rem */
+  --space-10: 40px; /* 2.5rem  */
+  --space-11: 44px; /* 2.75rem */
+  --space-12: 48px; /* 3rem    */
+  --space-14: 56px; /* 3.5rem  */
+  --space-16: 64px; /* 4rem    */
+  --space-20: 80px; /* 5rem    */
   
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --shadow-sm: 0 1px 3px rgba(4, 42, 78, 0.05);
   --shadow-md: 0 4px 14px rgba(4, 42, 78, 0.08);
   --shadow-lg: 0 12px 32px rgba(4, 42, 78, 0.12);
-  --header-height: 54px;
+  --header-height: 56px;
   --sidebar-width: 220px;
-  --todo-sidebar-width: 310px;
+  --todo-sidebar-width: 312px;
 }
 
 * {
@@ -189,7 +209,7 @@ button:active {
   flex-direction: row;
   overflow: hidden;
   background: #EEF2F6;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 8px 24px -4px rgba(4, 42, 78, 0.08), 0 2px 6px -1px rgba(4, 42, 78, 0.04);
   border: 1px solid #CBD5E1;
   position: relative;
@@ -197,7 +217,7 @@ button:active {
 
 /* SCMBT Brand Logo Header in Sidebar - Centered */
 .sidebar-brand-wrapper {
-  padding: 18px 12px 18px;
+  padding: 16px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -299,7 +319,7 @@ button:active {
   background: #F1F5F9;
   border: 1px solid var(--border-light);
   border-radius: 9999px;
-  padding: 4px 14px 4px 5px;
+  padding: 4px 16px 4px 4px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -313,8 +333,7 @@ button:active {
 }
 
 .wireframe-avatar-circle {
-  width: 26px;
-  height: 26px;
+  width: 28px; height: 28px;
   border-radius: 50%;
   background: var(--blue);
   display: flex;
@@ -339,7 +358,7 @@ button:active {
   background: #ffffff;
   border: 1px solid var(--border-light);
   border-radius: 9999px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--navy);
@@ -382,9 +401,9 @@ button:active {
   display: flex;
   align-items: center;
   background: var(--bg-subtle);
-  padding: 4px 6px 4px 14px;
+  padding: 4px 8px 4px 16px;
   border-radius: var(--radius-full);
-  gap: 10px;
+  gap: 8px;
   border: 1px solid var(--border-light);
 }
 
@@ -411,7 +430,7 @@ button:active {
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   letter-spacing: -0.2px;
 }
 
@@ -431,14 +450,13 @@ button:active {
 .header-actions-section {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 200px;
   justify-content: flex-end;
 }
 
 .icon-action-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px; height: 32px;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
@@ -457,7 +475,7 @@ button:active {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 12px 4px 4px;
   border-radius: var(--radius-full);
   background: #f7f8fa;
   border: 1px solid var(--border-light);
@@ -470,8 +488,7 @@ button:active {
 }
 
 .avatar-disc {
-  width: 26px;
-  height: 26px;
+  width: 28px; height: 28px;
   border-radius: var(--radius-full);
   background: var(--accent-blue-badge);
   color: var(--accent-blue-text);
@@ -487,8 +504,7 @@ button:active {
   position: absolute;
   top: -1px;
   right: -1px;
-  width: 7px;
-  height: 7px;
+  width: 8px; height: 8px;
   background-color: var(--accent-red);
   border: 1.5px solid #ffffff;
   border-radius: var(--radius-full);
@@ -565,7 +581,7 @@ button:active {
 .prod-sidebar.collapsed {
   width: 82px;
   background-color: #F8FAFC;
-  padding: 14px 6px;
+  padding: 16px 8px;
   align-items: center;
 }
 
@@ -650,7 +666,7 @@ button:active {
   align-items: center;
   width: 100%;
   padding-top: 2px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 
 .crest-btn {
@@ -681,11 +697,11 @@ button:active {
   background: #ffffff;
   border: 1px solid #E2E8F0;
   border-radius: 9999px;
-  padding: 7px 5px;
+  padding: 8px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   box-shadow: 0 10px 25px -4px rgba(4, 42, 78, 0.08), 0 4px 10px -2px rgba(4, 42, 78, 0.04);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -695,8 +711,7 @@ button:active {
 }
 
 .capsule-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px; height: 40px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -770,7 +785,7 @@ button:active {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 8px 16px;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: 13.5px;
@@ -813,8 +828,7 @@ button:active {
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 700;
-  width: 18px;
-  height: 18px;
+  width: 16px; height: 16px;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
@@ -841,11 +855,11 @@ button:active {
 .category-dropdown-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 16px;
   font-weight: 700;
   color: #11141a;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   transition: background 0.15s ease;
 }
@@ -859,7 +873,7 @@ button:active {
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 600;
-  padding: 9px 20px;
+  padding: 8px 20px;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
@@ -930,7 +944,7 @@ button:active {
 .classes-grid-layout {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 18px;
+  gap: 16px;
   margin-top: 16px;
 }
 
@@ -977,19 +991,19 @@ button:active {
 .form-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-grid-uneven-2-1 {
@@ -1007,16 +1021,16 @@ button:active {
 .form-grid-address {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 /* Mobile Progress & Tab Navigation Bar */
 .mobile-profile-progress {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 18px;
-  padding: 12px 14px;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: var(--radius-md);
@@ -1032,11 +1046,11 @@ button:active {
 .mobile-tabs-scroll {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
   /* Card edge bleed so tab row uses full width and peeks 40%+ of the 4th tab */
-  margin: 0 -14px;
-  padding: 2px 14px 6px;
+  margin: 0 -16px;
+  padding: 4px 16px 8px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -1045,7 +1059,7 @@ button:active {
 }
 
 .mobile-tab-pill {
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: var(--radius-full);
   font-size: 11px;
   font-weight: 600;
@@ -1088,20 +1102,20 @@ button:active {
   
   .form-grid-4 {
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .form-grid-3 {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .form-grid-2 {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .form-grid-uneven-2-1,
   .form-grid-uneven-2-1-1 {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .form-grid-address {
     grid-template-columns: 1fr;
@@ -1158,7 +1172,7 @@ button:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .todo-heading {
@@ -1172,7 +1186,7 @@ button:active {
   color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   font-weight: 500;
 }
 
@@ -1197,14 +1211,14 @@ button:active {
 }
 
 .todo-timeline-divider span {
-  padding: 0 10px;
+  padding: 0 12px;
 }
 
 .lesson-entry-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 10px;
+  padding: 12px 12px;
   background: #fafbfc;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -1218,8 +1232,7 @@ button:active {
 }
 
 .lesson-icon-tile {
-  width: 34px;
-  height: 34px;
+  width: 32px; height: 32px;
   border-radius: var(--radius-sm);
   background: #ffffff;
   border: 1px solid var(--border-subtle);
@@ -1242,20 +1255,20 @@ button:active {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .lesson-card-time {
   font-size: 11px;
   color: #64748b;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .lesson-card-tag {
   font-size: 11px;
   color: #94a3b8;
   cursor: pointer;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .lesson-card-tag:hover {
@@ -1283,7 +1296,7 @@ button:active {
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
-  padding: 7px 16px;
+  padding: 8px 16px;
   border-radius: var(--radius-full);
   flex-shrink: 0;
   align-self: center;
@@ -1356,7 +1369,7 @@ button:active {
   }
 
   .prod-top-header {
-    padding: 0 14px;
+    padding: 0 16px;
     gap: 8px;
     justify-content: space-between;
   }
@@ -1367,11 +1380,11 @@ button:active {
   
   .header-actions-section {
     min-width: auto;
-    gap: 6px;
+    gap: 8px;
   }
 
   .wireframe-student-badge {
-    padding: 3px 8px 3px 3px;
+    padding: 4px 8px 4px 4px;
   }
 
   .wireframe-student-name {
@@ -1412,7 +1425,7 @@ button:active {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     color: #94a3b8;
     font-size: 10px;
     font-weight: 500;
@@ -1437,8 +1450,7 @@ button:active {
     color: #ffffff;
     font-size: 9px;
     font-weight: 700;
-    width: 15px;
-    height: 15px;
+    width: 16px; height: 16px;
     border-radius: var(--radius-full);
     display: flex;
     align-items: center;
@@ -1459,8 +1471,7 @@ button:active {
   }
 
   .mobile-crest-circle {
-    width: 42px;
-    height: 42px;
+    width: 40px; height: 40px;
     border-radius: 50%;
     background: #ffffff;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
@@ -1468,7 +1479,7 @@ button:active {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: -14px;
+    margin-top: -16px;
     transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
@@ -1482,8 +1493,7 @@ button:active {
   }
 
   .mobile-crest-img {
-    width: 30px;
-    height: 30px;
+    width: 32px; height: 32px;
     object-fit: contain;
     display: block;
   }
@@ -1520,7 +1530,7 @@ button:active {
     max-width: 480px;
     border-radius: 20px 20px 0 0;
     box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
-    padding: 18px 20px 32px;
+    padding: 16px 20px 32px;
     animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -1565,11 +1575,11 @@ button:active {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     padding: 8px 4px;
     background: transparent;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     color: #64748b;
     font-size: 11px;
     font-weight: 500;
@@ -1590,7 +1600,7 @@ button:active {
   .mobile-more-icon-box {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #f8fafc;
     border: 1px solid var(--border-subtle);
     display: flex;
@@ -1666,10 +1676,10 @@ button:active {
 }
 
 .form-input, .form-select {
-  padding: 6px 10px;
-  height: 35px;
+  padding: 8px 12px;
+  height: 36px;
   box-sizing: border-box;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   font-family: inherit;
@@ -1685,12 +1695,12 @@ button:active {
 }
 
 .modal-footer {
-  padding: 14px 20px;
+  padding: 16px 20px;
   background: var(--control);
   border-top: 1px solid var(--line);
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 
 .btn-secondary {
@@ -1743,7 +1753,7 @@ button:active {
 }
 
 .classroom-toolbar {
-  padding: 14px 20px;
+  padding: 16px 20px;
   background: #11141a;
   display: flex;
   align-items: center;

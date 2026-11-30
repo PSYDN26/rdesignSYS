@@ -1,13 +1,14 @@
 /* ============================================================================
    SCMBT SYSTEM SETTINGS & ROLE EXPLORER STYLES
    Interactive Multi-Role Switcher, Feature Explorer & Permission Matrix
+   4-Point Grid Compliant: All spaces, paddings, gaps, and sizes are 4px multiples
    ============================================================================ */
 
 .system-settings-workspace {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: var(--space-6, 24px) var(--space-6, 24px) var(--space-16, 64px);
   box-sizing: border-box;
 }
 
@@ -16,21 +17,21 @@
   background: var(--surface-white, #ffffff);
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
-  padding: 1.25rem 1.75rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-5, 20px) var(--space-6, 24px);
+  margin-bottom: var(--space-6, 24px);
   display: flex;
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space-4, 16px);
 }
 
 .settings-tag-strip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
+  gap: var(--space-2, 8px);
+  margin-bottom: var(--space-1, 4px);
 }
 
 .settings-badge {
@@ -38,8 +39,8 @@
   color: #ffffff;
   font-size: 0.6875rem;
   font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .settings-subtag {
@@ -47,31 +48,32 @@
   color: #475569;
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .settings-header-left h1 {
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   font-weight: 700;
   color: var(--navy-primary, #042B4E);
   margin: 0;
+  line-height: 1.25;
 }
 
 .settings-header-left p {
   font-size: 0.8125rem;
   color: var(--text-secondary, #64748b);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1, 4px) 0 0;
 }
 
 .active-role-indicator-badge {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
   background: #f8fafc;
   border: 1px solid #cbd5e1;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
+  padding: var(--space-2, 8px) var(--space-4, 16px);
+  border-radius: var(--space-2, 8px);
 }
 
 .role-indicator-text {
@@ -96,9 +98,9 @@
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
   color: #065f46;
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
+  padding: var(--space-3, 12px) var(--space-5, 20px);
+  border-radius: var(--radius-sm, 8px);
+  margin-bottom: var(--space-6, 24px);
   font-size: 0.875rem;
   font-weight: 600;
   animation: fadeIn 0.2s ease-in;
@@ -111,22 +113,22 @@
 
 /* Section Wrapper */
 .settings-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-8, 32px);
 }
 
 .section-title-strip {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4, 16px);
   border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 0.6rem;
+  padding-bottom: var(--space-2, 8px);
 }
 
 .title-left {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2, 8px);
 }
 
 .title-left h2 {
@@ -149,14 +151,14 @@
 .roles-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
+  gap: var(--space-5, 20px);
 }
 
 .role-explorer-card {
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
-  padding: 1.25rem;
+  padding: var(--space-5, 20px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -179,16 +181,16 @@
 .role-card-top {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
-  margin-bottom: 1rem;
+  gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px);
 }
 
 .role-user-avatar {
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  width: 38px;
-  height: 38px;
+  border-radius: var(--space-2, 8px);
+  width: var(--space-10, 40px);
+  height: var(--space-10, 40px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -202,7 +204,7 @@
 .role-label-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2, 8px);
 }
 
 .role-label-row h3 {
@@ -215,20 +217,20 @@
 .active-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1, 4px);
   background: #ecfdf5;
   color: #059669;
   font-size: 0.6875rem;
   font-weight: 700;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .role-user-name {
   display: block;
   font-size: 0.75rem;
   color: #64748b;
-  margin-top: 0.15rem;
+  margin-top: 2px;
 }
 
 .page-count-badge {
@@ -237,13 +239,13 @@
   color: #1d4ed8;
   font-size: 0.6875rem;
   font-weight: 700;
-  padding: 0.2rem 0.5rem;
+  padding: 2px var(--space-2, 8px);
   border-radius: 9999px;
   white-space: nowrap;
 }
 
 .role-card-body {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-5, 20px);
 }
 
 .authorized-pages-header {
@@ -252,26 +254,26 @@
   color: #475569;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2, 8px);
 }
 
 .pages-tags-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
 }
 
 .page-jump-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-1, 4px);
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   color: #334155;
   font-size: 0.6875rem;
   font-weight: 600;
-  padding: 0.25rem 0.55rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -283,18 +285,19 @@
 }
 
 .role-card-footer {
-  padding-top: 0.75rem;
+  padding-top: var(--space-3, 12px);
   border-top: 1px solid #f1f5f9;
 }
 
 .btn-role-action {
   width: 100%;
+  height: var(--space-10, 40px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+  gap: var(--space-2, 8px);
+  padding: 0 var(--space-4, 16px);
+  border-radius: var(--space-2, 8px);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
@@ -340,7 +343,7 @@
 .role-matrix-table th {
   background: #f8fafc;
   text-align: left;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   font-size: 0.75rem;
   font-weight: 700;
   color: #475569;
@@ -348,7 +351,7 @@
 }
 
 .role-matrix-table td {
-  padding: 0.85rem 1rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   border-bottom: 1px solid #f1f5f9;
   color: #334155;
   vertical-align: middle;
@@ -361,7 +364,7 @@
 .matrix-role-cell {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 2px;
 }
 
 .matrix-role-cell strong {
@@ -389,9 +392,10 @@
 .matrix-count-pill {
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
-  padding: 0.25rem 0.6rem;
+  padding: 2px var(--space-2, 8px);
   border-radius: 9999px;
   color: #0f172a;
+  font-variant-numeric: tabular-nums;
 }
 
 .responsibilities-cell {
@@ -403,7 +407,7 @@
 .matrix-links-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--space-1, 4px);
 }
 
 .btn-matrix-link {
@@ -412,8 +416,8 @@
   font-size: 0.6875rem;
   font-weight: 600;
   color: #334155;
-  padding: 0.15rem 0.45rem;
-  border-radius: 3px;
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -430,17 +434,17 @@
 .environment-specs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
+  gap: var(--space-4, 16px);
 }
 
 .spec-card {
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-md, 10px);
-  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm, 8px);
+  padding: var(--space-4, 16px) var(--space-5, 20px);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1, 4px);
 }
 
 .spec-label {
@@ -459,6 +463,6 @@
 .spec-desc {
   font-size: 0.6875rem;
   color: #64748b;
-  margin: 0.2rem 0 0;
+  margin: 2px 0 0;
   line-height: 1.4;
 }

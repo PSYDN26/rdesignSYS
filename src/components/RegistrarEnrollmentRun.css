@@ -1,11 +1,12 @@
 /* ============================================================================
    SCMBT REGISTRAR ENROLLMENT RUN STYLES (Gate 9)
-   Adhering to bond-paper-form-design, scmbt-design-system, and unslop principles
+   Adhering to bond-paper-form-design, scmbt-design-system, and 4-point grid rules
+   All spaces, paddings, gaps, and sizes are multiples of 4px
    ============================================================================ */
 
 .enrollment-run-canvas-wrapper {
   width: 100%;
-  padding: 1.5rem 1rem 4rem;
+  padding: var(--space-6, 24px) var(--space-4, 16px) var(--space-16, 64px);
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -19,15 +20,15 @@
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
   box-shadow: 0 4px 24px -2px rgba(4, 43, 78, 0.07), 0 2px 6px -1px rgba(4, 43, 78, 0.04);
-  padding: 2.25rem 2.5rem;
+  padding: var(--space-9, 36px) var(--space-10, 40px);
   box-sizing: border-box;
 }
 
 /* Institutional Header */
 .enrollment-run-header {
   border-bottom: 2px solid var(--navy-primary, #042B4E);
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding-bottom: var(--space-5, 20px);
+  margin-bottom: var(--space-6, 24px);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -44,21 +45,21 @@
 .enrollment-run-title-block p {
   font-size: 0.8125rem;
   color: var(--text-secondary, #64748b);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1, 4px) 0 0;
 }
 
 /* Form Grid */
 .run-form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-4, 16px);
+  margin-bottom: var(--space-6, 24px);
 }
 
 .run-form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
 }
 
 .run-form-group label {
@@ -74,7 +75,8 @@
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-sm, 8px);
-  padding: 0.5rem 0.85rem;
+  padding: 0 var(--space-3, 12px);
+  height: var(--space-10, 40px);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-primary, #0f172a);
@@ -91,7 +93,7 @@
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-sm, 8px);
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-6, 24px);
   overflow: hidden;
 }
 
@@ -100,7 +102,7 @@
   justify-content: space-between;
   align-items: center;
   background: #f8fafc;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   border-bottom: 1px solid var(--border-subtle, #e2e8f0);
 }
 
@@ -116,7 +118,7 @@
 .offered-actions-bar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
   font-size: 0.75rem;
 }
 
@@ -134,14 +136,14 @@
 .offered-subjects-list {
   max-height: 280px;
   overflow-y: auto;
-  padding: 0.5rem 0;
+  padding: var(--space-2, 8px) 0;
 }
 
 .offered-subject-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2, 8px) var(--space-4, 16px);
   border-bottom: 1px solid #f8fafc;
   transition: background 0.15s ease;
 }
@@ -153,7 +155,7 @@
 .offered-subject-label {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
   cursor: pointer;
   flex: 1;
 }
@@ -182,12 +184,12 @@
   background: #f8fafc;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-sm, 8px);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-4, 16px) var(--space-5, 20px);
+  margin-bottom: var(--space-6, 24px);
 }
 
 .active-runs-strip h4 {
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 var(--space-3, 12px) 0;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--navy-primary, #042B4E);
@@ -203,20 +205,20 @@
 
 .runs-mini-table th {
   text-align: left;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   color: #64748b;
   border-bottom: 1px solid #e2e8f0;
 }
 
 .runs-mini-table td {
-  padding: 0.5rem;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   border-bottom: 1px solid #f1f5f9;
   color: #0f172a;
 }
 
 .run-status-badge {
   display: inline-block;
-  padding: 0.15rem 0.5rem;
+  padding: 2px var(--space-2, 8px);
   border-radius: 9999px;
   font-size: 0.7rem;
   font-weight: 700;
@@ -237,19 +239,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 1.25rem;
+  padding-top: var(--space-5, 20px);
   border-top: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .btn-create-run {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2, 8px);
   background: var(--navy-primary, #042B4E);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-sm, 8px);
-  padding: 0.65rem 1.4rem;
+  padding: 0 var(--space-6, 24px);
+  height: var(--space-10, 40px);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;

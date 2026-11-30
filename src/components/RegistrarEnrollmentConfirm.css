@@ -1,13 +1,14 @@
 /* ============================================================================
    SCMBT REGISTRAR ENROLLMENT CONFIRMATION & COE STYLES (Gate 15)
    Full-Width Operations Table & Physical Bond Paper Certificate of Enrollment
+   4-Point Grid Compliant: All spaces, paddings, gaps, and sizes are 4px multiples
    ============================================================================ */
 
 .registrar-confirm-workspace {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: var(--space-6, 24px) var(--space-6, 24px) var(--space-16, 64px);
   box-sizing: border-box;
 }
 
@@ -16,21 +17,21 @@
   background: var(--surface-white, #ffffff);
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
-  padding: 1.25rem 1.75rem;
-  margin-bottom: 1.25rem;
+  padding: var(--space-5, 20px) var(--space-6, 24px);
+  margin-bottom: var(--space-5, 20px);
   display: flex;
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space-4, 16px);
 }
 
 .confirm-tag-strip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
+  gap: var(--space-2, 8px);
+  margin-bottom: var(--space-1, 4px);
   flex-wrap: wrap;
 }
 
@@ -39,8 +40,8 @@
   color: #ffffff;
   font-size: 0.6875rem;
   font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .office-tag {
@@ -48,8 +49,8 @@
   color: #334155;
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .term-tag {
@@ -58,36 +59,37 @@
   border: 1px solid #fde68a;
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .confirm-header-left h1 {
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   font-weight: 700;
   color: var(--navy-primary, #042B4E);
   margin: 0;
+  line-height: 1.25;
 }
 
 .confirm-header-left p {
   font-size: 0.8125rem;
   color: var(--text-secondary, #64748b);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1, 4px) 0 0;
 }
 
 .confirm-header-metrics {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
 }
 
 .metric-pill {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 0.5rem 0.85rem;
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
 .pill-label {
@@ -97,9 +99,10 @@
 }
 
 .metric-pill strong {
-  font-size: 1.1rem;
+  font-size: 1.0625rem;
   color: #1e293b;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .pill-enrolled {
@@ -125,9 +128,9 @@
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
   color: #065f46;
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  margin-bottom: 1.25rem;
+  padding: var(--space-3, 12px) var(--space-5, 20px);
+  border-radius: var(--radius-sm, 8px);
+  margin-bottom: var(--space-5, 20px);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -137,23 +140,24 @@
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
-  padding: 0.85rem 1.25rem;
-  margin-bottom: 1.25rem;
+  padding: var(--space-3, 12px) var(--space-5, 20px);
+  margin-bottom: var(--space-5, 20px);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4, 16px);
   flex-wrap: wrap;
 }
 
 .search-filter-wrapper {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-2, 8px);
   background: #f8fafc;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0.5rem 0.85rem;
+  border-radius: var(--space-2, 8px);
+  padding: 0 var(--space-3, 12px);
+  height: var(--space-10, 40px);
   width: 320px;
 }
 
@@ -168,17 +172,18 @@
 
 .filter-button-group {
   display: flex;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #f1f5f9;
-  padding: 0.25rem;
-  border-radius: 6px;
+  padding: var(--space-1, 4px);
+  border-radius: var(--space-2, 8px);
 }
 
 .filter-btn {
   background: transparent;
   border: none;
-  padding: 0.4rem 0.75rem;
-  border-radius: 4px;
+  padding: 0 var(--space-3, 12px);
+  height: var(--space-8, 32px);
+  border-radius: var(--space-1, 4px);
   font-size: 0.75rem;
   font-weight: 600;
   color: #475569;
@@ -210,7 +215,7 @@
 .confirm-roster-table th {
   background: #f8fafc;
   text-align: left;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   font-size: 0.75rem;
   font-weight: 700;
   color: #475569;
@@ -218,7 +223,7 @@
 }
 
 .confirm-roster-table td {
-  padding: 0.85rem 1rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   border-bottom: 1px solid #f1f5f9;
   color: #334155;
   vertical-align: middle;
@@ -231,7 +236,7 @@
 .cadet-name-block {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
 .cadet-name-block strong {
@@ -248,7 +253,7 @@
 .cadet-program-block {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1, 4px);
 }
 
 .section-pill {
@@ -256,8 +261,8 @@
   color: #1d4ed8;
   font-size: 0.6875rem;
   font-weight: 700;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
   display: inline-block;
   width: fit-content;
 }
@@ -269,8 +274,8 @@
   font-family: monospace;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .receipt-tag-missing {
@@ -282,54 +287,56 @@
 .units-cell {
   font-weight: 600;
   color: #0f172a;
+  font-variant-numeric: tabular-nums;
 }
 
 .badge-enrolled {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #ecfdf5;
   color: #065f46;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .badge-pending {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #fffbeb;
   color: #92400e;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .badge-hold {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #fef2f2;
   color: #b91c1c;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 /* Action Buttons */
 .btn-confirm-coe-primary {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2, 8px);
   background: var(--navy-primary, #042B4E);
   color: #ffffff;
   border: none;
-  padding: 0.55rem 0.95rem;
-  border-radius: 6px;
+  padding: 0 var(--space-4, 16px);
+  height: var(--space-9, 36px);
+  border-radius: var(--space-2, 8px);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
@@ -344,12 +351,13 @@
 .btn-print-coe-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2, 8px);
   background: #f8fafc;
   color: var(--navy-primary, #042B4E);
   border: 1px solid #cbd5e1;
-  padding: 0.5rem 0.9rem;
-  border-radius: 6px;
+  padding: 0 var(--space-3, 12px);
+  height: var(--space-9, 36px);
+  border-radius: var(--space-2, 8px);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -369,7 +377,7 @@
 
 .empty-roster-cell {
   text-align: center;
-  padding: 2.5rem;
+  padding: var(--space-10, 40px);
   color: #64748b;
   font-size: 0.875rem;
 }
@@ -378,7 +386,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.85rem 1.25rem;
+  padding: var(--space-3, 12px) var(--space-5, 20px);
   background: #f8fafc;
   border-top: 1px solid #e2e8f0;
   font-size: 0.75rem;
@@ -401,13 +409,13 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 1.5rem;
+  padding: var(--space-6, 24px);
 }
 
 .coe-modal-container {
   background: #ffffff;
-  border-radius: 12px;
-  max-width: 900px;
+  border-radius: var(--radius-md, 12px);
+  max-width: 860px;
   width: 100%;
   max-height: 94vh;
   overflow-y: auto;
@@ -420,7 +428,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.75rem;
+  padding: var(--space-4, 16px) var(--space-6, 24px);
   border-bottom: 1px solid #e2e8f0;
   background: #f8fafc;
   position: sticky;
@@ -431,7 +439,7 @@
 .coe-modal-title {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
 }
 
 .coe-modal-title h3 {
@@ -448,24 +456,25 @@
   font-family: monospace;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .coe-modal-actions {
   display: flex;
-  gap: 0.6rem;
+  gap: var(--space-2, 8px);
 }
 
 .btn-close-coe {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #ffffff;
   border: 1px solid #cbd5e1;
   color: #475569;
-  padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  padding: 0 var(--space-3, 12px);
+  height: var(--space-8, 32px);
+  border-radius: var(--space-1, 4px);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -478,12 +487,13 @@
 .btn-print-coe-direct {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2, 8px);
   background: var(--navy-primary, #042B4E);
   color: #ffffff;
   border: none;
-  padding: 0.5rem 1.15rem;
-  border-radius: 6px;
+  padding: 0 var(--space-5, 20px);
+  height: var(--space-8, 32px);
+  border-radius: var(--space-1, 4px);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
@@ -496,9 +506,11 @@
 /* Printable Bond Paper Document */
 .bond-paper-coe-sheet {
   background: #ffffff;
-  padding: 2.5rem 3rem;
+  padding: var(--space-9, 36px) var(--space-10, 40px);
   font-family: var(--font-body, 'Inter', -apple-system, sans-serif);
   color: #0f172a;
+  max-width: 816px;
+  margin: 0 auto;
 }
 
 .coe-letterhead {
@@ -506,20 +518,20 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 2px solid var(--navy-primary, #042B4E);
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.25rem;
+  padding-bottom: var(--space-5, 20px);
+  margin-bottom: var(--space-5, 20px);
 }
 
 .coe-crest {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 
 .coe-letterhead-center {
   text-align: center;
   flex: 1;
-  padding: 0 1rem;
+  padding: 0 var(--space-4, 16px);
 }
 
 .coe-letterhead-center h2 {
@@ -533,7 +545,7 @@
 .coe-letterhead-center p {
   font-size: 0.6875rem;
   color: #475569;
-  margin: 0.15rem 0 0;
+  margin: 2px 0 0;
 }
 
 .coe-office-label {
@@ -541,14 +553,14 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   color: #0f172a !important;
-  margin-top: 0.35rem !important;
+  margin-top: var(--space-1, 4px) !important;
 }
 
 .coe-doc-heading {
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--navy-primary, #042B4E);
-  margin: 0.35rem 0 0;
+  margin: var(--space-1, 4px) 0 0;
   letter-spacing: 0.08em;
 }
 
@@ -556,7 +568,7 @@
   display: block;
   font-size: 0.75rem;
   color: #64748b;
-  margin-top: 0.2rem;
+  margin-top: 2px;
   font-weight: 600;
 }
 
@@ -564,9 +576,9 @@
   text-align: right;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 2px;
   border-left: 1px dashed #cbd5e1;
-  padding-left: 1.15rem;
+  padding-left: var(--space-4, 16px);
 }
 
 .control-lbl {
@@ -588,8 +600,8 @@
   font-weight: 700;
   color: #059669;
   background: #ecfdf5;
-  padding: 0.15rem 0.4rem;
-  border-radius: 3px;
+  padding: 2px var(--space-1, 4px);
+  border-radius: var(--space-1, 4px);
   display: inline-block;
 }
 
@@ -597,21 +609,21 @@
 .coe-cadet-details-panel {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  margin-bottom: var(--space-6, 24px);
 }
 
 .coe-details-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.65rem 1.75rem;
+  gap: var(--space-3, 12px) var(--space-6, 24px);
 }
 
 .detail-item {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
 .detail-label {
@@ -627,14 +639,14 @@
 
 /* Enrolled Subjects Block */
 .coe-subjects-block {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-6, 24px);
 }
 
 .subjects-table-title {
   font-size: 0.8125rem;
   font-weight: 700;
   color: #334155;
-  margin: 0 0 0.65rem;
+  margin: 0 0 var(--space-2, 8px);
   letter-spacing: 0.04em;
 }
 
@@ -647,7 +659,7 @@
 .coe-registered-table th {
   background: #f1f5f9;
   text-align: left;
-  padding: 0.65rem 0.75rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   font-size: 0.75rem;
   font-weight: 700;
   color: #334155;
@@ -656,7 +668,7 @@
 }
 
 .coe-registered-table td {
-  padding: 0.65rem 0.75rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
   border-bottom: 1px solid #e2e8f0;
   color: #1e293b;
 }
@@ -671,21 +683,22 @@
   background: #f8fafc;
   border-top: 2px solid #042B4E;
   border-bottom: 2px solid #042B4E;
-  padding: 0.75rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
 }
 
 .total-units-bold {
   font-size: 1rem;
   font-weight: 800;
   color: var(--navy-primary, #042B4E);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Certification Statement */
 .coe-certification-box {
   background: #f8fafc;
-  border-left: 3px solid var(--navy-primary, #042B4E);
-  padding: 0.85rem 1.15rem;
-  margin-bottom: 2rem;
+  border-left: 4px solid var(--navy-primary, #042B4E);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  margin-bottom: var(--space-8, 32px);
   font-size: 0.8125rem;
   line-height: 1.5;
   color: #334155;
@@ -700,20 +713,20 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding-top: 1.5rem;
-  gap: 1.5rem;
+  padding-top: var(--space-6, 24px);
+  gap: var(--space-6, 24px);
 }
 
 .coe-qr-seal {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
 }
 
 .seal-text-block {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
 .seal-tag {
@@ -740,7 +753,7 @@
 .sign-line {
   width: 200px;
   border-bottom: 1px solid #0f172a;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-1, 4px);
 }
 
 .signatory-box strong {

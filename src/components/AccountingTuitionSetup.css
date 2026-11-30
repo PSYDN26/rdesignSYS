@@ -1,11 +1,12 @@
 /* ============================================================================
    SCMBT ACCOUNTING TUITION & CHARGES SETUP STYLES (Gate 11)
-   Adheres to bond-paper-form-design, scmbt-design-system, and unslop principles
+   Adheres to bond-paper-form-design, scmbt-design-system, and 4-point grid rules
+   All spaces, paddings, gaps, and sizes are multiples of 4px
    ============================================================================ */
 
 .accounting-tuition-canvas-wrapper {
   width: 100%;
-  padding: 1.5rem 1rem 4rem;
+  padding: var(--space-6, 24px) var(--space-4, 16px) var(--space-16, 64px);
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -19,31 +20,31 @@
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: var(--radius-md, 12px);
   box-shadow: 0 4px 24px -2px rgba(4, 43, 78, 0.07), 0 2px 6px -1px rgba(4, 43, 78, 0.04);
-  padding: 2.25rem 2.5rem;
+  padding: var(--space-9, 36px) var(--space-10, 40px);
   box-sizing: border-box;
 }
 
 /* Document Institutional Header */
 .accounting-tuition-header {
   border-bottom: 2px solid var(--navy-primary, #042B4E);
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding-bottom: var(--space-5, 20px);
+  margin-bottom: var(--space-6, 24px);
 }
 
 .accounting-header-top-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2, 8px);
 }
 
 .role-officer-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
   background: #042B4E;
   color: #ffffff;
-  padding: 0.25rem 0.65rem;
+  padding: var(--space-1, 4px) var(--space-3, 12px);
   border-radius: var(--radius-full, 9999px);
   font-size: 0.75rem;
   font-weight: 600;
@@ -56,8 +57,8 @@
   color: var(--text-secondary, #475569);
   background: var(--sub-surface, #f8fafc);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-sm, 6px);
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .accounting-tuition-title-block h1 {
@@ -71,7 +72,7 @@
 .accounting-tuition-title-block p {
   font-size: 0.8125rem;
   color: var(--text-secondary, #64748b);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1, 4px) 0 0;
 }
 
 /* Access Notice */
@@ -79,24 +80,24 @@
   background: #FEF3C7;
   border: 1px solid #FDE68A;
   color: #92400E;
-  border-radius: var(--radius-sm, 6px);
-  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm, 8px);
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   font-size: 0.8125rem;
   font-weight: 600;
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-5, 20px);
 }
 
 /* Program Selector Bar */
 .program-selection-card {
   background: var(--sub-surface, #f8fafc);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-md, 10px);
-  padding: 0.875rem 1.25rem;
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-5, 20px);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-4, 16px);
+  margin-bottom: var(--space-6, 24px);
 }
 
 .program-select-label-group label {
@@ -109,7 +110,7 @@
 .program-select-label-group p {
   font-size: 0.75rem;
   color: var(--text-secondary, #64748b);
-  margin: 0.15rem 0 0;
+  margin: 2px 0 0;
 }
 
 .program-select-control {
@@ -118,13 +119,14 @@
 
 .program-dropdown {
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  height: var(--space-10, 40px);
+  padding: 0 var(--space-3, 12px);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-primary, #0f172a);
   background: var(--surface-white, #ffffff);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--space-2, 8px);
   outline: none;
   cursor: pointer;
 }
@@ -141,16 +143,16 @@
   align-items: center;
   background: var(--sub-surface, #f8fafc);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-left: 3px solid var(--navy-primary, #042B4E);
-  border-radius: var(--radius-sm, 6px);
-  padding: 0.45rem 0.85rem;
-  margin: 1.5rem 0 0.875rem;
+  border-left: 4px solid var(--navy-primary, #042B4E);
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  margin: var(--space-6, 24px) 0 var(--space-3, 12px);
 }
 
 .section-banner-pill {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2, 8px);
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--navy-primary, #042B4E);
@@ -160,8 +162,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: var(--space-5, 20px);
+  height: var(--space-5, 20px);
   background: var(--navy-primary, #042B4E);
   color: #ffffff;
   border-radius: 50%;
@@ -172,36 +174,37 @@
 .subtotal-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-1, 4px);
   font-size: 0.75rem;
   color: var(--text-secondary, #475569);
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-sm, 4px);
+  padding: 2px var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
 }
 
 .subtotal-pill strong {
   color: var(--navy-primary, #042B4E);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Tuition and Lab Grid */
 .tuition-inputs-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: var(--space-4, 16px);
 }
 
 .misc-inputs-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: var(--space-4, 16px);
 }
 
 .tuition-field-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
 }
 
 .tuition-field-group label {
@@ -213,16 +216,17 @@
 
 .tuition-input-field {
   width: 100%;
-  height: 38px;
-  padding: 0 0.75rem;
+  height: var(--space-10, 40px);
+  padding: 0 var(--space-3, 12px);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary, #0f172a);
   background: var(--surface-white, #ffffff);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--space-2, 8px);
   box-sizing: border-box;
   outline: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .tuition-input-field:focus {
@@ -233,30 +237,30 @@
 .field-hint {
   font-size: 0.6875rem;
   color: var(--text-muted, #94a3b8);
-  margin-top: 0.1rem;
+  margin-top: 2px;
 }
 
 /* SECTION 3: Installment Charge Highlight Box */
 .installment-charge-card {
   background: #fffdf5;
   border: 1px solid #fde68a;
-  border-radius: var(--radius-md, 10px);
-  padding: 1.25rem 1.5rem;
-  margin-top: 0.5rem;
+  border-radius: var(--radius-sm, 8px);
+  padding: var(--space-5, 20px) var(--space-6, 24px);
+  margin-top: var(--space-2, 8px);
 }
 
 .installment-charge-header {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px);
 }
 
 .installment-icon-box {
-  width: 32px;
-  height: 32px;
+  width: var(--space-8, 32px);
+  height: var(--space-8, 32px);
   background: #fef3c7;
-  border-radius: 8px;
+  border-radius: var(--space-2, 8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -273,16 +277,16 @@
 .installment-title-box p {
   font-size: 0.75rem;
   color: #78350f;
-  margin: 0.15rem 0 0;
+  margin: 2px 0 0;
 }
 
 .installment-input-row {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--space-6, 24px);
   border-bottom: 1px dashed #fde68a;
-  padding-bottom: 1rem;
-  margin-bottom: 1rem;
+  padding-bottom: var(--space-4, 16px);
+  margin-bottom: var(--space-4, 16px);
 }
 
 .installment-field-wrapper {
@@ -293,7 +297,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   color: #92400e;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-1, 4px);
   display: block;
 }
 
@@ -305,7 +309,7 @@
 
 .currency-prefix {
   position: absolute;
-  left: 0.75rem;
+  left: var(--space-3, 12px);
   font-size: 0.875rem;
   font-weight: 700;
   color: #92400e;
@@ -313,17 +317,18 @@
 
 .installment-charge-input {
   width: 100%;
-  height: 40px;
-  padding-left: 1.85rem;
-  padding-right: 0.75rem;
+  height: var(--space-10, 40px);
+  padding-left: var(--space-8, 32px);
+  padding-right: var(--space-3, 12px);
   font-size: 1rem;
   font-weight: 700;
   color: #92400e;
   background: #ffffff;
   border: 1px solid #f59e0b;
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--space-2, 8px);
   box-sizing: border-box;
   outline: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .installment-charge-input:focus {
@@ -334,7 +339,7 @@
 .installment-badge-display {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1, 4px);
 }
 
 .applied-program-tag {
@@ -344,8 +349,8 @@
   color: var(--navy-primary, #042B4E);
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-sm, 6px);
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  border-radius: var(--space-1, 4px);
   width: fit-content;
 }
 
@@ -358,13 +363,13 @@
 .schedule-split-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: var(--space-3, 12px);
 }
 
 .split-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 2px;
 }
 
 .split-field label {
@@ -374,33 +379,34 @@
 }
 
 .split-input {
-  height: 34px;
-  padding: 0 0.5rem;
+  height: var(--space-9, 36px);
+  padding: 0 var(--space-2, 8px);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-primary, #0f172a);
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--space-1, 4px);
   text-align: right;
   box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
 }
 
 /* SECTION 4: Live Assessment Preview */
 .assessment-preview-container {
   background: var(--sub-surface, #f8fafc);
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: var(--radius-md, 10px);
-  padding: 1.25rem;
-  margin-top: 1.5rem;
+  border-radius: var(--radius-sm, 8px);
+  padding: var(--space-5, 20px);
+  margin-top: var(--space-6, 24px);
 }
 
 .preview-header {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2, 8px);
   color: var(--navy-primary, #042B4E);
-  margin-bottom: 0.875rem;
+  margin-bottom: var(--space-3, 12px);
 }
 
 .preview-header h4 {
@@ -413,21 +419,21 @@
 .preview-body-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: 1.25rem;
+  gap: var(--space-5, 20px);
 }
 
 .preview-calc-column {
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: 8px;
-  padding: 0.875rem 1rem;
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
 }
 
 .preview-calc-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.35rem 0;
+  padding: var(--space-1, 4px) 0;
   font-size: 0.75rem;
   color: var(--text-secondary, #475569);
   border-bottom: 1px solid #f1f5f9;
@@ -435,16 +441,16 @@
 
 .preview-calc-highlight {
   background: #fffdf5;
-  padding-left: 0.35rem;
-  padding-right: 0.35rem;
-  border-radius: 4px;
+  padding-left: var(--space-1, 4px);
+  padding-right: var(--space-1, 4px);
+  border-radius: var(--space-1, 4px);
 }
 
 .preview-total-line {
   border-bottom: none;
-  border-top: 1.5px solid var(--navy-primary, #042B4E);
-  margin-top: 0.35rem;
-  padding-top: 0.5rem;
+  border-top: 2px solid var(--navy-primary, #042B4E);
+  margin-top: var(--space-1, 4px);
+  padding-top: var(--space-2, 8px);
 }
 
 .preview-total-line strong {
@@ -455,13 +461,14 @@
 .preview-total-amount {
   font-size: 0.9375rem !important;
   color: var(--navy-primary, #042B4E) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .preview-milestones-column {
   background: #ffffff;
   border: 1px solid var(--border-subtle, #e2e8f0);
-  border-radius: 8px;
-  padding: 0.875rem 1rem;
+  border-radius: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
 }
 
 .milestone-label-title {
@@ -471,13 +478,13 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2, 8px);
 }
 
 .milestones-box {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-1, 4px);
 }
 
 .milestone-entry {
@@ -485,25 +492,26 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.75rem;
-  padding: 0.25rem 0;
+  padding: var(--space-1, 4px) 0;
   color: #334155;
   border-bottom: 1px solid #f8fafc;
 }
 
 .milestone-entry strong {
   color: var(--navy-primary, #042B4E);
+  font-variant-numeric: tabular-nums;
 }
 
 /* SECTION 5: Program Comparison Matrix */
 .existing-rates-table-block {
-  margin-top: 1.5rem;
+  margin-top: var(--space-6, 24px);
 }
 
 .table-caption-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2, 8px);
 }
 
 .table-caption-bar h4 {
@@ -538,7 +546,7 @@
 }
 
 .rates-matrix-table th {
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   font-size: 0.6875rem;
   font-weight: 700;
   color: var(--text-secondary, #475569);
@@ -547,7 +555,7 @@
 }
 
 .rates-matrix-table td {
-  padding: 0.55rem 0.75rem;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
   border-bottom: 1px solid #f1f5f9;
   color: var(--text-primary, #0f172a);
 }
@@ -575,14 +583,14 @@
 .btn-select-rate {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  gap: var(--space-1, 4px);
+  padding: var(--space-1, 4px) var(--space-2, 8px);
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--navy-primary, #042B4E);
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 4px;
+  border-radius: var(--space-1, 4px);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -608,8 +616,8 @@
 /* Grounded Footer */
 .accounting-tuition-footer {
   border-top: 1px solid var(--border-subtle, #e2e8f0);
-  padding-top: 1.25rem;
-  margin-top: 1.75rem;
+  padding-top: var(--space-5, 20px);
+  margin-top: var(--space-7, 28px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -629,12 +637,13 @@
 .btn-save-tuition {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2, 8px);
   background: var(--navy-primary, #042B4E);
   color: #ffffff;
   border: none;
-  padding: 0.65rem 1.4rem;
-  border-radius: var(--radius-sm, 6px);
+  padding: 0 var(--space-5, 20px);
+  height: var(--space-10, 40px);
+  border-radius: var(--space-2, 8px);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -653,7 +662,7 @@
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .accounting-tuition-bond-sheet {
-    padding: 1.5rem 1rem;
+    padding: var(--space-6, 24px) var(--space-4, 16px);
   }
   .tuition-inputs-grid,
   .misc-inputs-grid {

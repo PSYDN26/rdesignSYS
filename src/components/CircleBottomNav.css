@@ -96,8 +96,8 @@
 
   .circle-bottom-nav__tab:focus-visible {
     outline: 2px solid #ffffff;
-    outline-offset: -5px;
-    border-radius: 6px;
+    outline-offset: -4px;
+    border-radius: 8px;
   }
 
   .circle-bottom-nav__icon {
@@ -112,7 +112,7 @@
   .circle-bottom-nav__label {
     white-space: nowrap;
     font-size: 11.5px;
-    line-height: 14px;
+    line-height: 16px;
     letter-spacing: -0.04px;
     font-weight: 400;
   }
@@ -125,13 +125,13 @@
   .circle-bottom-nav__badge {
     position: absolute;
     top: -4px;
-    right: -7px;
+    right: -8px;
     background: var(--nav-amber);
     color: #ffffff;
     font-size: 8.5px;
     font-weight: 700;
-    min-width: 14px;
-    height: 14px;
+    min-width: 16px;
+    height: 16px;
     padding: 0 2px;
     border-radius: 9999px;
     display: flex;
@@ -150,7 +150,7 @@
     position: absolute;
     width: 68px;
     height: 68px;
-    top: -34px;
+    top: -32px;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 50%;
@@ -222,7 +222,7 @@
   max-width: 500px;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
-  padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -264,7 +264,7 @@
 .circle-nav-drawer-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px 6px;
+  gap: 12px 8px;
 }
 
 .circle-nav-drawer-item {
@@ -272,11 +272,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   padding: 8px 4px;
   background: transparent;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   color: #64748b;
   font-size: 11px;
   font-weight: 500;
@@ -297,7 +297,7 @@
 .circle-nav-drawer-icon-box {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #f8fafc;
   border: 1px solid var(--border-subtle, #ccd8e5);
   display: flex;
