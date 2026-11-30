@@ -2,11 +2,14 @@ import React from 'react';
 import { Search, Globe, Bell, User } from 'lucide-react';
 
 export default function TopBar({ 
-  lessonCount = 1, 
+  _lessonCount = 1, 
   user = { name: 'Student Name', tier: 'Free', avatar: '01' },
   onSearchClick,
-  unreadCount = 1,
-  title = 'Student Profile'
+  _unreadCount = 1,
+  title = 'Student Profile',
+  currentRole = 'registrar',
+  rolesList = null,
+  onRoleChange = null
 }) {
   return (
     <header className="prod-top-header" role="banner">
@@ -57,8 +60,26 @@ export default function TopBar({
         </div>
       </div>
 
-      {/* Right Wireframe Section: [ Orange Utility Icon ] [ Light Pill: User Icon + "Student Name" ] */}
+      {/* Right Wireframe Section: [ Role Selector ] [ Orange Utility Icon ] [ Light Pill: User Icon + "Student Name" ] */}
       <div className="header-actions-section">
+        {rolesList && onRoleChange && (
+          <div className="wireframe-role-select-wrapper">
+            <select
+              className="wireframe-role-select"
+              value={currentRole}
+              onChange={(e) => onRoleChange(e.target.value)}
+              aria-label="Select User Role"
+              title="Switch user role"
+            >
+              {rolesList.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Role: {r.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <button 
           type="button" 
           className="wireframe-icon-btn"
@@ -68,12 +89,12 @@ export default function TopBar({
           <Bell size={20} color="var(--amber)" fill="var(--amber)" strokeWidth={0} />
         </button>
 
-        {/* Student Name Pill */}
-        <div className="wireframe-student-badge" title={`Signed in as ${user.name || 'Student Name'}`}>
+        {/* User Identity Pill */}
+        <div className="wireframe-student-badge" title={`Signed in as ${user.name || 'User'} (${user.tier || 'Staff'})`}>
           <div className="wireframe-avatar-circle">
             <User size={13} color="#ffffff" strokeWidth={2.5} />
           </div>
-          <span className="wireframe-student-name">{user.name || 'Student Name'}</span>
+          <span className="wireframe-student-name">{user.name || 'User'}</span>
         </div>
       </div>
     </header>

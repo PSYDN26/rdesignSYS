@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Mic, MicOff, Video, VideoOff, ScreenShare, MessageSquare, Hand, PhoneOff, Users } from 'lucide-react';
+import { X, Mic, MicOff, Video, VideoOff, ScreenShare, Hand, PhoneOff } from 'lucide-react';
 
 export default function EnterClassModal({ isOpen, onClose, lesson }) {
   const [micOn, setMicOn] = useState(true);

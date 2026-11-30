@@ -330,6 +330,30 @@ button:active {
   white-space: nowrap;
 }
 
+.wireframe-role-select-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.wireframe-role-select {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--navy);
+  outline: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.wireframe-role-select:hover,
+.wireframe-role-select:focus {
+  border-color: var(--amber);
+  background: #F8FAFC;
+}
+
 .header-left-section,
 .header-left-spacer {
   min-width: 60px;

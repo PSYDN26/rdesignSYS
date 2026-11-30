@@ -29,6 +29,31 @@ export const STAFF_ROLES = {
     title: 'Professor / Instructor',
     department: 'Faculty',
   },
+  REGISTRAR: {
+    id: 'registrar',
+    title: 'Registrar',
+    department: 'Registrar Office',
+  },
+  EVALUATOR: {
+    id: 'evaluator',
+    title: 'Evaluator',
+    department: 'Registrar Office',
+  },
+  ACCOUNTING_OFFICER: {
+    id: 'accounting_officer',
+    title: 'Accounting Officer',
+    department: 'Accounting Office',
+  },
+  CASHIER: {
+    id: 'cashier',
+    title: 'Cashier',
+    department: 'Cashier Office',
+  },
+  CADET: {
+    id: 'cadet',
+    title: 'Cadet',
+    department: 'Corps of Cadets',
+  },
 };
 
 export const CURRENT_STAFF_USER = {
@@ -1019,3 +1044,1608 @@ export const INITIAL_MIGRATION_STUDENTS = [
     updatedAt: '2026-11-17T09:45:00Z',
   },
 ];
+
+// ============================================================================
+// GATES 7–15 SHARED FOUNDATION DATA MODELS
+// Compliant with ASD-STE100 Approved Glossary & SCMBT Design Standards
+// ============================================================================
+
+/**
+ * 1. SUBJECTS (Gate 7: Subject & Curriculum Master)
+ */
+export const subjects = [
+  {
+    id: 'subj-nav-101',
+    code: 'NAV 101',
+    title: 'Terrestrial Navigation 1',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 1,
+    totalUnits: 4.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '1st Semester',
+    description: 'Fundamentals of chart work, position fixing, terrestrial coordinates, and compass error computation.',
+  },
+  {
+    id: 'subj-nav-102',
+    code: 'NAV 102',
+    title: 'Terrestrial Navigation 2',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 2,
+    totalUnits: 5.0,
+    prerequisites: ['NAV 101'],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '2nd Semester',
+    description: 'Advanced coastal navigation, passage planning, tides, and navigational instruments.',
+  },
+  {
+    id: 'subj-seam-101',
+    code: 'SEAM 101',
+    title: 'Ships, Ship Routines & Construction',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 0,
+    totalUnits: 3.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '1st Semester',
+    description: 'Ship construction, terminology, watchkeeping routines, and marine regulatory framework.',
+  },
+  {
+    id: 'subj-seam-102',
+    code: 'SEAM 102',
+    title: 'Cargo Handling & Stowage 1',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 1,
+    totalUnits: 4.0,
+    prerequisites: ['SEAM 101'],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '2nd Semester',
+    description: 'Inspection and preparation of holds, securing of dry cargo, and cargo gear safety.',
+  },
+  {
+    id: 'subj-math-101',
+    code: 'MATH 101',
+    title: 'College Mathematics & Spherical Trigonometry',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 0,
+    totalUnits: 3.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '1st Semester',
+    description: 'Algebraic equations, spherical triangles, and celestial coordinate calculations.',
+  },
+  {
+    id: 'subj-eng-101',
+    code: 'ENG 101',
+    title: 'Technical Maritime English',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 3,
+    labUnits: 0,
+    totalUnits: 3.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '1st Semester',
+    description: 'IMO Standard Marine Communication Phrases (SMCP) and maritime correspondence.',
+  },
+  {
+    id: 'subj-met-101',
+    code: 'MET 101',
+    title: 'Marine Meteorology & Oceanography',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 2,
+    labUnits: 1,
+    totalUnits: 3.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '2nd Semester',
+    description: 'Synoptic weather observation, atmospheric pressure, ocean currents, and tropical cyclone avoidance.',
+  },
+  {
+    id: 'subj-safety-101',
+    code: 'SAFETY 101',
+    title: 'Basic Safety Training (BST) & Survival Craft',
+    program: 'BS Marine Transportation (BSMT)',
+    lectureUnits: 2,
+    labUnits: 1,
+    totalUnits: 3.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '2nd Semester',
+    description: 'STCW mandatory survival techniques, fire prevention, elementary first aid, and personal safety.',
+  },
+  {
+    id: 'subj-mareng-101',
+    code: 'MAR-ENG 101',
+    title: 'Marine Power Plants & Auxiliaries',
+    program: 'BS Marine Engineering (BSMarE)',
+    lectureUnits: 3,
+    labUnits: 1,
+    totalUnits: 4.0,
+    prerequisites: [],
+    corequisites: [],
+    yearLevel: 1,
+    semester: '1st Semester',
+    description: 'Principles of marine diesel engines, steam boilers, piping systems, and auxiliary machinery.',
+  },
+];
+
+/**
+ * 2. CURRICULA (Gate 7: Curriculum Master)
+ */
+export const curricula = [
+  {
+    id: 'cur-bsmt-2024',
+    code: 'BSMT-CHED-2024',
+    title: 'Bachelor of Science in Marine Transportation',
+    program: 'BSMT',
+    cmoReference: 'CMO No. 67, Series of 2017 / STCW 1978 as Amended',
+    effectiveAcademicYear: 'AY 2024–2025',
+    totalUnits: 172.0,
+    status: 'Active',
+    yearLevels: [
+      {
+        year: 1,
+        semesters: [
+          {
+            semester: '1st Semester',
+            units: 25.0,
+            subjects: ['NAV 101', 'SEAM 101', 'MATH 101', 'ENG 101'],
+          },
+          {
+            semester: '2nd Semester',
+            units: 26.0,
+            subjects: ['NAV 102', 'SEAM 102', 'MET 101', 'SAFETY 101'],
+          },
+        ],
+      },
+      {
+        year: 2,
+        semesters: [
+          { semester: '1st Semester', units: 24.0, subjects: [] },
+          { semester: '2nd Semester', units: 25.0, subjects: [] },
+        ],
+      },
+      {
+        year: 3,
+        semesters: [
+          { semester: 'Onboard Shipboard Training (OBT)', units: 40.0, subjects: [] },
+        ],
+      },
+      {
+        year: 4,
+        semesters: [
+          { semester: '1st Semester', units: 16.0, subjects: [] },
+          { semester: '2nd Semester', units: 16.0, subjects: [] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cur-bmare-2024',
+    code: 'BSMarE-CHED-2024',
+    title: 'Bachelor of Science in Marine Engineering',
+    program: 'BSMarE',
+    cmoReference: 'CMO No. 67, Series of 2017 / STCW 1978 as Amended',
+    effectiveAcademicYear: 'AY 2024–2025',
+    totalUnits: 176.0,
+    status: 'Active',
+  },
+];
+
+/**
+ * 3. ENROLLMENT RUNS (Gate 8: Enrollment Runs)
+ */
+export const enrollmentRuns = [
+  {
+    id: 'run-2024-1s',
+    runCode: 'ENRUN-2024-1S',
+    title: 'AY 2024–2025 1st Semester Regular Run',
+    academicYear: 'AY 2024–2025',
+    semester: '1st Semester',
+    startDate: '2024-07-15',
+    endDate: '2024-08-30',
+    status: 'Closed',
+    targetPrograms: ['BSMT', 'BSMarE'],
+    maxCadets: 450,
+    enrolledCadets: 420,
+    isPreferentialActive: false,
+  },
+  {
+    id: 'run-2024-2s',
+    runCode: 'ENRUN-2024-2S',
+    title: 'AY 2024–2025 2nd Semester Regular Run',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    startDate: '2024-12-01',
+    endDate: '2025-01-20',
+    status: 'Open',
+    targetPrograms: ['BSMT', 'BSMarE'],
+    maxCadets: 480,
+    enrolledCadets: 312,
+    isPreferentialActive: true,
+  },
+];
+
+/**
+ * 4. SECTIONS (Gate 8: Section Management & Preferential Slots)
+ */
+export const sections = [
+  {
+    id: 'sec-bsmt-1a',
+    sectionCode: 'BSMT 1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    enrolledCount: 32,
+    availableSlots: 8,
+    preferentialSlots: 5,
+    preferentialTags: ['Honor Graduate', 'Maritime Scholarship', 'Company Sponsored'],
+    room: 'Simulator Hall B',
+    schedule: 'MWF 08:00 - 12:00',
+    assignedInstructor: 'Capt. Eduardo Morales, MM',
+    status: 'Open',
+  },
+  {
+    id: 'sec-bsmt-1b',
+    sectionCode: 'BSMT 1-Bravo',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    enrolledCount: 38,
+    availableSlots: 2,
+    preferentialSlots: 2,
+    preferentialTags: ['Early Bird', 'Officer Recommend'],
+    room: 'Hall A-102',
+    schedule: 'TThS 08:00 - 12:00',
+    assignedInstructor: '2/M Danilo Santos',
+    status: 'Open',
+  },
+  {
+    id: 'sec-bmare-1a',
+    sectionCode: 'BSMarE 1-Alpha',
+    program: 'BS Marine Engineering (BSMarE)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    enrolledCount: 30,
+    availableSlots: 10,
+    preferentialSlots: 4,
+    preferentialTags: ['Maritime Scholarship', 'Engine Cadet Grant'],
+    room: 'Auxiliary Engine Lab 1',
+    schedule: 'MWF 13:00 - 17:00',
+    assignedInstructor: 'C/E Roberto Fernandez',
+    status: 'Open',
+  },
+];
+
+/**
+ * 5. TUITION RATES (Gate 11: Tuition Assessment with Installment Charge)
+ */
+export const tuitionRates = [
+  {
+    id: 'tr-bsmt-2024',
+    program: 'BS Marine Transportation (BSMT)',
+    academicYear: 'AY 2024–2025',
+    tuitionPerUnit: 650.00,
+    labFeePerUnit: 1200.00,
+    registrationFee: 1500.00,
+    medicalDentalFee: 850.00,
+    libraryFee: 600.00,
+    athleticFee: 500.00,
+    multimediaFee: 450.00,
+    developmentFee: 750.00,
+    simulatorHallFee: 3500.00,
+    installmentCharge: 500.00, // per-course installment charge
+    downpaymentMinimumPercent: 30,
+    prelimPercent: 25,
+    midtermPercent: 25,
+    finalPercent: 20,
+  },
+  {
+    id: 'tr-bmare-2024',
+    program: 'BS Marine Engineering (BSMarE)',
+    academicYear: 'AY 2024–2025',
+    tuitionPerUnit: 670.00,
+    labFeePerUnit: 1400.00,
+    registrationFee: 1500.00,
+    medicalDentalFee: 850.00,
+    libraryFee: 600.00,
+    athleticFee: 500.00,
+    multimediaFee: 450.00,
+    developmentFee: 750.00,
+    simulatorHallFee: 3800.00,
+    installmentCharge: 600.00, // per-course installment charge (distinct for BSMarE)
+    downpaymentMinimumPercent: 30,
+    prelimPercent: 25,
+    midtermPercent: 25,
+    finalPercent: 20,
+  },
+  {
+    id: 'tr-bsca-2024',
+    program: 'BS Customs Administration (BSCA)',
+    academicYear: 'AY 2024–2025',
+    tuitionPerUnit: 580.00,
+    labFeePerUnit: 800.00,
+    registrationFee: 1500.00,
+    medicalDentalFee: 850.00,
+    libraryFee: 600.00,
+    athleticFee: 500.00,
+    multimediaFee: 450.00,
+    developmentFee: 750.00,
+    simulatorHallFee: 0.00,
+    installmentCharge: 450.00, // per-course installment charge (distinct for BSCA)
+    downpaymentMinimumPercent: 30,
+    prelimPercent: 25,
+    midtermPercent: 25,
+    finalPercent: 20,
+  },
+];
+
+/**
+ * 6. CLEARANCES (Gate 9: Cadet Academic Clearance)
+ */
+export const clearances = [
+  {
+    id: 'clr-2024-0891',
+    cadetNumber: 'SCMBT-2024-0891',
+    cadetName: 'Juan Santos Dela Cruz',
+    program: 'BS Marine Transportation (BSMT)',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    status: 'Cleared',
+    clearanceDate: '2024-11-22T10:30:00Z',
+    signatories: [
+      { office: 'Library', status: 'Cleared', officer: 'M. Gomez', date: '2024-11-20' },
+      { office: 'Commandant / Discipline', status: 'Cleared', officer: 'Lt. C. Ramos', date: '2024-11-21' },
+      { office: 'Medical Clinic', status: 'Cleared', officer: 'Dr. A. Tan', date: '2024-11-21' },
+      { office: 'Guidance Office', status: 'Cleared', officer: 'M. Santos, RPM', date: '2024-11-22' },
+      { office: 'Accounting Officer', status: 'Cleared', officer: 'E. Cruz', date: '2024-11-22' },
+    ],
+    remarks: 'All institutional liabilities and disciplinary obligations cleared for 2nd semester enrollment.',
+  },
+  {
+    id: 'clr-2024-0105',
+    cadetNumber: 'SCMBT-2024-0105',
+    cadetName: 'Mateo Gabriel Rossi',
+    program: 'BS Marine Transportation (BSMT)',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    status: 'Pending',
+    clearanceDate: null,
+    signatories: [
+      { office: 'Library', status: 'Cleared', officer: 'M. Gomez', date: '2024-11-20' },
+      { office: 'Commandant / Discipline', status: 'Pending', officer: null, date: null },
+      { office: 'Medical Clinic', status: 'Cleared', officer: 'Dr. A. Tan', date: '2024-11-21' },
+      { office: 'Guidance Office', status: 'Cleared', officer: 'M. Santos, RPM', date: '2024-11-22' },
+      { office: 'Accounting Officer', status: 'Pending', officer: null, date: null },
+    ],
+    remarks: 'Awaiting uniform inspection sign-off from Commandant of Cadets.',
+  },
+];
+
+/**
+ * 7. INTERIM EVALUATIONS (Gate 10: Prerequisite & Academic Progress Evaluation)
+ */
+export const interimEvaluations = [
+  {
+    id: 'eval-2024-0891',
+    cadetNumber: 'SCMBT-2024-0891',
+    cadetName: 'Juan Santos Dela Cruz',
+    evaluatorId: 'usr-eval-01',
+    evaluatorName: 'Atty. Victoriano Alba (Evaluator)',
+    evaluationDate: '2024-11-25T14:15:00Z',
+    curriculumCode: 'BSMT-CHED-2024',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    summaryStatus: 'Cleared for Regular Enrollment',
+    totalEarnedUnits: 25.0,
+    deficiencyCount: 0,
+    evaluatedSubjects: [
+      {
+        code: 'NAV 101',
+        title: 'Terrestrial Navigation 1',
+        units: 4.0,
+        status: 'Passed (Repeated)',
+        attemptCount: 2,
+        finalGrade: '2.25',
+        prerequisiteSatisfiedFor: ['NAV 102'],
+        remarks: 'Initial deficiency 5.00 resolved in retake. Cleared for NAV 102.',
+      },
+      {
+        code: 'SEAM 101',
+        title: 'Ships, Ship Routines & Construction',
+        units: 3.0,
+        status: 'Passed',
+        attemptCount: 1,
+        finalGrade: '1.75',
+        prerequisiteSatisfiedFor: ['SEAM 102'],
+        remarks: 'First take pass.',
+      },
+      {
+        code: 'MATH 101',
+        title: 'College Mathematics & Spherical Trigonometry',
+        units: 3.0,
+        status: 'Passed',
+        attemptCount: 1,
+        finalGrade: '2.00',
+        prerequisiteSatisfiedFor: [],
+        remarks: 'First take pass.',
+      },
+      {
+        code: 'ENG 101',
+        title: 'Technical Maritime English',
+        units: 3.0,
+        status: 'Passed',
+        attemptCount: 1,
+        finalGrade: '1.50',
+        prerequisiteSatisfiedFor: [],
+        remarks: 'First take pass.',
+      },
+    ],
+    eligibleToEnroll: ['NAV 102', 'SEAM 102', 'MET 101', 'SAFETY 101'],
+  },
+];
+
+/**
+ * 8. ASSESSMENTS (Gate 11: Tuition & Fee Assessment)
+ */
+export const assessments = [
+  {
+    id: 'asm-2024-00891',
+    assessmentNumber: 'ASM-2024-00891',
+    cadetNumber: 'SCMBT-2024-0891',
+    cadetName: 'Juan Santos Dela Cruz',
+    program: 'BS Marine Transportation (BSMT)',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    sectionCode: 'BSMT 1-Alpha',
+    totalUnits: 26.0,
+    tuitionFee: 16900.00,
+    laboratoryFee: 7200.00,
+    miscellaneousFees: 6450.00,
+    installmentCharge: 500.00, // per-course installment charge
+    totalAssessment: 31050.00,
+    paymentPlan: 'Installment',
+    paidAmount: 10000.00,
+    balance: 21050.00,
+    status: 'Partially Paid',
+    assessmentDate: '2024-11-25T15:00:00Z',
+    scheduleOfPayments: [
+      { term: 'Downpayment', dueDate: '2024-11-26', amount: 10000.00, status: 'Paid' },
+      { term: 'Prelim Exam', dueDate: '2025-01-15', amount: 7016.00, status: 'Unpaid' },
+      { term: 'Midterm Exam', dueDate: '2025-02-28', amount: 7017.00, status: 'Unpaid' },
+      { term: 'Final Exam', dueDate: '2025-04-10', amount: 7017.00, status: 'Unpaid' },
+    ],
+  },
+];
+
+/**
+ * 9. RECEIPT SERIES (Gate 12: Cashier Receipt Series)
+ */
+export const receiptSeries = [
+  {
+    id: 'rs-2024-a',
+    seriesPrefix: 'OR-2024-',
+    startNumber: 10001,
+    endNumber: 20000,
+    currentNumber: 14129,
+    cashierId: 'usr-cashier-01',
+    cashierName: 'Lourdes Bautista (Cashier)',
+    status: 'Active',
+    allocatedDate: '2024-01-02',
+  },
+];
+
+/**
+ * 10. OFFICIAL RECEIPTS (Gate 12: Cashier Official Receipts)
+ */
+export const officialReceipts = [
+  {
+    id: 'or-2024-014128',
+    receiptNumber: 'OR-2024-014128',
+    receiptSeriesId: 'rs-2024-a',
+    cadetNumber: 'SCMBT-2024-0891',
+    cadetName: 'Juan Santos Dela Cruz',
+    assessmentId: 'asm-2024-00891',
+    paymentDate: '2024-11-26T09:42:00Z',
+    amountPaid: 10000.00,
+    paymentMode: 'Cash',
+    paymentPurpose: 'Downpayment (AY 2024–2025 2nd Semester)',
+    cashierId: 'usr-cashier-01',
+    cashierName: 'Lourdes Bautista (Cashier)',
+    status: 'Valid',
+    examPermitIssued: true,
+  },
+];
+
+/**
+ * 11. SAMPLE HISTORY FOR CADET JUAN SANTOS DELA CRUZ (SCMBT-2024-0891)
+ * Includes one repeated Subject (NAV 101) with two past grades (5.00 Failed -> 2.25 Passed)
+ */
+export const CADET_JUAN_DELA_CRUZ = {
+  cadetNumber: 'SCMBT-2024-0891',
+  fullName: 'Juan Santos Dela Cruz',
+  program: 'BS Marine Transportation (BSMT)',
+  curriculumCode: 'BSMT-CHED-2024',
+  currentYearLevel: 1,
+  currentSemester: '2nd Semester',
+  academicStatus: 'Regular (Deficiency Cleared)',
+  admissionDate: '2023-06-10',
+  scholarshipTag: 'Preferential Maritime Scholar',
+  clearanceStatus: 'Cleared',
+  assessmentStatus: 'Partially Paid',
+  examPermitStatus: 'Issued (Prelim Exam Permit Valid)',
+  certificateOfEnrollmentStatus: 'Validated & Signed by Registrar',
+  academicHistory: [
+    {
+      academicYear: 'AY 2023–2024',
+      semester: '1st Semester',
+      subjects: [
+        {
+          code: 'NAV 101',
+          title: 'Terrestrial Navigation 1',
+          units: 4.0,
+          attempt: 1,
+          grade: '5.00',
+          gradeStatus: 'Failed',
+          evaluatorRemarks: 'Deficiency: Incomplete navigational plotting exercises.',
+          term: 'AY 2023–2024 1st Sem',
+        },
+        {
+          code: 'SEAM 101',
+          title: 'Ships, Ship Routines & Construction',
+          units: 3.0,
+          attempt: 1,
+          grade: '1.75',
+          gradeStatus: 'Passed',
+          term: 'AY 2023–2024 1st Sem',
+        },
+        {
+          code: 'MATH 101',
+          title: 'College Mathematics & Spherical Trigonometry',
+          units: 3.0,
+          attempt: 1,
+          grade: '2.00',
+          gradeStatus: 'Passed',
+          term: 'AY 2023–2024 1st Sem',
+        },
+        {
+          code: 'ENG 101',
+          title: 'Technical Maritime English',
+          units: 3.0,
+          attempt: 1,
+          grade: '1.50',
+          gradeStatus: 'Passed',
+          term: 'AY 2023–2024 1st Sem',
+        },
+      ],
+    },
+    {
+      academicYear: 'AY 2023–2024',
+      semester: '2nd Semester',
+      subjects: [
+        {
+          code: 'NAV 101', // REPEATED SUBJECT WITH SECOND GRADE
+          title: 'Terrestrial Navigation 1',
+          units: 4.0,
+          attempt: 2,
+          grade: '2.25',
+          gradeStatus: 'Passed',
+          evaluatorRemarks: 'Deficiency Cleared: Successful repeat with satisfactory bridge simulator mark.',
+          term: 'AY 2023–2024 2nd Sem',
+        },
+        {
+          code: 'MET 101',
+          title: 'Marine Meteorology & Oceanography',
+          units: 3.0,
+          attempt: 1,
+          grade: '1.75',
+          gradeStatus: 'Passed',
+          term: 'AY 2023–2024 2nd Sem',
+        },
+        {
+          code: 'SAFETY 101',
+          title: 'Basic Safety Training (BST) & Survival Craft',
+          units: 3.0,
+          attempt: 1,
+          grade: '1.25',
+          gradeStatus: 'Passed',
+          term: 'AY 2023–2024 2nd Sem',
+        },
+      ],
+    },
+  ],
+  repeatedSubjectAudit: {
+    subjectCode: 'NAV 101',
+    subjectTitle: 'Terrestrial Navigation 1',
+    units: 4.0,
+    history: [
+      {
+        attempt: 1,
+        term: 'AY 2023–2024 1st Semester',
+        grade: '5.00',
+        outcome: 'Failed',
+        instructor: 'Capt. E. Morales, MM',
+        remarks: 'Deficiency recorded by Registrar.',
+      },
+      {
+        attempt: 2,
+        term: 'AY 2023–2024 2nd Semester',
+        grade: '2.25',
+        outcome: 'Passed',
+        instructor: 'Capt. E. Morales, MM',
+        remarks: 'Cleared for prerequisite progression to NAV 102.',
+      },
+    ],
+    status: 'Deficiency Cleared',
+  },
+};
+
+/**
+ * 12. ROLE TAB MAPPINGS & SYSTEM ROLES FOR GATES 1-15
+ */
+export const ROLE_TAB_MAP = {
+  registrar: ['gate-7', 'gate-8', 'gate-9', 'gate-10', 'gate-15', 'gate-12', 'gate-13', 'gate-14a', 'gate-14b', 'faculty-roster', 'home'],
+  evaluator: ['gate-13', 'gate-12', 'gate-7', 'gate-8', 'gate-9', 'gate-10', 'faculty-roster'],
+  accounting_officer: ['gate-11', 'gate-14b', 'gate-13', 'home'],
+  cashier: ['gate-14b', 'gate-14a', 'gate-12', 'gate-13', 'home'],
+  cadet: ['gate-15', 'gate-14b', 'gate-12', 'gate-13', 'gate-11', 'profile'],
+  guidance: ['exam-bank', 'applicant-exam', 'referral-slip', 'aptitude-results'],
+  executive_vp: ['legacy-migration', 'home'],
+  faculty: ['faculty-roster'],
+};
+
+export const SYSTEM_ROLES = [
+  { id: 'registrar', label: 'Registrar', user: { name: 'Atty. F. Morales', tier: 'Registrar', avatar: '01' }, defaultTab: 'gate-7' },
+  { id: 'evaluator', label: 'Evaluator', user: { name: 'Atty. V. Alba', tier: 'Evaluator', avatar: '01' }, defaultTab: 'gate-13' },
+  { id: 'accounting_officer', label: 'Accounting Officer', user: { name: 'E. Cruz, CPA', tier: 'Accounting', avatar: '01' }, defaultTab: 'gate-11' },
+  { id: 'cashier', label: 'Cashier', user: { name: 'L. Bautista', tier: 'Cashier', avatar: '01' }, defaultTab: 'gate-14b' },
+  { id: 'cadet', label: 'Cadet', user: { name: 'Cadet J. Dela Cruz', tier: 'Cadet', avatar: '01' }, defaultTab: 'gate-15' },
+  { id: 'guidance', label: 'Guidance', user: { name: 'M. Santos, RPM', tier: 'Guidance', avatar: '01' }, defaultTab: 'aptitude-results' },
+  { id: 'faculty', label: 'Faculty', user: { name: 'Capt. E. Morales', tier: 'Faculty', avatar: '01' }, defaultTab: 'faculty-roster' },
+  { id: 'executive_vp', label: 'Executive VP', user: { name: 'Dr. C. Villanueva', tier: 'Exec VP', avatar: '01' }, defaultTab: 'legacy-migration' },
+];
+
+/**
+ * 13. CRUD STATE HANDLERS (Spec 01: Registrar Subject & Curriculum Setup)
+ */
+let liveSubjects = [...subjects];
+let liveCurricula = [...curricula];
+
+const subjectListeners = new Set();
+const curriculumListeners = new Set();
+
+export function getSubjects() {
+  return [...liveSubjects];
+}
+
+export function subscribeSubjects(callback) {
+  subjectListeners.add(callback);
+  return () => subjectListeners.delete(callback);
+}
+
+export function addSubject(subjectData) {
+  const lecUnits = Number(subjectData.lecUnits ?? subjectData.lectureUnits ?? 0);
+  const labUnits = Number(subjectData.labUnits ?? 0);
+  const totalUnits = Number(subjectData.totalUnits ?? (lecUnits + labUnits));
+  const code = (subjectData.subjectCode || subjectData.code || '').trim().toUpperCase();
+  const title = (subjectData.subjectTitle || subjectData.title || '').trim();
+
+  const newSubject = {
+    id: subjectData.id || `subj-${code.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now()}`,
+    code,
+    subjectCode: code,
+    title,
+    subjectTitle: title,
+    lecUnits,
+    lectureUnits: lecUnits,
+    labUnits,
+    totalUnits,
+    prerequisites: Array.isArray(subjectData.prerequisites) ? subjectData.prerequisites : [],
+    corequisites: Array.isArray(subjectData.corequisites) ? subjectData.corequisites : [],
+    program: subjectData.program || 'BS Marine Transportation (BSMT)',
+    yearLevel: Number(subjectData.yearLevel || 1),
+    semester: subjectData.semester || '1st Semester',
+    description: subjectData.description || '',
+    createdAt: new Date().toISOString(),
+  };
+
+  liveSubjects = [newSubject, ...liveSubjects];
+  subjectListeners.forEach((fn) => fn(liveSubjects));
+  return newSubject;
+}
+
+export function updateSubject(id, updatedData) {
+  liveSubjects = liveSubjects.map((s) => {
+    if (s.id === id || s.code === id) {
+      const lecUnits = Number(updatedData.lecUnits ?? updatedData.lectureUnits ?? s.lecUnits);
+      const labUnits = Number(updatedData.labUnits ?? s.labUnits);
+      const totalUnits = Number(updatedData.totalUnits ?? (lecUnits + labUnits));
+      const code = (updatedData.subjectCode || updatedData.code || s.code).trim().toUpperCase();
+      const title = (updatedData.subjectTitle || updatedData.title || s.title).trim();
+
+      return {
+        ...s,
+        ...updatedData,
+        code,
+        subjectCode: code,
+        title,
+        subjectTitle: title,
+        lecUnits,
+        lectureUnits: lecUnits,
+        labUnits,
+        totalUnits,
+        prerequisites: Array.isArray(updatedData.prerequisites) ? updatedData.prerequisites : s.prerequisites,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    return s;
+  });
+
+  subjectListeners.forEach((fn) => fn(liveSubjects));
+  return liveSubjects.find((s) => s.id === id || s.code === id);
+}
+
+export function deleteSubject(id) {
+  liveSubjects = liveSubjects.filter((s) => s.id !== id && s.code !== id);
+  subjectListeners.forEach((fn) => fn(liveSubjects));
+  return liveSubjects;
+}
+
+export function getCurricula() {
+  return [...liveCurricula];
+}
+
+export function subscribeCurricula(callback) {
+  curriculumListeners.add(callback);
+  return () => curriculumListeners.delete(callback);
+}
+
+export function saveCurriculum(curriculumData) {
+  const code = (curriculumData.code || curriculumData.curriculumCode || '').trim().toUpperCase();
+  const existingIdx = liveCurricula.findIndex((c) => c.code === code || c.id === curriculumData.id);
+
+  if (existingIdx >= 0) {
+    liveCurricula[existingIdx] = {
+      ...liveCurricula[existingIdx],
+      ...curriculumData,
+      code,
+      updatedAt: new Date().toISOString(),
+    };
+  } else {
+    const newCurriculum = {
+      id: curriculumData.id || `cur-${Date.now()}`,
+      ...curriculumData,
+      code,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    liveCurricula = [newCurriculum, ...liveCurricula];
+  }
+
+  curriculumListeners.forEach((fn) => fn(liveCurricula));
+  return [...liveCurricula];
+}
+
+/**
+ * 14. ENROLLMENT RUN & SECTION MANAGEMENT (Spec 02: Gates 9 & 10)
+ * Stores active Enrollment Run and Section schedules for Gate 13 conflict checks.
+ */
+let liveEnrollmentRuns = [
+  {
+    id: 'run-2024-2s',
+    runCode: 'ENRUN-2024-2S',
+    title: 'AY 2024–2025 2nd Semester Regular Run',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    term: '2nd Semester',
+    startDate: '2024-12-01',
+    endDate: '2025-01-20',
+    status: 'Open',
+    targetPrograms: ['BSMT', 'BSMarE'],
+    maxCadets: 480,
+    enrolledCadets: 312,
+    isPreferentialActive: true,
+    offeredSubjectCodes: ['NAV 101', 'NAV 102', 'SEAM 101', 'SEAM 102', 'MET 101', 'SAFETY 101', 'MATH 101', 'ENG 101', 'MAR-ENG 101'],
+  },
+  {
+    id: 'run-2024-1s',
+    runCode: 'ENRUN-2024-1S',
+    title: 'AY 2024–2025 1st Semester Regular Run',
+    academicYear: 'AY 2024–2025',
+    semester: '1st Semester',
+    term: '1st Semester',
+    startDate: '2024-07-15',
+    endDate: '2024-08-30',
+    status: 'Closed',
+    targetPrograms: ['BSMT', 'BSMarE'],
+    maxCadets: 450,
+    enrolledCadets: 420,
+    isPreferentialActive: false,
+    offeredSubjectCodes: ['NAV 101', 'SEAM 101', 'MATH 101', 'ENG 101', 'MAR-ENG 101'],
+  },
+];
+
+let liveSections = [
+  {
+    id: 'sec-bsmt-1a',
+    sectionCode: 'BSMT 1-Alpha',
+    sectionName: '1-Alpha',
+    subjectCode: 'NAV 102',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    totalCapacity: 40,
+    enrolledCount: 32,
+    availableSlots: 8,
+    preferentialSlots: 5,
+    preferentialTags: ['Honor Graduate', 'Maritime Scholarship', 'Company Sponsored'],
+    room: 'Simulator Hall B',
+    schedule: 'MWF 08:00 - 10:00',
+    days: 'MWF',
+    time: '08:00 - 10:00',
+    assignedInstructor: 'Capt. Eduardo Morales, MM',
+    status: 'Open',
+  },
+  {
+    id: 'sec-bsmt-1b',
+    sectionCode: 'BSMT 1-Bravo',
+    sectionName: '1-Bravo',
+    subjectCode: 'NAV 102',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    totalCapacity: 40,
+    enrolledCount: 38,
+    availableSlots: 2,
+    preferentialSlots: 2,
+    preferentialTags: ['Early Bird', 'Officer Recommend'],
+    room: 'Hall A-102',
+    schedule: 'TThS 08:00 - 10:00',
+    days: 'TThS',
+    time: '08:00 - 10:00',
+    assignedInstructor: '2/M Danilo Santos',
+    status: 'Open',
+  },
+  {
+    id: 'sec-bmare-1a',
+    sectionCode: 'BSMarE 1-Alpha',
+    sectionName: '1-Alpha',
+    subjectCode: 'MAR-ENG 101',
+    program: 'BS Marine Engineering (BSMarE)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    totalCapacity: 40,
+    enrolledCount: 30,
+    availableSlots: 10,
+    preferentialSlots: 4,
+    preferentialTags: ['Maritime Scholarship', 'Engine Cadet Grant'],
+    room: 'Auxiliary Engine Lab 1',
+    schedule: 'MWF 13:00 - 15:00',
+    days: 'MWF',
+    time: '13:00 - 15:00',
+    assignedInstructor: 'C/E Roberto Fernandez',
+    status: 'Open',
+  },
+  {
+    id: 'sec-seam-102-1a',
+    sectionCode: 'BSMT 1-Alpha',
+    sectionName: '1-Alpha',
+    subjectCode: 'SEAM 102',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 1,
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    capacity: 40,
+    totalCapacity: 40,
+    enrolledCount: 32,
+    availableSlots: 8,
+    preferentialSlots: 5,
+    preferentialTags: ['Honor Graduate', 'Maritime Scholarship'],
+    room: 'Hall A-102',
+    schedule: 'MWF 10:00 - 12:00',
+    days: 'MWF',
+    time: '10:00 - 12:00',
+    assignedInstructor: 'Capt. Eduardo Morales, MM',
+    status: 'Open',
+  },
+];
+
+const enrollmentRunListeners = new Set();
+const sectionListeners = new Set();
+
+export function getEnrollmentRuns() {
+  return [...liveEnrollmentRuns];
+}
+
+export function getActiveEnrollmentRun() {
+  return liveEnrollmentRuns.find((r) => r.status === 'Open') || liveEnrollmentRuns[0];
+}
+
+export function subscribeEnrollmentRuns(callback) {
+  enrollmentRunListeners.add(callback);
+  return () => enrollmentRunListeners.delete(callback);
+}
+
+export function saveEnrollmentRun(runData) {
+  const runCode = (runData.runCode || '').trim().toUpperCase();
+  const existingIdx = liveEnrollmentRuns.findIndex((r) => r.runCode === runCode || r.id === runData.id);
+
+  if (existingIdx >= 0) {
+    liveEnrollmentRuns[existingIdx] = {
+      ...liveEnrollmentRuns[existingIdx],
+      ...runData,
+      runCode,
+      updatedAt: new Date().toISOString(),
+    };
+  } else {
+    const newRun = {
+      id: runData.id || `run-${Date.now()}`,
+      ...runData,
+      runCode,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    liveEnrollmentRuns = [newRun, ...liveEnrollmentRuns];
+  }
+
+  enrollmentRunListeners.forEach((fn) => fn(liveEnrollmentRuns));
+  return [...liveEnrollmentRuns];
+}
+
+export function getSections() {
+  return [...liveSections];
+}
+
+export function subscribeSections(callback) {
+  sectionListeners.add(callback);
+  return () => sectionListeners.delete(callback);
+}
+
+export function addSection(sectionData) {
+  const cap = Number(sectionData.totalCapacity ?? sectionData.capacity ?? 40);
+  const enrolled = Number(sectionData.enrolledCount ?? 0);
+  const pref = Number(sectionData.preferentialSlots ?? 0);
+  const sName = (sectionData.sectionName || sectionData.sectionCode || '1-Alpha').trim();
+
+  const newSection = {
+    id: sectionData.id || `sec-${Date.now()}`,
+    sectionName: sName,
+    sectionCode: sectionData.sectionCode || sName,
+    subjectCode: (sectionData.subjectCode || 'NAV 102').trim().toUpperCase(),
+    program: sectionData.program || 'BS Marine Transportation (BSMT)',
+    yearLevel: Number(sectionData.yearLevel || 1),
+    semester: sectionData.semester || '2nd Semester',
+    academicYear: sectionData.academicYear || 'AY 2024–2025',
+    capacity: cap,
+    totalCapacity: cap,
+    enrolledCount: enrolled,
+    availableSlots: Math.max(0, cap - enrolled),
+    preferentialSlots: pref,
+    preferentialTags: Array.isArray(sectionData.preferentialTags) ? sectionData.preferentialTags : [],
+    room: (sectionData.room || 'Simulator Hall B').trim(),
+    schedule: (sectionData.schedule || 'MWF 08:00 - 10:00').trim(),
+    days: sectionData.days || 'MWF',
+    time: sectionData.time || '08:00 - 10:00',
+    assignedInstructor: (sectionData.assignedInstructor || sectionData.instructor || 'Unassigned').trim(),
+    status: sectionData.status || (enrolled >= cap ? 'Full' : 'Open'),
+    createdAt: new Date().toISOString(),
+  };
+
+  liveSections = [newSection, ...liveSections];
+  sectionListeners.forEach((fn) => fn(liveSections));
+  return newSection;
+}
+
+export function updateSection(id, updatedData) {
+  liveSections = liveSections.map((sec) => {
+    if (sec.id === id) {
+      const cap = Number(updatedData.totalCapacity ?? updatedData.capacity ?? sec.capacity);
+      const enrolled = Number(updatedData.enrolledCount ?? sec.enrolledCount);
+      const pref = Number(updatedData.preferentialSlots ?? sec.preferentialSlots);
+
+      return {
+        ...sec,
+        ...updatedData,
+        capacity: cap,
+        totalCapacity: cap,
+        enrolledCount: enrolled,
+        availableSlots: Math.max(0, cap - enrolled),
+        preferentialSlots: pref,
+        preferentialTags: Array.isArray(updatedData.preferentialTags) ? updatedData.preferentialTags : sec.preferentialTags,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    return sec;
+  });
+
+  sectionListeners.forEach((fn) => fn(liveSections));
+  return liveSections.find((s) => s.id === id);
+}
+
+export function deleteSection(id) {
+  liveSections = liveSections.filter((s) => s.id !== id);
+  sectionListeners.forEach((fn) => fn(liveSections));
+  return liveSections;
+}
+
+/**
+ * Schedule Conflict Checker (Supports Gate 13 Cadet Enrollment & Scheduling Checks)
+ */
+export function checkScheduleConflict(sec1, sec2) {
+  if (!sec1 || !sec2 || sec1.id === sec2.id) return { hasConflict: false };
+
+  // Check day overlap
+  const days1 = (sec1.days || sec1.schedule || '').split('').filter((c) => ['M', 'T', 'W', 'H', 'F', 'S'].includes(c));
+  const days2 = (sec2.days || sec2.schedule || '').split('').filter((c) => ['M', 'T', 'W', 'H', 'F', 'S'].includes(c));
+  const hasDayOverlap = days1.some((d) => days2.includes(d));
+
+  if (!hasDayOverlap) return { hasConflict: false };
+
+  // Parse times e.g. "08:00 - 10:00"
+  function parseTimeRange(str) {
+    const match = str.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+    if (!match) return null;
+    const startMin = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+    const endMin = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+    return { start: startMin, end: endMin };
+  }
+
+  const t1 = parseTimeRange(sec1.time || sec1.schedule || '');
+  const t2 = parseTimeRange(sec2.time || sec2.schedule || '');
+
+  if (t1 && t2) {
+    const isOverlapping = Math.max(t1.start, t2.start) < Math.min(t1.end, t2.end);
+    if (isOverlapping) {
+      return {
+        hasConflict: true,
+        reason: `Schedule conflict between ${sec1.sectionName || sec1.sectionCode} (${sec1.subjectCode}) and ${sec2.sectionName || sec2.sectionCode} (${sec2.subjectCode}) on ${sec1.days || sec1.schedule}.`,
+      };
+    }
+  }
+
+  return { hasConflict: false };
+}
+
+/**
+ * 16. ACCOUNTING TUITION & INSTALLMENT CHARGE STORES (Spec 03: Gate 11)
+ */
+let liveTuitionRates = [...tuitionRates];
+let liveAssessments = [...assessments];
+
+const tuitionRateListeners = new Set();
+const assessmentListeners = new Set();
+
+export function getTuitionRates() {
+  return [...liveTuitionRates];
+}
+
+export function subscribeTuitionRates(callback) {
+  tuitionRateListeners.add(callback);
+  return () => tuitionRateListeners.delete(callback);
+}
+
+export function getTuitionRateByProgram(programOrCode) {
+  if (!programOrCode) return liveTuitionRates[0];
+  const q = programOrCode.trim().toLowerCase();
+  return (
+    liveTuitionRates.find((r) => {
+      const p = r.program.toLowerCase();
+      const id = (r.id || '').toLowerCase();
+      return p.includes(q) || q.includes(p) || id.includes(q);
+    }) || liveTuitionRates[0]
+  );
+}
+
+export function getCourseInstallmentCharge(programOrCode) {
+  const rate = getTuitionRateByProgram(programOrCode);
+  return rate ? Number(rate.installmentCharge || 500.0) : 500.0;
+}
+
+export function getAssessments() {
+  return [...liveAssessments];
+}
+
+export function subscribeAssessments(callback) {
+  assessmentListeners.add(callback);
+  return () => assessmentListeners.delete(callback);
+}
+
+export function updateAssessmentsInstallmentCharge(program, newInstallmentCharge) {
+  const progLower = program.toLowerCase();
+  liveAssessments = liveAssessments.map((asm) => {
+    const asmProg = asm.program.toLowerCase();
+    if (asmProg.includes(progLower) || progLower.includes(asmProg)) {
+      const prevCharge = Number(asm.installmentCharge || 500);
+      const chargeDiff = newInstallmentCharge - prevCharge;
+      const newTotal = asm.totalAssessment + chargeDiff;
+      const newBalance = Math.max(0, newTotal - asm.paidAmount);
+      return {
+        ...asm,
+        installmentCharge: newInstallmentCharge,
+        totalAssessment: newTotal,
+        balance: newBalance,
+      };
+    }
+    return asm;
+  });
+  assessmentListeners.forEach((fn) => fn(liveAssessments));
+}
+
+export function saveTuitionRate(rateData) {
+  const prog = (rateData.program || 'BS Marine Transportation (BSMT)').trim();
+  const existingIdx = liveTuitionRates.findIndex(
+    (r) => r.id === rateData.id || r.program.toLowerCase() === prog.toLowerCase()
+  );
+
+  const numeric = (val, fallback = 0) => {
+    const num = Number(val);
+    return Number.isFinite(num) ? num : fallback;
+  };
+
+  const updatedRate = {
+    id: rateData.id || `tr-${Date.now()}`,
+    program: prog,
+    academicYear: rateData.academicYear || 'AY 2024–2025',
+    tuitionPerUnit: numeric(rateData.tuitionPerUnit, 650.0),
+    labFeePerUnit: numeric(rateData.labFeePerUnit, 1200.0),
+    registrationFee: numeric(rateData.registrationFee, 1500.0),
+    medicalDentalFee: numeric(rateData.medicalDentalFee, 850.0),
+    libraryFee: numeric(rateData.libraryFee, 600.0),
+    athleticFee: numeric(rateData.athleticFee, 500.0),
+    multimediaFee: numeric(rateData.multimediaFee, 450.0),
+    developmentFee: numeric(rateData.developmentFee, 750.0),
+    simulatorHallFee: numeric(rateData.simulatorHallFee, 3500.0),
+    installmentCharge: numeric(rateData.installmentCharge, 500.0), // Separate course Installment Charge
+    downpaymentMinimumPercent: numeric(rateData.downpaymentMinimumPercent, 30),
+    prelimPercent: numeric(rateData.prelimPercent, 25),
+    midtermPercent: numeric(rateData.midtermPercent, 25),
+    finalPercent: numeric(rateData.finalPercent, 20),
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (existingIdx >= 0) {
+    liveTuitionRates[existingIdx] = {
+      ...liveTuitionRates[existingIdx],
+      ...updatedRate,
+    };
+  } else {
+    liveTuitionRates = [...liveTuitionRates, updatedRate];
+  }
+
+  // Keep liveAssessments synchronized so cadet assessments reflect the course installment charge
+  updateAssessmentsInstallmentCharge(updatedRate.program, updatedRate.installmentCharge);
+
+  tuitionRateListeners.forEach((fn) => fn(liveTuitionRates));
+  return updatedRate;
+}
+
+/**
+ * Tab 3 of Interim Evaluation:
+ * Reads course-specific installmentCharge and tuition rate dynamically from live configuration.
+ */
+export function getInterimEvaluationWithAssessment(evalId = 'eval-2024-0891') {
+  const ev = interimEvaluations.find((e) => e.id === evalId) || interimEvaluations[0];
+  const program = CADET_JUAN_DELA_CRUZ.program || 'BS Marine Transportation (BSMT)';
+  const rateConfig = getTuitionRateByProgram(program);
+  const courseInstallmentCharge = rateConfig ? rateConfig.installmentCharge : 500.0;
+
+  const totalUnits = (ev.evaluatedSubjects || []).reduce((acc, s) => acc + (s.units || 0), 0);
+  const tuitionPerUnit = rateConfig ? rateConfig.tuitionPerUnit : 650.0;
+  const tuitionFee = totalUnits * tuitionPerUnit;
+
+  const miscTotal = rateConfig
+    ? rateConfig.registrationFee +
+      rateConfig.medicalDentalFee +
+      rateConfig.libraryFee +
+      (rateConfig.athleticFee || 0) +
+      (rateConfig.multimediaFee || 0) +
+      (rateConfig.developmentFee || 0)
+    : 4650.0;
+
+  const labUnits = 4.0;
+  const labFee = labUnits * (rateConfig ? rateConfig.labFeePerUnit : 1200.0) + (rateConfig ? rateConfig.simulatorHallFee : 3500.0);
+  const totalAssessment = tuitionFee + miscTotal + labFee + courseInstallmentCharge;
+
+  return {
+    ...ev,
+    cadetNumber: CADET_JUAN_DELA_CRUZ.cadetNumber,
+    cadetName: CADET_JUAN_DELA_CRUZ.fullName,
+    program,
+    tab3Assessment: {
+      program,
+      academicYear: rateConfig ? rateConfig.academicYear : 'AY 2024–2025',
+      tuitionPerUnit,
+      totalUnits,
+      tuitionFee,
+      miscTotal,
+      labFee,
+      installmentCharge: courseInstallmentCharge, // Reads course-specific Installment Charge from Gate 11
+      totalAssessment,
+      downpaymentAmount: totalAssessment * ((rateConfig ? rateConfig.downpaymentMinimumPercent : 30) / 100),
+      prelimAmount: totalAssessment * ((rateConfig ? rateConfig.prelimPercent : 25) / 100),
+      midtermAmount: totalAssessment * ((rateConfig ? rateConfig.midtermPercent : 25) / 100),
+      finalAmount: totalAssessment * ((rateConfig ? rateConfig.finalPercent : 20) / 100),
+      paymentPlan: 'Installment',
+    },
+  };
+}
+
+/**
+ * 17. PARALLEL CLEARANCE STORE (Gate 12)
+ */
+let liveClearances = [...clearances];
+const clearanceListeners = new Set();
+
+export function getClearances() {
+  return [...liveClearances];
+}
+
+export function subscribeClearances(callback) {
+  clearanceListeners.add(callback);
+  return () => clearanceListeners.delete(callback);
+}
+
+export function approveClearance(clearanceId) {
+  const now = new Date().toISOString().split('T')[0];
+  liveClearances = liveClearances.map((c) => {
+    if (c.id === clearanceId || c.cadetNumber === clearanceId) {
+      const updatedSignatories = (c.signatories || []).map((s) => ({
+        ...s,
+        status: 'Cleared',
+        date: s.date || now,
+        officer: s.officer || 'Institutional Staff',
+      }));
+      return {
+        ...c,
+        status: 'Cleared',
+        clearanceDate: new Date().toISOString(),
+        signatories: updatedSignatories,
+        remarks: 'All institutional liabilities and departmental clearance requirements approved.',
+      };
+    }
+    return c;
+  });
+  clearanceListeners.forEach((fn) => fn(liveClearances));
+  return liveClearances.find((c) => c.id === clearanceId || c.cadetNumber === clearanceId);
+}
+
+export function updateClearanceSignatory(clearanceId, office, newStatus, officerName, remarks) {
+  liveClearances = liveClearances.map((c) => {
+    if (c.id === clearanceId || c.cadetNumber === clearanceId) {
+      const updatedSignatories = (c.signatories || []).map((s) => {
+        if (s.office.toLowerCase() === office.toLowerCase()) {
+          return {
+            ...s,
+            status: newStatus,
+            officer: officerName || s.officer,
+            date: new Date().toISOString().split('T')[0],
+          };
+        }
+        return s;
+      });
+
+      const allCleared = updatedSignatories.every((s) => s.status === 'Cleared');
+      const hasHold = updatedSignatories.some((s) => s.status === 'Hold');
+
+      return {
+        ...c,
+        status: allCleared ? 'Cleared' : hasHold ? 'Hold' : 'Pending',
+        signatories: updatedSignatories,
+        remarks: remarks || c.remarks,
+        clearanceDate: allCleared ? new Date().toISOString() : null,
+      };
+    }
+    return c;
+  });
+  clearanceListeners.forEach((fn) => fn(liveClearances));
+  return liveClearances.find((c) => c.id === clearanceId || c.cadetNumber === clearanceId);
+}
+
+/**
+ * 18. INTERIM EVALUATION & ASSESSMENT STORE (Gate 13)
+ * Saves generated Assessment records so Cashier POS can search them.
+ */
+export function addAssessment(newAssessmentData) {
+  const newId = newAssessmentData.id || `asm-${Date.now()}`;
+  const asmNumber = newAssessmentData.assessmentNumber || `ASM-2024-${String(Math.floor(10000 + Math.random() * 90000))}`;
+  
+  const savedAssessment = {
+    id: newId,
+    assessmentNumber: asmNumber,
+    cadetNumber: newAssessmentData.cadetNumber || 'SCMBT-2024-0891',
+    cadetName: newAssessmentData.cadetName || 'Juan Santos Dela Cruz',
+    program: newAssessmentData.program || 'BS Marine Transportation (BSMT)',
+    academicYear: newAssessmentData.academicYear || 'AY 2024–2025',
+    semester: newAssessmentData.semester || '2nd Semester',
+    sectionCode: newAssessmentData.sectionCode || 'BSMT 1-Alpha',
+    totalUnits: Number(newAssessmentData.totalUnits ?? 26.0),
+    tuitionFee: Number(newAssessmentData.tuitionFee ?? 16900.0),
+    laboratoryFee: Number(newAssessmentData.laboratoryFee ?? 7200.0),
+    miscellaneousFees: Number(newAssessmentData.miscellaneousFees ?? 4650.0),
+    installmentCharge: Number(newAssessmentData.installmentCharge ?? 0),
+    totalAssessment: Number(newAssessmentData.totalAssessment ?? 28750.0),
+    paymentPlan: newAssessmentData.paymentPlan || 'Cash', // 'Cash' | 'Installment'
+    paidAmount: Number(newAssessmentData.paidAmount ?? 0),
+    balance: Number(newAssessmentData.balance ?? newAssessmentData.totalAssessment ?? 28750.0),
+    status: newAssessmentData.status || 'Pending Payment',
+    assessmentDate: new Date().toISOString(),
+    scheduleOfPayments: Array.isArray(newAssessmentData.scheduleOfPayments)
+      ? newAssessmentData.scheduleOfPayments
+      : [
+          { term: 'Full Cash Payment', dueDate: new Date().toISOString().split('T')[0], amount: Number(newAssessmentData.totalAssessment ?? 0), status: 'Unpaid' },
+        ],
+    selectedSubjects: newAssessmentData.selectedSubjects || [],
+    assignedSections: newAssessmentData.assignedSections || [],
+  };
+
+  liveAssessments = [savedAssessment, ...liveAssessments];
+  assessmentListeners.forEach((fn) => fn(liveAssessments));
+  return savedAssessment;
+}
+
+/**
+ * 19. CASHIER RECEIPT SERIES STORE (Gate 14A)
+ */
+let liveReceiptSeries = [...receiptSeries];
+const receiptSeriesListeners = new Set();
+
+export function getReceiptSeries() {
+  return [...liveReceiptSeries];
+}
+
+export function subscribeReceiptSeries(callback) {
+  receiptSeriesListeners.add(callback);
+  return () => receiptSeriesListeners.delete(callback);
+}
+
+export function assignReceiptSeries(seriesData) {
+  const startNum = parseInt(seriesData.startNumber, 10) || 10001;
+  const endNum = parseInt(seriesData.endNumber, 10) || (startNum + 9999);
+  const prefix = (seriesData.seriesPrefix || 'OR-2024-').trim();
+  const cashierName = (seriesData.cashierName || 'Lourdes Bautista (Cashier)').trim();
+
+  const newSeries = {
+    id: seriesData.id || `rs-${Date.now()}`,
+    seriesPrefix: prefix,
+    startNumber: startNum,
+    endNumber: endNum,
+    currentNumber: startNum,
+    cashierId: seriesData.cashierId || 'usr-cashier-01',
+    cashierName,
+    status: 'Active',
+    allocatedDate: new Date().toISOString().split('T')[0],
+    notes: seriesData.notes || 'Allocated Official Receipt booklet.',
+  };
+
+  liveReceiptSeries = [newSeries, ...liveReceiptSeries];
+  receiptSeriesListeners.forEach((fn) => fn(liveReceiptSeries));
+  return newSeries;
+}
+
+export function consumeNextReceiptNumber(cashierId = 'usr-cashier-01') {
+  let activeSeries = liveReceiptSeries.find(
+    (s) => s.status === 'Active' && (!cashierId || s.cashierId === cashierId)
+  ) || liveReceiptSeries[0];
+
+  if (!activeSeries) {
+    activeSeries = {
+      id: 'rs-fallback',
+      seriesPrefix: 'OR-2024-',
+      startNumber: 10001,
+      endNumber: 99999,
+      currentNumber: 14129,
+      cashierName: 'Lourdes Bautista (Cashier)',
+      status: 'Active',
+    };
+    liveReceiptSeries.push(activeSeries);
+  }
+
+  const issuedNum = activeSeries.currentNumber;
+  const receiptNumber = `${activeSeries.seriesPrefix}${String(issuedNum).padStart(6, '0')}`;
+
+  // Increment current number
+  activeSeries.currentNumber += 1;
+  if (activeSeries.currentNumber > activeSeries.endNumber) {
+    activeSeries.status = 'Exhausted';
+  }
+
+  receiptSeriesListeners.forEach((fn) => fn(liveReceiptSeries));
+  return { receiptNumber, seriesId: activeSeries.id, cashierName: activeSeries.cashierName };
+}
+
+/**
+ * 20. CASHIER REGISTER POS & OFFICIAL RECEIPTS (Gate 14B)
+ * Records payments, consumes receipts, updates assessments, and unlocks Exam Permits.
+ */
+let liveOfficialReceipts = [...officialReceipts];
+const officialReceiptListeners = new Set();
+
+export function getOfficialReceipts() {
+  return [...liveOfficialReceipts];
+}
+
+export function subscribeOfficialReceipts(callback) {
+  officialReceiptListeners.add(callback);
+  return () => officialReceiptListeners.delete(callback);
+}
+
+export function postPaymentAndIssueReceipt(paymentData) {
+  const cadetNum = paymentData.cadetNumber || 'SCMBT-2024-0891';
+  const cadetName = paymentData.cadetName || 'Juan Santos Dela Cruz';
+  const amountPaid = Number(paymentData.amountPaid || 10000.0);
+  const paymentMode = paymentData.paymentMode || 'Cash';
+  const paymentPurpose = paymentData.paymentPurpose || 'Downpayment (AY 2024–2025 2nd Semester)';
+  const assessmentId = paymentData.assessmentId || 'asm-2024-00891';
+
+  // Consume next pre-numbered receipt from active receipt series
+  const { receiptNumber, seriesId, cashierName } = consumeNextReceiptNumber(paymentData.cashierId);
+
+  const newReceipt = {
+    id: `or-${Date.now()}`,
+    receiptNumber,
+    receiptSeriesId: seriesId,
+    cadetNumber: cadetNum,
+    cadetName,
+    assessmentId,
+    assessmentNumber: paymentData.assessmentNumber || 'ASM-2024-00891',
+    program: paymentData.program || 'BS Marine Transportation (BSMT)',
+    paymentDate: new Date().toISOString(),
+    amountPaid,
+    paymentMode,
+    paymentPurpose,
+    cashierId: paymentData.cashierId || 'usr-cashier-01',
+    cashierName,
+    status: 'Valid',
+    examPermitIssued: true, // UNLOCK EXAM PERMIT UPON PAYMENT POSTING
+    examPermitStatus: 'Eligible to Print',
+    transactionHash: `TX-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
+  };
+
+  liveOfficialReceipts = [newReceipt, ...liveOfficialReceipts];
+
+  // Update matching assessment record
+  let updatedAssessment = null;
+  liveAssessments = liveAssessments.map((asm) => {
+    if (asm.id === assessmentId || asm.cadetNumber === cadetNum || asm.assessmentNumber === paymentData.assessmentNumber) {
+      const newPaid = Number(asm.paidAmount || 0) + amountPaid;
+      const newBal = Math.max(0, Number(asm.totalAssessment || 0) - newPaid);
+      updatedAssessment = {
+        ...asm,
+        paidAmount: newPaid,
+        balance: newBal,
+        status: newBal <= 0 ? 'Fully Paid' : 'Partially Paid',
+        examPermitStatus: 'Eligible to Print',
+      };
+      return updatedAssessment;
+    }
+    return asm;
+  });
+
+  // Also update Juan Dela Cruz mock object if matching
+  if (cadetNum === CADET_JUAN_DELA_CRUZ.cadetNumber) {
+    CADET_JUAN_DELA_CRUZ.assessmentStatus = updatedAssessment?.status || 'Partially Paid';
+    CADET_JUAN_DELA_CRUZ.examPermitStatus = 'Eligible to Print (Receipt Verified)';
+  }
+
+  officialReceiptListeners.forEach((fn) => fn(liveOfficialReceipts));
+  assessmentListeners.forEach((fn) => fn(liveAssessments));
+
+  return { receipt: newReceipt, assessment: updatedAssessment };
+}
+
+/**
+ * 21. REGISTRAR ENROLLMENT CONFIRMATION & COE (Gate 15)
+ */
+const initialEnrolledCadets = [
+  {
+    id: 'enr-2024-0891',
+    cadetNumber: 'SCMBT-2024-0891',
+    fullName: 'Juan Santos Dela Cruz',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 'First Year (1st Year)',
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    sectionCode: 'BSMT 1-Alpha',
+    totalUnits: 26.0,
+    assessmentStatus: 'Partially Paid',
+    latestReceiptNo: 'OR-2024-014128',
+    amountPaid: 10000.0,
+    enrollmentStatus: 'Pending Confirmation', // 'Pending Confirmation' | 'Officially Enrolled'
+    confirmedDate: null,
+    coeNumber: null,
+    subjects: [
+      { code: 'NAV 102', title: 'Terrestrial Navigation 2', units: 5.0, schedule: 'MWF 08:00 - 10:00', room: 'Simulator Hall B', instructor: 'Capt. E. Morales, MM' },
+      { code: 'SEAM 102', title: 'Cargo Handling & Stowage 1', units: 4.0, schedule: 'MWF 10:00 - 12:00', room: 'Hall A-102', instructor: 'Chief Officer R. Diaz' },
+      { code: 'MET 101', title: 'Marine Meteorology & Oceanography', units: 3.0, schedule: 'TTh 08:00 - 09:30', room: 'Sim Hall B', instructor: 'Engr. D. Ramos' },
+      { code: 'MATH 102', title: 'Solid Mensuration & Navigation Geometry', units: 3.0, schedule: 'TTh 10:00 - 11:30', room: 'Hall B-201', instructor: 'Prof. L. Santos' },
+      { code: 'ENG 102', title: 'Maritime Communications (SMCP)', units: 3.0, schedule: 'TTh 13:00 - 14:30', room: 'Language Lab', instructor: 'Dr. C. Navarro' },
+      { code: 'SAFETY 101', title: 'Basic Safety Training (BST) & Survival Craft', units: 3.0, schedule: 'Sat 08:00 - 12:00', room: 'Boat Hall', instructor: 'Capt. A. Tolentino' },
+    ],
+  },
+  {
+    id: 'enr-2024-0105',
+    cadetNumber: 'SCMBT-2024-0105',
+    fullName: 'Mateo Gabriel Rossi',
+    program: 'BS Marine Transportation (BSMT)',
+    yearLevel: 'First Year (1st Year)',
+    semester: '2nd Semester',
+    academicYear: 'AY 2024–2025',
+    sectionCode: 'BSMT 1-Bravo',
+    totalUnits: 25.0,
+    assessmentStatus: 'Pending Payment',
+    latestReceiptNo: null,
+    amountPaid: 0,
+    enrollmentStatus: 'Hold (Clearance & Assessment Incomplete)',
+    confirmedDate: null,
+    coeNumber: null,
+    subjects: [],
+  },
+];
+
+let liveEnrolledCadets = [...initialEnrolledCadets];
+const enrolledCadetsListeners = new Set();
+
+export function getEnrolledCadets() {
+  return [...liveEnrolledCadets];
+}
+
+export function subscribeEnrolledCadets(callback) {
+  enrolledCadetsListeners.add(callback);
+  return () => enrolledCadetsListeners.delete(callback);
+}
+
+export function confirmEnrollment(cadetNumber, coeData = {}) {
+  const coeNumber = coeData.coeNumber || `COE-2024-${cadetNumber.replace(/[^0-9]/g, '')}`;
+  const now = new Date().toISOString();
+
+  liveEnrolledCadets = liveEnrolledCadets.map((c) => {
+    if (c.cadetNumber === cadetNumber) {
+      return {
+        ...c,
+        enrollmentStatus: 'Officially Enrolled',
+        confirmedDate: now,
+        coeNumber,
+        registrarOfficer: 'Atty. Francisca Morales (Registrar)',
+        ...coeData,
+      };
+    }
+    return c;
+  });
+
+  if (cadetNumber === CADET_JUAN_DELA_CRUZ.cadetNumber) {
+    CADET_JUAN_DELA_CRUZ.certificateOfEnrollmentStatus = `Validated & Signed (COE #${coeNumber})`;
+  }
+
+  enrolledCadetsListeners.forEach((fn) => fn(liveEnrolledCadets));
+  return liveEnrolledCadets.find((c) => c.cadetNumber === cadetNumber);
+}
+
+
+
+
+

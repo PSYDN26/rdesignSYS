@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { 
   INITIAL_EXAM_CONFIG, 
   INITIAL_QUESTION_BANK, 
@@ -65,7 +65,7 @@ export default function ApplicantExamRunner({
   const [scoredResult, setScoredResult] = useState(null);
 
   // Grade and calculate outcome
-  const calculateResults = (finalAnswers) => {
+  const calculateResults = useCallback((finalAnswers) => {
     let rawCorrect = 0;
     const catScores = {};
 
@@ -121,7 +121,7 @@ export default function ApplicantExamRunner({
       submittedAt: new Date().toISOString(),
       exhaustedAllAttempts: !passed && attemptNumber >= 3,
     };
-  };
+  }, [attemptNumber, sessionQuestions]);
 
   // Timer Effect
   useEffect(() => {
@@ -146,7 +146,7 @@ export default function ApplicantExamRunner({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [examStage, attemptNumber]);
+  }, [examStage, attemptNumber, calculateResults]);
 
   // Format seconds to HH:MM:SS
   const formatTime = (secs) => {

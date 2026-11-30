@@ -14,10 +14,26 @@ import ApplicantReferralSlip from './components/ApplicantReferralSlip';
 import GuidanceAptitudeResults from './components/GuidanceAptitudeResults';
 import GuidanceLegacyMigration from './components/GuidanceLegacyMigration';
 import FacultyClassRoster from './components/FacultyClassRoster';
+import RegistrarSubjectSetup from './components/RegistrarSubjectSetup';
+import RegistrarCurriculumSetup from './components/RegistrarCurriculumSetup';
+import RegistrarEnrollmentRun from './components/RegistrarEnrollmentRun';
+import RegistrarSectionSetup from './components/RegistrarSectionSetup';
+import AccountingTuitionSetup from './components/AccountingTuitionSetup';
+import StudentClearanceGate from './components/StudentClearanceGate';
+import InterimEvaluationHub from './components/InterimEvaluationHub';
+import CashierSeriesManager from './components/CashierSeriesManager';
+import CashierRegisterPOS from './components/CashierRegisterPOS';
+import RegistrarEnrollmentConfirm from './components/RegistrarEnrollmentConfirm';
+import SystemSettings from './components/SystemSettings';
+import { 
+  SYSTEM_ROLES,
+  ROLE_TAB_MAP
+} from './data/examMockData';
 
 export default function App() {
-  // Navigation & View state - Active on Gate 6: Faculty Class Roster & Aptitude Summary Sheet
-  const [activeTab, setActiveTab] = useState('faculty-roster');
+  // Navigation & Role state
+  const [currentRole, setCurrentRole] = useState('registrar');
+  const [activeTab, setActiveTab] = useState('gate-7');
   const [profileStep, setProfileStep] = useState(1);
   const [filter, setFilter] = useState('all');
   const [classes, setClasses] = useState([]);
@@ -36,6 +52,19 @@ export default function App() {
     startedAgo: '< 1min',
   });
 
+  const handleRoleChange = (newRoleId, targetTab = null) => {
+    setCurrentRole(newRoleId);
+    const roleObj = SYSTEM_ROLES.find((r) => r.id === newRoleId);
+    const allowed = ROLE_TAB_MAP[newRoleId] || [];
+    if (targetTab && (allowed.includes(targetTab) || targetTab === 'settings')) {
+      setActiveTab(targetTab);
+    } else if (activeTab === 'settings') {
+      return;
+    } else if (!allowed.includes(activeTab)) {
+      setActiveTab(roleObj ? roleObj.defaultTab : (allowed[0] || 'gate-7'));
+    }
+  };
+
   const handleAddClass = (newClass) => {
     setClasses((prev) => [newClass, ...prev]);
   };
@@ -47,6 +76,30 @@ export default function App() {
 
   const getPageTitle = () => {
     switch (activeTab) {
+      case 'settings':
+        return 'System Settings & Role Explorer';
+      case 'gate-7':
+        return 'Subject Master List';
+      case 'gate-8':
+        return 'Curriculum Builder';
+      case 'gate-9':
+        return 'Enrollment Run Setup';
+      case 'gate-10':
+        return 'Section Management & Preferential Slots';
+      case 'gate-11':
+        return 'Tuition & Fee Assessment';
+      case 'gate-12':
+        return 'Parallel Academic Clearance';
+      case 'gate-13':
+        return 'Interim Evaluation & Assessment';
+      case 'gate-14a':
+        return 'Receipt Series Manager';
+      case 'gate-14b':
+        return 'Cashier Register POS';
+      case 'gate-14':
+        return 'Cashier Register POS';
+      case 'gate-15':
+        return 'Enrollment Confirmation & COE';
       case 'exam-bank':
         return 'Exam Bank & Setup';
       case 'applicant-exam':
@@ -60,7 +113,7 @@ export default function App() {
       case 'faculty-roster':
         return 'Class Roster Sheet';
       case 'profile':
-        return 'Student Profile';
+        return 'Cadet Profile';
       case 'home':
         return 'Dashboard';
       default:
@@ -69,16 +122,11 @@ export default function App() {
   };
 
   const getUserBadge = () => {
-    if (activeTab === 'exam-bank' || activeTab === 'aptitude-results') {
-      return { name: 'M. Santos, RPM', tier: 'Guidance', avatar: '01' };
+    const activeRoleObj = SYSTEM_ROLES.find((r) => r.id === currentRole);
+    if (activeRoleObj) {
+      return activeRoleObj.user;
     }
-    if (activeTab === 'legacy-migration') {
-      return { name: 'Dr. C. Villanueva', tier: 'Exec VP', avatar: '01' };
-    }
-    if (activeTab === 'faculty-roster') {
-      return { name: 'Capt. E. Morales', tier: 'Faculty', avatar: '01' };
-    }
-    return { name: 'Juan Dela Cruz', tier: 'Applicant', avatar: '01' };
+    return { name: 'Juan Dela Cruz', tier: 'Cadet', avatar: '01' };
   };
 
   return (
@@ -92,22 +140,66 @@ export default function App() {
           todoCount={1}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+          currentRole={currentRole}
         />
 
         {/* Main Workspace Stage (TopBar + Content Stage) */}
         <div className="prod-stage-wrapper">
-          {/* Top Header Bar with dynamic container capsule title */}
+          {/* Top Header Bar with dynamic container capsule title & role switching */}
           <TopBar
             title={getPageTitle()}
             lessonCount={1}
             user={getUserBadge()}
-            onSearchClick={() => alert('Search admissions and exam records')}
+            currentRole={currentRole}
+            rolesList={SYSTEM_ROLES}
+            onRoleChange={handleRoleChange}
+            onSearchClick={() => alert('Search institutional records')}
             onCreateClassClick={() => setIsCreateModalOpen(true)}
             unreadCount={1}
           />
 
           {/* VIEW SWITCHER */}
-          {activeTab === 'exam-bank' ? (
+          {activeTab === 'gate-7' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarSubjectSetup onNavigateToCurriculum={() => setActiveTab('gate-8')} />
+            </div>
+          ) : activeTab === 'gate-8' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarCurriculumSetup onNavigateToSubjects={() => setActiveTab('gate-7')} />
+            </div>
+          ) : activeTab === 'gate-9' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarEnrollmentRun onNavigateToSections={() => setActiveTab('gate-10')} />
+            </div>
+          ) : activeTab === 'gate-10' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarSectionSetup onNavigateToRuns={() => setActiveTab('gate-9')} />
+            </div>
+          ) : activeTab === 'gate-11' ? (
+            <div className="prod-fullwidth-workspace">
+              <AccountingTuitionSetup currentRole={currentRole} />
+            </div>
+          ) : activeTab === 'gate-12' ? (
+            <div className="prod-fullwidth-workspace">
+              <StudentClearanceGate onNavigateToEvaluation={() => setActiveTab('gate-13')} />
+            </div>
+          ) : activeTab === 'gate-13' ? (
+            <div className="prod-fullwidth-workspace">
+              <InterimEvaluationHub onNavigateToCashier={() => setActiveTab('gate-14b')} />
+            </div>
+          ) : activeTab === 'gate-14a' ? (
+            <div className="prod-fullwidth-workspace">
+              <CashierSeriesManager onNavigateToPOS={() => setActiveTab('gate-14b')} />
+            </div>
+          ) : activeTab === 'gate-14b' || activeTab === 'gate-14' ? (
+            <div className="prod-fullwidth-workspace">
+              <CashierRegisterPOS onNavigateToCOE={() => setActiveTab('gate-15')} />
+            </div>
+          ) : activeTab === 'gate-15' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarEnrollmentConfirm />
+            </div>
+          ) : activeTab === 'exam-bank' ? (
             <div className="prod-fullwidth-workspace">
               <GuidanceExamBank />
             </div>
@@ -155,6 +247,14 @@ export default function App() {
                 completedSteps={[1, 2, 3, 4]}
                 totalSteps={5}
                 lastSaved="Just now"
+              />
+            </div>
+          ) : activeTab === 'settings' ? (
+            <div className="prod-fullwidth-workspace">
+              <SystemSettings 
+                currentRole={currentRole}
+                onRoleChange={handleRoleChange}
+                onNavigateToTab={(tabId) => setActiveTab(tabId)}
               />
             </div>
           ) : (

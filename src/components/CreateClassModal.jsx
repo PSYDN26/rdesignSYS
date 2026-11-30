@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Plus, BookOpen, Clock, Users } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export default function CreateClassModal({ isOpen, onClose, onAddClass }) {
   const [className, setClassName] = useState('');

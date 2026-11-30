@@ -1,0 +1,291 @@
+/* ============================================================================
+   SCMBT REGISTRAR CURRICULUM SETUP STYLES (Gate 8)
+   Adhering to bond-paper-form-design, scmbt-design-system, and unslop principles
+   ============================================================================ */
+
+.curriculum-canvas-wrapper {
+  width: 100%;
+  padding: 1.5rem 1rem 4rem;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+/* Physical Bond Paper Sheet Layout (800px - 850px) */
+.curriculum-bond-sheet {
+  width: 100%;
+  max-width: 840px;
+  background: var(--surface-white, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 4px 24px -2px rgba(4, 43, 78, 0.07), 0 2px 6px -1px rgba(4, 43, 78, 0.04);
+  padding: 2.25rem 2.5rem;
+  box-sizing: border-box;
+}
+
+/* Institutional Sheet Header */
+.curriculum-sheet-header {
+  border-bottom: 2px solid var(--navy-primary, #042B4E);
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.curriculum-title-block h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy-primary, #042B4E);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.curriculum-title-block p {
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #64748b);
+  margin: 0.25rem 0 0;
+}
+
+/* Program & Year Selectors Bar */
+.curriculum-selector-bar {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.selector-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.selector-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.selector-field select {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navy-primary, #042B4E);
+  outline: none;
+  cursor: pointer;
+}
+
+.selector-field select:focus {
+  border-color: var(--navy-primary, #042B4E);
+}
+
+/* Curriculum Summary Stats */
+.curriculum-stats-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.8125rem;
+}
+
+.curriculum-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.curriculum-stat-item span {
+  color: var(--text-secondary, #64748b);
+}
+
+.curriculum-stat-item strong {
+  color: var(--navy-primary, #042B4E);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Year Tabs */
+.year-tabs-container {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+  margin-bottom: 1.25rem;
+}
+
+.year-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.year-tab-btn:hover {
+  color: var(--navy-primary, #042B4E);
+}
+
+.year-tab-btn.active {
+  color: var(--navy-primary, #042B4E);
+  border-bottom-color: var(--amber-accent, #f59e0b);
+}
+
+/* Semester Box */
+.semester-block {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+
+.semester-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+}
+
+.semester-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--navy-primary, #042B4E);
+}
+
+.semester-units-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table of Assigned Subjects */
+.curriculum-subject-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.curriculum-subject-table th {
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.curriculum-subject-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+
+.btn-remove-subject {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.btn-remove-subject:hover {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* Assign Subject Inline Bar */
+.assign-subject-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+}
+
+.assign-select {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.btn-assign-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #ffffff;
+  color: var(--navy-primary, #042B4E);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-assign-action:hover {
+  background: #f1f5f9;
+  border-color: var(--navy-primary, #042B4E);
+}
+
+/* Bottom Sheet Footer */
+.curriculum-sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+}
+
+.curriculum-footer-note {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Primary Button in Navy (#042B4E) */
+.btn-save-curriculum {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--navy-primary, #042B4E);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.65rem 1.4rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-save-curriculum:hover {
+  background: #063c6d;
+}

@@ -13,26 +13,48 @@ import {
   Brain,
   FileSpreadsheet,
   FileText,
-  Anchor
+  Anchor,
+  Layers,
+  ShieldCheck,
+  Calculator,
+  Receipt,
+  FileCheck2
 } from 'lucide-react';
+import { ROLE_TAB_MAP } from '../data/examMockData';
+
+const ALL_NAV_ITEMS = [
+  { id: 'home', label: 'Dashboard', icon: LayoutGrid },
+  { id: 'exam-bank', label: 'Exam Bank', icon: BookOpen },
+  { id: 'applicant-exam', label: 'Exam Runner', icon: ClipboardCheck },
+  { id: 'referral-slip', label: 'Referral Slip', icon: FileText },
+  { id: 'aptitude-results', label: 'Aptitude Results', icon: Brain },
+  { id: 'legacy-migration', label: 'Migration', icon: FileSpreadsheet },
+  { id: 'faculty-roster', label: 'Class Roster', icon: GraduationCap },
+  { id: 'profile', label: 'Cadet Profile', icon: Users },
+  // Gates 7 through 15 (Spec 00 through 05)
+  { id: 'gate-7', label: 'Subjects', icon: BookOpen },
+  { id: 'gate-8', label: 'Curriculum', icon: Layers },
+  { id: 'gate-9', label: 'Enrollment', icon: FileSpreadsheet },
+  { id: 'gate-10', label: 'Sections', icon: Users },
+  { id: 'gate-11', label: 'Assessment', icon: Calculator },
+  { id: 'gate-12', label: 'Clearance', icon: ShieldCheck },
+  { id: 'gate-13', label: 'Evaluation', icon: ClipboardCheck },
+  { id: 'gate-14a', label: 'Series', icon: FileSpreadsheet },
+  { id: 'gate-14b', label: 'Cashier POS', icon: Receipt },
+  { id: 'gate-15', label: 'Enrollment Cert', icon: FileCheck2 },
+];
 
 export default function Sidebar({ 
-  activeTab = 'profile', 
+  activeTab = 'gate-7', 
   onTabSelect, 
-  todoCount = 1,
+  _todoCount = 1,
   isCollapsed = false,
-  onToggleCollapse
+  onToggleCollapse,
+  currentRole = 'registrar'
 }) {
-  const mainNavItems = [
-    { id: 'home', label: 'Dashboard', icon: LayoutGrid },
-    { id: 'exam-bank', label: 'Exam Bank', icon: BookOpen },
-    { id: 'applicant-exam', label: 'Exam Runner', icon: ClipboardCheck },
-    { id: 'referral-slip', label: 'Referral Slip', icon: FileText },
-    { id: 'aptitude-results', label: 'Aptitude Results', icon: Brain },
-    { id: 'legacy-migration', label: 'Migration', icon: FileSpreadsheet },
-    { id: 'faculty-roster', label: 'Class Roster', icon: GraduationCap },
-    { id: 'profile', label: 'Student Profile', icon: Users },
-  ];
+  const allowedTabs = ROLE_TAB_MAP[currentRole] || ALL_NAV_ITEMS.map((item) => item.id);
+  const mainNavItems = ALL_NAV_ITEMS.filter((item) => allowedTabs.includes(item.id));
+
 
   return (
     <aside 
@@ -91,7 +113,12 @@ export default function Sidebar({
             <HelpCircle size={17} strokeWidth={1.8} />
             <span>Support</span>
           </button>
-          <button type="button" className="prod-nav-btn" title="Settings">
+          <button 
+            type="button" 
+            className={`prod-nav-btn ${activeTab === 'settings' ? 'active' : ''}`} 
+            title="Settings"
+            onClick={() => onTabSelect('settings')}
+          >
             <Settings size={17} strokeWidth={1.8} />
             <span>Settings</span>
           </button>
@@ -152,8 +179,23 @@ export default function Sidebar({
           })}
         </div>
 
-        {/* Bottom: Floating Circular Button with Anchor Icon */}
+        {/* Bottom: Floating Circular Button with Anchor Icon and Settings */}
         <div className="collapsed-bottom-wrapper">
+          <button 
+            type="button" 
+            className="floating-anchor-btn"
+            title="System Settings & Role Switcher"
+            onClick={() => onTabSelect('settings')}
+            aria-label="Settings"
+            style={{ 
+              marginBottom: '8px', 
+              background: activeTab === 'settings' ? '#042B4E' : '#ffffff', 
+              color: activeTab === 'settings' ? '#ffffff' : '#475569', 
+              borderColor: activeTab === 'settings' ? '#042B4E' : '#cbd5e1' 
+            }}
+          >
+            <Settings size={18} strokeWidth={2} />
+          </button>
           <button 
             type="button" 
             className="floating-anchor-btn"
