@@ -179,23 +179,8 @@ export default function Sidebar({
           })}
         </div>
 
-        {/* Bottom: Floating Circular Button with Anchor Icon and Settings */}
+        {/* Bottom: Floating Circular Button with Anchor Icon */}
         <div className="collapsed-bottom-wrapper">
-          <button 
-            type="button" 
-            className="floating-anchor-btn"
-            title="System Settings & Role Switcher"
-            onClick={() => onTabSelect('settings')}
-            aria-label="Settings"
-            style={{ 
-              marginBottom: '8px', 
-              background: activeTab === 'settings' ? '#042B4E' : '#ffffff', 
-              color: activeTab === 'settings' ? '#ffffff' : '#475569', 
-              borderColor: activeTab === 'settings' ? '#042B4E' : '#cbd5e1' 
-            }}
-          >
-            <Settings size={18} strokeWidth={2} />
-          </button>
           <button 
             type="button" 
             className="floating-anchor-btn"

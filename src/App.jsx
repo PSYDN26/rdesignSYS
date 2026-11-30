@@ -154,6 +154,8 @@ export default function App() {
             rolesList={SYSTEM_ROLES}
             onRoleChange={handleRoleChange}
             onSearchClick={() => alert('Search institutional records')}
+            onSettingsClick={() => setActiveTab('settings')}
+            isSettingsActive={activeTab === 'settings'}
             onCreateClassClick={() => setIsCreateModalOpen(true)}
             unreadCount={1}
           />

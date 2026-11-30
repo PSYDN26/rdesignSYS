@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Globe, Bell, User } from 'lucide-react';
+import { Search, Globe, Bell, User, Settings } from 'lucide-react';
 
 export default function TopBar({ 
   _lessonCount = 1, 
@@ -9,7 +9,9 @@ export default function TopBar({
   title = 'Student Profile',
   currentRole = 'registrar',
   rolesList = null,
-  onRoleChange = null
+  onRoleChange = null,
+  onSettingsClick = null,
+  isSettingsActive = false
 }) {
   return (
     <header className="prod-top-header" role="banner">
@@ -79,6 +81,22 @@ export default function TopBar({
             </select>
           </div>
         )}
+
+        {/* System Settings & Role Switcher Button (Placed beside Notification Bell) */}
+        <button 
+          type="button" 
+          className={`wireframe-icon-btn ${isSettingsActive ? 'active-settings' : ''}`}
+          title="System Settings & Role Explorer"
+          aria-label="Settings"
+          onClick={onSettingsClick}
+          style={isSettingsActive ? { background: 'var(--navy-primary, #042B4E)', color: '#ffffff' } : undefined}
+        >
+          <Settings 
+            size={19} 
+            color={isSettingsActive ? '#ffffff' : 'var(--amber)'} 
+            strokeWidth={isSettingsActive ? 2.2 : 2.0} 
+          />
+        </button>
 
         <button 
           type="button" 
