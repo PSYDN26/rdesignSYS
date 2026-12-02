@@ -7,8 +7,6 @@ import {
   GraduationCap,
   Wallet,
   TrendingUp,
-  SlidersHorizontal,
-  HelpCircle,
   LogOut,
   X
 } from 'lucide-react';
@@ -70,8 +68,6 @@ export default function CircleBottomNav({
     { id: 'academics', label: 'Academics', icon: GraduationCap },
     { id: 'finance', label: 'Finance', icon: Wallet },
     { id: 'analytics', label: 'Analytics', icon: TrendingUp },
-    { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
-    { id: 'support', label: 'Support', icon: HelpCircle },
     { id: 'signout', label: 'Signout', icon: LogOut, isDanger: true },
   ];
 

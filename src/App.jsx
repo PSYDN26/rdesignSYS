@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { X, Mail, Phone, Clock } from 'lucide-react';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
@@ -7,6 +8,7 @@ import ProfileProgressSidebar from './components/ProfileProgressSidebar';
 import CircleBottomNav from './components/CircleBottomNav';
 import CreateClassModal from './components/CreateClassModal';
 import EnterClassModal from './components/EnterClassModal';
+import CommandSearchModal from './components/CommandSearchModal';
 import StudentProfileForm from './components/StudentProfileForm';
 import GuidanceExamBank from './components/GuidanceExamBank';
 import ApplicantExamRunner from './components/ApplicantExamRunner';
@@ -40,6 +42,19 @@ export default function App() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEnterModalOpen, setIsEnterModalOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   // Lesson data matching the design
   const [currentLesson, setCurrentLesson] = useState({
@@ -145,7 +160,7 @@ export default function App() {
 
         {/* Main Workspace Stage (TopBar + Content Stage) */}
         <div className="prod-stage-wrapper">
-          {/* Top Header Bar with dynamic container capsule title & role switching */}
+          {/* Top Header Bar with Cmd+K search, role switcher, and utility icons */}
           <TopBar
             title={getPageTitle()}
             lessonCount={1}
@@ -153,9 +168,11 @@ export default function App() {
             currentRole={currentRole}
             rolesList={SYSTEM_ROLES}
             onRoleChange={handleRoleChange}
-            onSearchClick={() => alert('Search institutional records')}
+            onSearchClick={() => setIsSearchOpen(true)}
             onSettingsClick={() => setActiveTab('settings')}
             isSettingsActive={activeTab === 'settings'}
+            onSupportClick={() => setIsSupportOpen(true)}
+            isSupportActive={isSupportOpen}
             onCreateClassClick={() => setIsCreateModalOpen(true)}
             unreadCount={1}
           />
@@ -280,11 +297,87 @@ export default function App() {
         {/* Mobile Native Bottom Navigation Bar (< 768px) */}
         <CircleBottomNav
           activeTab={activeTab}
-          onTabSelect={setActiveTab}
+          onTabSelect={(tabId) => {
+            if (tabId === 'support') {
+              setIsSupportOpen(true);
+            } else {
+              setActiveTab(tabId);
+            }
+          }}
           todoBadge={1}
         />
 
         {/* Dialog Modals */}
+        <CommandSearchModal
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+          currentRole={currentRole}
+          onNavigateTab={(tabId) => setActiveTab(tabId)}
+          onRoleChange={handleRoleChange}
+          onOpenSupport={() => setIsSupportOpen(true)}
+        />
+
+        {isSupportOpen && (
+          <div
+            className="modal-backdrop"
+            onClick={() => setIsSupportOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Support and Help Desk"
+          >
+            <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2 className="modal-title">Support &amp; Help Desk</h2>
+                <button
+                  type="button"
+                  className="icon-action-btn"
+                  onClick={() => setIsSupportOpen(false)}
+                  aria-label="Close support dialog"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="modal-body">
+                <p className="support-modal-desc">
+                  Contact the SCMBT Institutional Portal support team for account access, enrollment assistance, or technical issues.
+                </p>
+                <div className="support-contact-list">
+                  <div className="support-contact-item">
+                    <Mail size={16} strokeWidth={2} />
+                    <div>
+                      <div className="support-contact-title">IT &amp; Portal Help Desk</div>
+                      <div className="support-contact-value">support@scmbt.edu.ph</div>
+                    </div>
+                  </div>
+                  <div className="support-contact-item">
+                    <Phone size={16} strokeWidth={2} />
+                    <div>
+                      <div className="support-contact-title">Registrar &amp; Admissions Hotline</div>
+                      <div className="support-contact-value">(02) 8524-7100 loc. 204</div>
+                    </div>
+                  </div>
+                  <div className="support-contact-item">
+                    <Clock size={16} strokeWidth={2} />
+                    <div>
+                      <div className="support-contact-title">Office Hours</div>
+                      <div className="support-contact-value">Mon–Fri, 08:00 AM – 05:00 PM PHT</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setIsSupportOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <CreateClassModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}

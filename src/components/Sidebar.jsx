@@ -6,8 +6,6 @@ import {
   ClipboardCheck, 
   Users, 
   GraduationCap, 
-  HelpCircle,
-  Settings,
   LogOut,
   BookOpen,
   Brain,
@@ -107,21 +105,8 @@ export default function Sidebar({
           </ul>
         </nav>
 
-        {/* Utility Links & Signout Action at Bottom - 1 Word Names */}
+        {/* Signout Action at Bottom */}
         <div className="sidebar-bottom-actions">
-          <button type="button" className="prod-nav-btn" title="Support">
-            <HelpCircle size={17} strokeWidth={1.8} />
-            <span>Support</span>
-          </button>
-          <button 
-            type="button" 
-            className={`prod-nav-btn ${activeTab === 'settings' ? 'active' : ''}`} 
-            title="Settings"
-            onClick={() => onTabSelect('settings')}
-          >
-            <Settings size={17} strokeWidth={1.8} />
-            <span>Settings</span>
-          </button>
           <button 
             type="button" 
             className="prod-nav-btn signout-btn" 
