@@ -1560,11 +1560,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">High School Card (SF 9)</span>
+                      <span className="doc-title" title="High School Card (SF 9)">High School Card (SF 9)</span>
                       <span className="doc-badge-optional">Secondary</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docForm9 ? '' : 'empty'}`}>
-                      {formData.docForm9 ? <><FileCheck2 size={12} /><span>{formData.docForm9}</span></> : 'No document uploaded'}
+                    <span
+                      className={`doc-status-text ${formData.docForm9 ? '' : 'empty'}`}
+                      title={formData.docForm9 || 'No document uploaded'}
+                    >
+                      {formData.docForm9 ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'No document uploaded'}
                     </span>
                   </div>
                   <button 
@@ -1581,11 +1584,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Form 137 (SF 10)</span>
+                      <span className="doc-title" title="Form 137 (SF 10)">Form 137 (SF 10)</span>
                       <span className="doc-badge-optional">Permanent Record</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docForm10 ? '' : 'empty'}`}>
-                      {formData.docForm10 ? <><FileCheck2 size={12} /><span>{formData.docForm10}</span></> : 'No document uploaded'}
+                    <span
+                      className={`doc-status-text ${formData.docForm10 ? '' : 'empty'}`}
+                      title={formData.docForm10 || 'No document uploaded'}
+                    >
+                      {formData.docForm10 ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'No document uploaded'}
                     </span>
                   </div>
                   <button 
@@ -1602,11 +1608,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Good Moral Certificate</span>
+                      <span className="doc-title" title="Good Moral Certificate">Good Moral Certificate</span>
                       <span className="doc-badge-optional">Discipline</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docGoodMoral ? '' : 'empty'}`}>
-                      {formData.docGoodMoral ? <><FileCheck2 size={12} /><span>{formData.docGoodMoral}</span></> : 'No document uploaded'}
+                    <span
+                      className={`doc-status-text ${formData.docGoodMoral ? '' : 'empty'}`}
+                      title={formData.docGoodMoral || 'No document uploaded'}
+                    >
+                      {formData.docGoodMoral ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'No document uploaded'}
                     </span>
                   </div>
                   <button 
@@ -1623,11 +1632,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card required">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Original Birth Certificate</span>
+                      <span className="doc-title" title="Original Birth Certificate">Original Birth Certificate</span>
                       <span className="doc-badge-required">Required (PSA)</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docBirthCert ? '' : 'empty'}`}>
-                      {formData.docBirthCert ? <><FileCheck2 size={12} /><span>{formData.docBirthCert}</span></> : 'Pending mandatory upload'}
+                    <span
+                      className={`doc-status-text ${formData.docBirthCert ? '' : 'empty'}`}
+                      title={formData.docBirthCert || 'Pending mandatory upload'}
+                    >
+                      {formData.docBirthCert ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'Pending mandatory upload'}
                     </span>
                   </div>
                   <button 
@@ -1651,16 +1663,19 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                   )}
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">ID Picture (1x1 or 2x2)</span>
+                      <span className="doc-title" title="ID Picture (1x1 or 2x2)">ID Picture (1x1 or 2x2)</span>
                       <span className="doc-badge-required">Required</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docIdPhoto ? '' : 'empty'}`}>
-                      {formData.docIdPhoto ? <><FileCheck2 size={12} /><span>{formData.docIdPhoto}</span></> : 'White background required'}
+                    <span
+                      className={`doc-status-text ${formData.docIdPhoto ? '' : 'empty'}`}
+                      title={formData.docIdPhoto || 'White background required'}
+                    >
+                      {formData.docIdPhoto ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'White background required'}
                     </span>
                   </div>
-                  <label className="btn-doc-upload" style={{ cursor: 'pointer' }}>
+                  <label className={`btn-doc-upload ${formData.docIdPhoto ? 'uploaded' : ''}`} style={{ cursor: 'pointer' }}>
                     <Camera size={13} />
-                    <span>Upload</span>
+                    <span>{formData.docIdPhoto ? 'Replace' : 'Upload'}</span>
                     <input 
                       type="file" 
                       accept="image/*"
@@ -1674,11 +1689,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Transferee TOR / Grades</span>
+                      <span className="doc-title" title="Transferee TOR / Grades">Transferee TOR / Grades</span>
                       <span className="doc-badge-optional">For Transferee</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docTorTransferee ? '' : 'empty'}`}>
-                      {formData.docTorTransferee ? <><FileCheck2 size={12} /><span>{formData.docTorTransferee}</span></> : 'Optional (if Transferee)'}
+                    <span
+                      className={`doc-status-text ${formData.docTorTransferee ? '' : 'empty'}`}
+                      title={formData.docTorTransferee || 'Optional (if Transferee)'}
+                    >
+                      {formData.docTorTransferee ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'Optional (if Transferee)'}
                     </span>
                   </div>
                   <button 
@@ -1695,11 +1713,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Honorable Dismissal</span>
+                      <span className="doc-title" title="Honorable Dismissal">Honorable Dismissal</span>
                       <span className="doc-badge-optional">Transfer Clearance</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docHonorableDismissal ? '' : 'empty'}`}>
-                      {formData.docHonorableDismissal ? <><FileCheck2 size={12} /><span>{formData.docHonorableDismissal}</span></> : 'Optional (if Transferee)'}
+                    <span
+                      className={`doc-status-text ${formData.docHonorableDismissal ? '' : 'empty'}`}
+                      title={formData.docHonorableDismissal || 'Optional (if Transferee)'}
+                    >
+                      {formData.docHonorableDismissal ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'Optional (if Transferee)'}
                     </span>
                   </div>
                   <button 
@@ -1716,11 +1737,14 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
                 <div className="doc-upload-card">
                   <div className="doc-info-block">
                     <div className="doc-title-row">
-                      <span className="doc-title">Medical Certificate</span>
+                      <span className="doc-title" title="Medical Certificate">Medical Certificate</span>
                       <span className="doc-badge-optional">DOH / MARINA</span>
                     </div>
-                    <span className={`doc-status-text ${formData.docMedicalCert ? '' : 'empty'}`}>
-                      {formData.docMedicalCert ? <><FileCheck2 size={12} /><span>{formData.docMedicalCert}</span></> : 'No document uploaded'}
+                    <span
+                      className={`doc-status-text ${formData.docMedicalCert ? '' : 'empty'}`}
+                      title={formData.docMedicalCert || 'No document uploaded'}
+                    >
+                      {formData.docMedicalCert ? <><FileCheck2 size={12} /><span>Submitted</span></> : 'No document uploaded'}
                     </span>
                   </div>
                   <button 

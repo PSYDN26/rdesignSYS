@@ -7,7 +7,6 @@ import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
 import TodoList from './components/TodoList';
-import ProfileProgressSidebar from './components/ProfileProgressSidebar';
 import CircleBottomNav from './components/CircleBottomNav';
 import CreateClassModal from './components/CreateClassModal';
 import EnterClassModal from './components/EnterClassModal';
@@ -240,13 +239,7 @@ function AppShell() {
                   onSaveSuccess={() => handleDirectNavigate('home')}
                 />
               </div>
-              <ProfileProgressSidebar
-                currentStep={profileStep}
-                onSelectStep={setProfileStep}
-                completedSteps={[1, 2, 3, 4]}
-                totalSteps={5}
-                lastSaved="Just now"
-              />
+              {/* ProfileProgressSidebar hidden for now; top 5-step ConnectedStepper handles step navigation */}
             </div>
           ) : activeTab === 'settings' ? (
             <div className="prod-fullwidth-workspace">
