@@ -49,10 +49,15 @@ export const STAFF_ROLES = {
     title: 'Cashier',
     department: 'Cashier Office',
   },
-  CADET: {
-    id: 'cadet',
-    title: 'Cadet',
-    department: 'Corps of Cadets',
+  STUDENT: {
+    id: 'student',
+    title: 'Student',
+    department: 'Students',
+  },
+  APPLICANT: {
+    id: 'applicant',
+    title: 'Applicant',
+    department: 'Admissions',
   },
 };
 
@@ -1581,9 +1586,12 @@ export const officialReceipts = [
  * Includes one repeated Subject (NAV 101) with two past grades (5.00 Failed -> 2.25 Passed)
  */
 export const CADET_JUAN_DELA_CRUZ = {
+  accountId: 'usr-student-0891',
+  studentNumber: 'SCMBT-2024-0891',
   cadetNumber: 'SCMBT-2024-0891',
   fullName: 'Juan Santos Dela Cruz',
   program: 'BS Marine Transportation (BSMT)',
+  studentTrackClassification: 'Maritime Cadet',
   curriculumCode: 'BSMT-CHED-2024',
   currentYearLevel: 1,
   currentSemester: '2nd Semester',
@@ -1594,6 +1602,9 @@ export const CADET_JUAN_DELA_CRUZ = {
   assessmentStatus: 'Partially Paid',
   examPermitStatus: 'Issued (Prelim Exam Permit Valid)',
   certificateOfEnrollmentStatus: 'Validated & Signed by Registrar',
+  schoolIdStatus: 'Issued — Active AY 2024–2025',
+  lmsProvisioningStatus: 'Provisioned (scmbt-lms: j.delacruz)',
+  physicalExamStatus: 'Fit for Maritime Program (Clinic Cleared)',
   academicHistory: [
     {
       academicYear: 'AY 2023–2024',
@@ -1606,6 +1617,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '5.00',
           gradeStatus: 'Failed',
+          published: true,
           evaluatorRemarks: 'Deficiency: Incomplete navigational plotting exercises.',
           term: 'AY 2023–2024 1st Sem',
         },
@@ -1616,6 +1628,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '1.75',
           gradeStatus: 'Passed',
+          published: true,
           term: 'AY 2023–2024 1st Sem',
         },
         {
@@ -1625,6 +1638,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '2.00',
           gradeStatus: 'Passed',
+          published: true,
           term: 'AY 2023–2024 1st Sem',
         },
         {
@@ -1634,6 +1648,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '1.50',
           gradeStatus: 'Passed',
+          published: true,
           term: 'AY 2023–2024 1st Sem',
         },
       ],
@@ -1649,6 +1664,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 2,
           grade: '2.25',
           gradeStatus: 'Passed',
+          published: true,
           evaluatorRemarks: 'Deficiency Cleared: Successful repeat with satisfactory bridge simulator mark.',
           term: 'AY 2023–2024 2nd Sem',
         },
@@ -1659,6 +1675,7 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '1.75',
           gradeStatus: 'Passed',
+          published: true,
           term: 'AY 2023–2024 2nd Sem',
         },
         {
@@ -1668,7 +1685,24 @@ export const CADET_JUAN_DELA_CRUZ = {
           attempt: 1,
           grade: '1.25',
           gradeStatus: 'Passed',
+          published: true,
           term: 'AY 2023–2024 2nd Sem',
+        },
+      ],
+    },
+    {
+      academicYear: 'AY 2024–2025',
+      semester: '2nd Semester',
+      subjects: [
+        {
+          code: 'NAV 102',
+          title: 'Terrestrial Navigation 2 (Coastal & Electronic)',
+          units: 4.0,
+          attempt: 1,
+          grade: '1.75',
+          gradeStatus: 'Draft',
+          published: false, // Unpublished draft — MUST NEVER be shown in Student Portal
+          term: 'AY 2024–2025 2nd Sem',
         },
       ],
     },
@@ -1699,16 +1733,35 @@ export const CADET_JUAN_DELA_CRUZ = {
   },
 };
 
+export const STUDENT_JUAN_DELA_CRUZ = CADET_JUAN_DELA_CRUZ;
+
 /**
- * 12. ROLE TAB MAPPINGS & SYSTEM ROLES FOR GATES 1-15
+ * 12. ROLE TAB MAPPINGS & SYSTEM ROLES (NAVIS V3 — 9 APPROVED BASELINE ROLES)
+ * D-01: registrar, evaluator, accounting_officer, cashier, student, applicant, guidance, faculty, executive_vp
+ * Maritime Cadet is preserved strictly as a student classification, not an authorization role.
  */
 export const ROLE_TAB_MAP = {
-  registrar: ['gate-7', 'gate-8', 'gate-9', 'gate-10', 'gate-15', 'gate-12', 'gate-13', 'gate-14a', 'gate-14b', 'faculty-roster', 'home'],
+  registrar: ['gate-7', 'gate-8', 'gate-9', 'gate-10', 'gate-15', 'gate-12', 'gate-13', 'gate-14a', 'gate-14b', 'faculty-roster', 'legacy-migration', 'home'],
   evaluator: ['gate-13', 'gate-12', 'gate-7', 'gate-8', 'gate-9', 'gate-10', 'faculty-roster'],
   accounting_officer: ['gate-11', 'gate-14b', 'gate-13', 'home'],
   cashier: ['gate-14b', 'gate-14a', 'gate-12', 'gate-13', 'home'],
-  cadet: ['gate-15', 'gate-14b', 'gate-12', 'gate-13', 'gate-11', 'profile'],
-  guidance: ['exam-bank', 'applicant-exam', 'referral-slip', 'aptitude-results'],
+  student: [
+    'student-dashboard', 'student-enrollment-request', 'student-enrollment-progress',
+    'student-assessment', 'student-cor', 'student-subjects', 'student-schedule',
+    'student-grades', 'student-academic-record', 'student-curriculum-progress',
+    'student-pay-assessment', 'student-statements', 'student-payment-history',
+    'student-receipts', 'student-promissory-notes', 'student-exam-permits',
+    'student-transcript-request', 'student-request-status', 'student-school-id',
+    'student-profile',
+  ],
+  applicant: [
+    'applicant-dashboard', 'applicant-biodata', 'applicant-requirements', 'applicant-status',
+    'applicant-take-exam', 'applicant-exam-results', 'applicant-referral-slip', 'applicant-aptitude-schedule',
+    'applicant-enrollment-progress', 'applicant-confirmed-subjects', 'applicant-schedule',
+    'applicant-assessment', 'applicant-pay-assessment', 'applicant-payment-history',
+    'applicant-curricula', 'applicant-profile',
+  ],
+  guidance: ['exam-bank', 'applicant-exam', 'referral-slip', 'aptitude-results', 'legacy-migration'],
   executive_vp: ['legacy-migration', 'home'],
   faculty: ['faculty-roster'],
 };
@@ -1718,7 +1771,18 @@ export const SYSTEM_ROLES = [
   { id: 'evaluator', label: 'Evaluator', user: { name: 'Atty. V. Alba', tier: 'Evaluator', avatar: '01' }, defaultTab: 'gate-13' },
   { id: 'accounting_officer', label: 'Accounting Officer', user: { name: 'E. Cruz, CPA', tier: 'Accounting', avatar: '01' }, defaultTab: 'gate-11' },
   { id: 'cashier', label: 'Cashier', user: { name: 'L. Bautista', tier: 'Cashier', avatar: '01' }, defaultTab: 'gate-14b' },
-  { id: 'cadet', label: 'Cadet', user: { name: 'Cadet J. Dela Cruz', tier: 'Cadet', avatar: '01' }, defaultTab: 'gate-15' },
+  {
+    id: 'student',
+    label: 'Student',
+    user: { name: 'Juan Dela Cruz', tier: 'Student', classification: 'Maritime Cadet', avatar: '01' },
+    defaultTab: 'student-dashboard',
+  },
+  {
+    id: 'applicant',
+    label: 'Applicant',
+    user: { name: 'Alex Rivera', tier: 'Applicant', classification: 'Maritime Applicant', avatar: '01' },
+    defaultTab: 'applicant-dashboard',
+  },
   { id: 'guidance', label: 'Guidance', user: { name: 'M. Santos, RPM', tier: 'Guidance', avatar: '01' }, defaultTab: 'aptitude-results' },
   { id: 'faculty', label: 'Faculty', user: { name: 'Capt. E. Morales', tier: 'Faculty', avatar: '01' }, defaultTab: 'faculty-roster' },
   { id: 'executive_vp', label: 'Executive VP', user: { name: 'Dr. C. Villanueva', tier: 'Exec VP', avatar: '01' }, defaultTab: 'legacy-migration' },
@@ -2644,6 +2708,373 @@ export function confirmEnrollment(cadetNumber, coeData = {}) {
   enrolledCadetsListeners.forEach((fn) => fn(liveEnrolledCadets));
   return liveEnrolledCadets.find((c) => c.cadetNumber === cadetNumber);
 }
+
+/**
+ * 18. V3 EVALUATOR SUBJECT RECOMMENDATIONS -> REGISTRAR CONFIRMATION STORE
+ * Synthetic in-memory workflow store until Prompt 03 Supabase persistence.
+ * Enforces Evaluator = Recommend only; Registrar = Validate & Confirm; Portal = Read-Only.
+ */
+let liveSubjectRecommendations = [
+  {
+    id: 'rec-2024-0891',
+    studentNumber: 'SCMBT-2024-0891',
+    studentName: 'Juan Santos Dela Cruz',
+    studentTrackClassification: 'Maritime Cadet',
+    program: 'BS Marine Transportation (BSMT)',
+    academicYear: 'AY 2024–2025',
+    semester: '2nd Semester',
+    recommendedBy: 'Atty. V. Alba (Evaluator)',
+    recommendedAt: '2024-11-26T09:15:00Z',
+    status: 'recommended', // 'recommended' | 'confirmed' | 'returned'
+    confirmedBy: null,
+    confirmedAt: null,
+    returnReason: null,
+    totalUnits: 7.0,
+    subjects: [
+      { code: 'NAV 102', title: 'Terrestrial Navigation 2 (Coastal & Electronic)', sectionCode: '1-Alpha', schedule: 'MWF 08:00–09:30 • Bridge Sim 1', units: 4.0 },
+      { code: 'SEAM 102', title: 'Cargo Handling & Stowage 1', sectionCode: '1-Alpha', schedule: 'TTh 10:00–11:30 • Rm 204', units: 3.0 },
+    ],
+  },
+];
+const recommendationListeners = new Set();
+
+export function getSubjectRecommendations() {
+  return [...liveSubjectRecommendations];
+}
+
+export function subscribeSubjectRecommendations(callback) {
+  recommendationListeners.add(callback);
+  return () => recommendationListeners.delete(callback);
+}
+
+export function submitSubjectRecommendation(recData) {
+  const rec = {
+    id: `rec-${Date.now()}`,
+    studentNumber: recData.studentNumber || CADET_JUAN_DELA_CRUZ.studentNumber,
+    studentName: recData.studentName || CADET_JUAN_DELA_CRUZ.fullName,
+    studentTrackClassification: recData.studentTrackClassification || 'Maritime Cadet',
+    program: recData.program || CADET_JUAN_DELA_CRUZ.program,
+    academicYear: recData.academicYear || 'AY 2024–2025',
+    semester: recData.semester || '2nd Semester',
+    recommendedBy: recData.recommendedBy || 'Atty. V. Alba (Evaluator)',
+    recommendedAt: new Date().toISOString(),
+    status: 'recommended',
+    confirmedBy: null,
+    confirmedAt: null,
+    returnReason: null,
+    totalUnits: Number(recData.totalUnits || 0),
+    subjects: Array.isArray(recData.subjects) ? recData.subjects : [],
+  };
+  liveSubjectRecommendations = [
+    rec,
+    ...liveSubjectRecommendations.filter((r) => r.studentNumber !== rec.studentNumber || r.status === 'confirmed'),
+  ];
+  recommendationListeners.forEach((fn) => fn(liveSubjectRecommendations));
+  return rec;
+}
+
+export function confirmSubjectRecommendation(recId, confirmedBy = 'Atty. F. Morales (Registrar)') {
+  const now = new Date().toISOString();
+  let target = null;
+  liveSubjectRecommendations = liveSubjectRecommendations.map((r) => {
+    if (r.id === recId) {
+      target = {
+        ...r,
+        status: 'confirmed',
+        confirmedBy,
+        confirmedAt: now,
+        returnReason: null,
+      };
+      return target;
+    }
+    return r;
+  });
+
+  if (target) {
+    liveEnrolledCadets = liveEnrolledCadets.map((c) => {
+      if (c.cadetNumber === target.studentNumber) {
+        return {
+          ...c,
+          totalUnits: target.totalUnits,
+          subjects: target.subjects.map((s) => ({
+            code: s.code,
+            title: s.title,
+            units: s.units,
+            schedule: s.schedule || 'TBA',
+            sectionCode: s.sectionCode || c.sectionCode,
+          })),
+        };
+      }
+      return c;
+    });
+    enrolledCadetsListeners.forEach((fn) => fn(liveEnrolledCadets));
+  }
+
+  recommendationListeners.forEach((fn) => fn(liveSubjectRecommendations));
+  return target;
+}
+
+export function returnSubjectRecommendation(recId, reason = 'Schedule or unit revision required') {
+  let target = null;
+  liveSubjectRecommendations = liveSubjectRecommendations.map((r) => {
+    if (r.id === recId) {
+      target = {
+        ...r,
+        status: 'returned',
+        returnReason: reason,
+      };
+      return target;
+    }
+    return r;
+  });
+  recommendationListeners.forEach((fn) => fn(liveSubjectRecommendations));
+  return target;
+}
+
+/**
+ * 19. V3 PORTAL SELF-SERVICE SYNTHETIC STORES (Student & Applicant)
+ * Clearly synthetic until Prompt 03 Supabase persistence and Prompt 04 payment gateway.
+ */
+let liveEnrollmentRequests = [
+  {
+    id: 'enr-req-2024-001',
+    studentNumber: 'SCMBT-2024-0891',
+    termLabel: 'AY 2024–2025 • 2nd Semester',
+    status: 'Processed — Cleared for Evaluation',
+    submittedAt: '2024-11-20',
+    remarks: 'Continuing BSMT student requesting 2nd Semester enrollment.',
+  },
+];
+const enrollmentRequestListeners = new Set();
+
+export function getEnrollmentRequests() {
+  return [...liveEnrollmentRequests];
+}
+export function subscribeEnrollmentRequests(callback) {
+  enrollmentRequestListeners.add(callback);
+  return () => enrollmentRequestListeners.delete(callback);
+}
+export function submitEnrollmentRequest({ studentNumber = 'SCMBT-2024-0891', termLabel, remarks = '' }) {
+  const entry = {
+    id: `enr-req-${Date.now()}`,
+    studentNumber,
+    termLabel: termLabel || 'AY 2025–2026 • 1st Semester',
+    status: 'Submitted (Pending Registrar Review)',
+    submittedAt: new Date().toISOString().slice(0, 10),
+    remarks: remarks.trim() || 'Student enrollment request submitted via portal.',
+  };
+  liveEnrollmentRequests = [entry, ...liveEnrollmentRequests];
+  enrollmentRequestListeners.forEach((fn) => fn(liveEnrollmentRequests));
+  return entry;
+}
+
+let liveTranscriptRequests = [
+  {
+    id: 'tr-2024-0014',
+    studentNumber: 'SCMBT-2024-0891',
+    documentType: 'Official Transcript of Records (TOR)',
+    purpose: 'Maritime Scholarship Renewal',
+    requestedAt: '2024-11-18',
+    status: 'In Review (Registrar)',
+    releaseChannel: 'Configurable Institutional Release Channel (Pending D-05)',
+  },
+];
+const transcriptRequestListeners = new Set();
+
+export function getTranscriptRequests() {
+  return [...liveTranscriptRequests];
+}
+export function subscribeTranscriptRequests(callback) {
+  transcriptRequestListeners.add(callback);
+  return () => transcriptRequestListeners.delete(callback);
+}
+export function submitTranscriptRequest({ studentNumber = 'SCMBT-2024-0891', purpose, remarks = '' }) {
+  const entry = {
+    id: `tr-${Date.now().toString().slice(-6)}`,
+    studentNumber,
+    documentType: 'Official Transcript of Records (TOR)',
+    purpose: purpose || 'Academic / Employment Reference',
+    remarks: remarks.trim(),
+    requestedAt: new Date().toISOString().slice(0, 10),
+    status: 'Submitted (Pending Registrar Processing)',
+    releaseChannel: 'Configurable Institutional Release Channel (Pending D-05)',
+  };
+  liveTranscriptRequests = [entry, ...liveTranscriptRequests];
+  transcriptRequestListeners.forEach((fn) => fn(liveTranscriptRequests));
+  return entry;
+}
+
+let livePromissoryNotes = [
+  {
+    id: 'pn-2024-0009',
+    studentNumber: 'SCMBT-2024-0891',
+    examPeriod: 'Prelim Examination',
+    requestedAmount: 4500.0,
+    submittedAt: '2024-11-22',
+    status: 'Submitted (Policy-Driven Evaluation Pending D-04)',
+    reason: 'Awaiting family maritime remittance.',
+  },
+];
+const pnListeners = new Set();
+
+export function getPromissoryNoteRequests() {
+  return [...livePromissoryNotes];
+}
+export function subscribePromissoryNoteRequests(callback) {
+  pnListeners.add(callback);
+  return () => pnListeners.delete(callback);
+}
+export function submitPromissoryNoteRequest({ studentNumber = 'SCMBT-2024-0891', examPeriod, requestedAmount, reason }) {
+  const entry = {
+    id: `pn-${Date.now().toString().slice(-6)}`,
+    studentNumber,
+    examPeriod: examPeriod || 'Midterm Examination',
+    requestedAmount: Number(requestedAmount || 0),
+    submittedAt: new Date().toISOString().slice(0, 10),
+    status: 'Submitted (Policy-Driven Evaluation Pending D-04)',
+    reason: (reason || '').trim(),
+  };
+  livePromissoryNotes = [entry, ...livePromissoryNotes];
+  pnListeners.forEach((fn) => fn(livePromissoryNotes));
+  return entry;
+}
+
+let liveBiodataCorrections = [];
+const correctionListeners = new Set();
+
+export function getBiodataCorrectionRequests() {
+  return [...liveBiodataCorrections];
+}
+export function subscribeBiodataCorrectionRequests(callback) {
+  correctionListeners.add(callback);
+  return () => correctionListeners.delete(callback);
+}
+export function submitBiodataCorrectionRequest({ studentNumber = 'SCMBT-2024-0891', fieldName, requestedValue, reason }) {
+  const entry = {
+    id: `cor-${Date.now().toString().slice(-6)}`,
+    studentNumber,
+    fieldName,
+    requestedValue,
+    reason,
+    submittedAt: new Date().toISOString().slice(0, 10),
+    status: 'Pending Registrar Review',
+  };
+  liveBiodataCorrections = [entry, ...liveBiodataCorrections];
+  correctionListeners.forEach((fn) => fn(liveBiodataCorrections));
+  return entry;
+}
+
+export const PORTAL_APPLICANT_PROFILE = {
+  accountId: 'usr-applicant-2026-0142',
+  applicantNumber: 'APP-2026-0142',
+  fullName: 'Alex M. Rivera',
+  email: 'alex.rivera@applicant.scmbt.local',
+  intendedProgram: 'BS Marine Transportation (BSMT)',
+  intendedTrackClassification: 'Maritime Cadet',
+  admissionTerm: 'AY 2025–2026 • 1st Semester',
+  applicationStatus: 'Requirements Verified — Ready for Enrollment Confirmation',
+  accountConversionNote: 'Same authenticated account converts to Student upon Registrar confirmation (F85).',
+  physicalExamStatus: 'Fit for Maritime Program (Clinic Cleared)',
+  examOutcome: {
+    status: 'Released — Passed',
+    examTitle: 'SCMBT Institutional Freshman Entrance Examination',
+    attemptNumber: 1,
+    releasedAt: '2025-05-12',
+    overallStanding: 'Qualified for Program Evaluation',
+    referralRequired: false,
+  },
+  aptitudeAppointment: {
+    status: 'Completed — Released Disposition: Qualified',
+    scheduledDate: '2025-05-18 • 09:00 AM',
+    venue: 'Guidance Testing Room B, Main Campus',
+    note: 'Internal psychometric narratives remain strictly confidential to Guidance/RPM.',
+  },
+  confirmedSubjects: [
+    { code: 'NAV 101', title: 'Terrestrial Navigation 1', sectionCode: 'BSMT 1-Alpha', schedule: 'MWF 08:00–09:30 • Bridge Sim 1', units: 4.0 },
+    { code: 'SEAM 101', title: 'Ships, Ship Routines & Construction', sectionCode: 'BSMT 1-Alpha', schedule: 'TTh 09:00–10:30 • Rm 104', units: 3.0 },
+    { code: 'MATH 101', title: 'College Mathematics & Spherical Trigonometry', sectionCode: 'BSMT 1-Alpha', schedule: 'MWF 10:00–11:00 • Rm 201', units: 3.0 },
+    { code: 'ENG 101', title: 'Technical Maritime English', sectionCode: 'BSMT 1-Alpha', schedule: 'TTh 13:00–14:30 • Rm 108', units: 3.0 },
+  ],
+  assessment: {
+    assessmentNumber: 'ASM-2025-APP-0142',
+    academicYear: 'AY 2025–2026',
+    semester: '1st Semester',
+    totalUnits: 13.0,
+    tuitionFee: 8450.0,
+    laboratoryFee: 4700.0,
+    miscellaneousFees: 4650.0,
+    installmentCharge: 500.0,
+    totalAssessment: 18300.0,
+    paidAmount: 5500.0,
+    balance: 12800.0,
+    status: 'Partially Paid',
+  },
+  paymentHistory: [
+    {
+      receiptNumber: 'OR-2025-004210',
+      date: '2025-05-24',
+      channel: 'Cashier Window 1',
+      referenceNo: 'CSH-2025-004210',
+      amount: 5500.0,
+      status: 'Verified & Released',
+    },
+  ],
+};
+
+let liveApplicantRequirements = [
+  { code: 'sf9', label: 'High School Card (SF 9)', required: true, status: 'Verified', submitted: true },
+  { code: 'psa', label: 'Original Birth Certificate (PSA)', required: true, status: 'Verified', submitted: true },
+  { code: 'good_moral', label: 'Good Moral Certificate', required: true, status: 'Submitted', submitted: true },
+  { code: 'id_photo', label: 'ID Picture (1x1 or 2x2)', required: true, status: 'Verified', submitted: true },
+  { code: 'medical', label: 'Medical Certificate (DOH / MARINA)', required: true, status: 'Pending Upload', submitted: false },
+];
+const applicantReqListeners = new Set();
+
+export function getApplicantRequirements() {
+  return [...liveApplicantRequirements];
+}
+export function subscribeApplicantRequirements(callback) {
+  applicantReqListeners.add(callback);
+  return () => applicantReqListeners.delete(callback);
+}
+export function uploadApplicantRequirement(code) {
+  liveApplicantRequirements = liveApplicantRequirements.map((r) =>
+    r.code === code ? { ...r, submitted: true, status: 'Submitted (Pending Registrar Verification)' } : r
+  );
+  applicantReqListeners.forEach((fn) => fn(liveApplicantRequirements));
+  return liveApplicantRequirements;
+}
+
+export const PUBLISHED_CURRICULA_CATALOG = [
+  {
+    code: 'BSMT-CHED-2024',
+    program: 'BS Marine Transportation (BSMT)',
+    classification: 'Maritime Cadet',
+    version: '2024 Revision • Published',
+    subjects: [
+      { year: 1, term: 1, code: 'NAV 101', title: 'Terrestrial Navigation 1', lec: 3, lab: 1, req: '—' },
+      { year: 1, term: 1, code: 'SEAM 101', title: 'Ships, Ship Routines & Construction', lec: 3, lab: 0, req: '—' },
+      { year: 1, term: 1, code: 'MATH 101', title: 'College Mathematics & Spherical Trigonometry', lec: 3, lab: 0, req: '—' },
+      { year: 1, term: 1, code: 'ENG 101', title: 'Technical Maritime English', lec: 3, lab: 0, req: '—' },
+      { year: 1, term: 2, code: 'MET 101', title: 'Marine Meteorology & Oceanography', lec: 3, lab: 0, req: '—' },
+      { year: 1, term: 2, code: 'SAFETY 101', title: 'Basic Safety Training (BST) & Survival Craft', lec: 2, lab: 1, req: '—' },
+      { year: 1, term: 2, code: 'NAV 102', title: 'Terrestrial Navigation 2 (Coastal & Electronic)', lec: 3, lab: 1, req: 'NAV 101' },
+      { year: 1, term: 2, code: 'SEAM 102', title: 'Cargo Handling & Stowage 1', lec: 3, lab: 0, req: 'SEAM 101' },
+    ],
+  },
+  {
+    code: 'BSMARE-CHED-2024',
+    program: 'BS Marine Engineering (BSMarE)',
+    classification: 'Maritime Cadet',
+    version: '2024 Revision • Published',
+    subjects: [
+      { year: 1, term: 1, code: 'MECH 101', title: 'Marine Engineering Thermodynamics 1', lec: 3, lab: 1, req: '—' },
+      { year: 1, term: 1, code: 'ELECT 101', title: 'Marine Electrotechnology Basics', lec: 2, lab: 1, req: '—' },
+      { year: 1, term: 2, code: 'MACH 102', title: 'Auxiliary Machinery 1', lec: 3, lab: 1, req: 'MECH 101' },
+    ],
+  },
+];
+
 
 
 

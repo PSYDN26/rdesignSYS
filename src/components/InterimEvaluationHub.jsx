@@ -7,8 +7,14 @@ import {
   getTuitionRateByProgram,
   getCourseInstallmentCharge,
   addAssessment,
-  checkScheduleConflict
+  checkScheduleConflict,
+  getSubjectRecommendations,
+  subscribeSubjectRecommendations,
 } from '../data/examMockData';
+import {
+  getSubjectLoadAuthority,
+  guardedRecommendSubjectLoad,
+} from '../services/portalDomainService';
 import crestEmblem from '../assets/SCMBT_Crest.png';
 import { 
   BookOpen, 
@@ -23,9 +29,16 @@ import ConnectedStepper from './ui/ConnectedStepper';
 import StatusBadge from './ui/StatusBadge';
 import './InterimEvaluationHub.css';
 
-export default function InterimEvaluationHub({ onNavigateToCashier }) {
+export default function InterimEvaluationHub({
+  currentRole = 'evaluator',
+  onNavigateToCashier,
+  onNavigateToConfirm,
+}) {
   const cadet = CADET_JUAN_DELA_CRUZ;
+  const loadAuthority = getSubjectLoadAuthority(currentRole); // 'recommend' | 'confirm' | 'none'
+  const canEditLoad = loadAuthority === 'recommend' || loadAuthority === 'confirm';
   const [activeTab, setActiveTab] = useState('select-subjects'); // 'select-subjects' | 'assign-sections' | 'print-assessment'
+  const [recommendations, setRecommendations] = useState(getSubjectRecommendations());
   
   // Tab 1 State: Selected Subjects
   const availableSubjects = useMemo(() => getSubjects(), []);
@@ -43,13 +56,22 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
   const [generatedAssessment, setGeneratedAssessment] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Sync sections store
+  // Sync sections and recommendations stores
   useEffect(() => {
-    const unsub = subscribeSections((updated) => setSectionsList(updated));
-    return () => unsub();
+    const unsubSec = subscribeSections((updated) => setSectionsList(updated));
+    const unsubRec = subscribeSubjectRecommendations((updated) => setRecommendations(updated));
+    return () => {
+      unsubSec();
+      unsubRec();
+    };
   }, []);
 
-  // Fetch tuition configuration for Cadet's program from Gate 11
+  const latestRecommendation = useMemo(
+    () => recommendations.find((r) => r.studentNumber === cadet.studentNumber) || null,
+    [recommendations, cadet.studentNumber]
+  );
+
+  // Fetch tuition configuration for student's program from Gate 11
   const tuitionConfig = useMemo(() => {
     return getTuitionRateByProgram(cadet.program);
   }, [cadet.program]);
@@ -60,7 +82,7 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   // --------------------------------------------------------------------------
@@ -70,6 +92,7 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
     const list = [];
     (cadet.academicHistory || []).forEach((sem) => {
       (sem.subjects || []).forEach((subj) => {
+        if (subj.published === false) return;
         list.push({
           ...subj,
           academicYear: sem.academicYear,
@@ -82,7 +105,6 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
   // Find which subjects can be added (eligible based on prerequisites)
   const eligibleOfferedSubjects = useMemo(() => {
-    // Collect passed codes
     const passedCodes = new Set(
       allPastGrades
         .filter((g) => g.gradeStatus === 'Passed')
@@ -91,20 +113,19 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
     return availableSubjects.filter((subj) => {
       const code = (subj.code || subj.subjectCode || '').toUpperCase();
-      // If already passed, cadet does not retake
       if (passedCodes.has(code)) return false;
-
-      // Check prerequisites
       const prereqs = subj.prerequisites || [];
-      const isEligible = prereqs.every((p) => passedCodes.has(p.toUpperCase()));
-      return isEligible;
+      return prereqs.every((p) => passedCodes.has(p.toUpperCase()));
     });
   }, [availableSubjects, allPastGrades]);
 
   const handleAddSubject = (code) => {
+    if (!canEditLoad) {
+      showToast('Read-only view: only Evaluator may recommend subjects and Registrar may confirm them.');
+      return;
+    }
     if (!selectedSubjectCodes.includes(code)) {
       setSelectedSubjectCodes((prev) => [...prev, code]);
-      // Default assign first available section for this subject
       const defaultSec = sectionsList.find((s) => s.subjectCode === code);
       if (defaultSec) {
         setAssignedSectionsMap((prev) => ({
@@ -112,11 +133,15 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
           [code]: defaultSec.sectionName || defaultSec.sectionCode,
         }));
       }
-      showToast(`Added ${code} to Interim Evaluation.`);
+      showToast(`Added ${code} to recommended subject load.`);
     }
   };
 
   const handleRemoveSubject = (code) => {
+    if (!canEditLoad) {
+      showToast('Read-only view: only Evaluator may recommend subjects and Registrar may confirm them.');
+      return;
+    }
     setSelectedSubjectCodes((prev) => prev.filter((c) => c !== code));
     setAssignedSectionsMap((prev) => {
       const copy = { ...prev };
@@ -156,6 +181,10 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
   // TAB 2 LOGIC: Assign Sections and Detect Schedule Conflicts
   // --------------------------------------------------------------------------
   const handleAssignSection = (subjectCode, sectionName) => {
+    if (!canEditLoad) {
+      showToast('Read-only view: section recommendation requires Evaluator or Registrar authority.');
+      return;
+    }
     setAssignedSectionsMap((prev) => ({
       ...prev,
       [subjectCode]: sectionName,
@@ -187,10 +216,36 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
   const handleSaveSchedule = () => {
     if (scheduleConflicts.length > 0) {
-      alert('Resolve schedule conflicts before saving section schedule.');
+      alert('Resolve schedule conflicts before submitting subject recommendations.');
       return;
     }
-    showToast('Saved Section Schedule for Interim Evaluation.');
+    const recommendedSubjects = selectedSubjectsList.map((s) => {
+      const secName = assignedSectionsMap[s.code] || '1-Alpha';
+      const secObj = sectionsList.find(
+        (sec) => sec.subjectCode === s.code && (sec.sectionName === secName || sec.sectionCode === secName)
+      );
+      return {
+        code: s.code,
+        title: s.title,
+        sectionCode: secName,
+        schedule: secObj?.schedule || 'MWF 08:00–09:30',
+        units: Number(s.totalUnits || 3.0),
+      };
+    });
+
+    if (currentRole === 'evaluator') {
+      guardedRecommendSubjectLoad(currentRole, {
+        studentNumber: cadet.studentNumber,
+        studentName: cadet.fullName,
+        studentTrackClassification: cadet.studentTrackClassification,
+        program: cadet.program,
+        totalUnits: totalSelectedUnits,
+        subjects: recommendedSubjects,
+      });
+      showToast('Subject & section recommendation submitted to Registrar for validation and confirmation.');
+    } else {
+      showToast('Section schedule checked. Proceed to Assessment or Registrar Confirmation.');
+    }
     setActiveTab('print-assessment');
   };
 
@@ -245,7 +300,6 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
   }, [tuitionConfig, courseInstallmentCharge, totalSelectedUnits, selectedSubjectsList, paymentPlan]);
 
   const handlePrintAssessment = () => {
-    // Generate and persist Assessment so Cashier POS can immediately search it
     const newAsm = addAssessment({
       cadetNumber: cadet.cadetNumber,
       cadetName: cadet.fullName,
@@ -280,12 +334,31 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
       {/* Compact Header Bar */}
       <div className="eval-header-card">
         <div className="eval-header-left">
-          <h1>Interim Evaluation &amp; Assessment</h1>
+          <h1>Interim Evaluation &amp; Subject Recommendation</h1>
           <p>
-            <strong>{cadet.fullName}</strong> ({cadet.cadetNumber}) • {cadet.program} • {cadet.curriculumCode}
+            <strong>{cadet.fullName}</strong> ({cadet.studentNumber}) • {cadet.program} ({cadet.studentTrackClassification}) • {cadet.curriculumCode}
           </p>
         </div>
-        <StatusBadge status="cleared" label="Clearance Cleared" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <StatusBadge
+            status={latestRecommendation?.status === 'confirmed' ? 'cleared' : 'pending'}
+            label={
+              latestRecommendation?.status === 'confirmed'
+                ? 'Load Confirmed by Registrar'
+                : 'Evaluator Recommendation Stage'
+            }
+          />
+          {currentRole === 'registrar' && onNavigateToConfirm && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              onClick={onNavigateToConfirm}
+            >
+              <span>Review in Registrar Confirmation</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Connected-Circle Workflow Stepper (Sections 18-20) */}
@@ -610,9 +683,14 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
               type="button"
               className="btn-save-schedule-primary"
               onClick={handleSaveSchedule}
+              disabled={!canEditLoad}
             >
               <Check size={16} />
-              <span>Save Section Schedule</span>
+              <span>
+                {currentRole === 'evaluator'
+                  ? 'Submit Recommendation to Registrar'
+                  : 'Validate Section Schedule'}
+              </span>
             </button>
           </div>
         </div>

@@ -3,13 +3,14 @@ import { Search, Bell, User, Settings, HelpCircle } from 'lucide-react';
 
 export default function TopBar({ 
   _lessonCount = 1, 
-  user = { name: 'Student Name', tier: 'Free', avatar: '01' },
+  user = { name: 'Student Name', tier: 'Student', avatar: '01' },
   onSearchClick,
   _unreadCount = 1,
   _title = 'Student Profile',
   currentRole = 'registrar',
   rolesList = null,
   onRoleChange = null,
+  showSettingsButton = true,
   onSettingsClick = null,
   isSettingsActive = false,
   onSupportClick = null,
@@ -32,7 +33,7 @@ export default function TopBar({
         </button>
       </div>
 
-      {/* Right Utility Section: [ Role Selector ] [ Support ] [ Settings ] [ Bell ] [ User Pill ] */}
+      {/* Right Utility Section: [ Dev Role Selector ] [ Support ] [ Settings (staff) ] [ Bell ] [ User Pill ] */}
       <div className="header-actions-section">
         {rolesList && onRoleChange && (
           <div className="wireframe-role-select-wrapper">
@@ -41,7 +42,7 @@ export default function TopBar({
               value={currentRole}
               onChange={(e) => onRoleChange(e.target.value)}
               aria-label="Select User Role"
-              title="Switch user role"
+              title="Development preview role switcher (disabled in production)"
             >
               {rolesList.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -52,7 +53,7 @@ export default function TopBar({
           </div>
         )}
 
-        {/* Support, Settings, and Notification Bell Utility Group */}
+        {/* Support, Settings (authorized only), and Notification Bell Utility Group */}
         <div className="header-utility-icons">
           <button
             type="button"
@@ -68,19 +69,21 @@ export default function TopBar({
             />
           </button>
 
-          <button 
-            type="button" 
-            className={`wireframe-icon-btn ${isSettingsActive ? 'active-utility' : ''}`}
-            title="System Settings & Role Explorer"
-            aria-label="Settings"
-            onClick={onSettingsClick}
-          >
-            <Settings 
-              size={19} 
-              color={isSettingsActive ? '#ffffff' : 'var(--amber)'} 
-              strokeWidth={isSettingsActive ? 2.2 : 2.0} 
-            />
-          </button>
+          {showSettingsButton && onSettingsClick && (
+            <button 
+              type="button" 
+              className={`wireframe-icon-btn ${isSettingsActive ? 'active-utility' : ''}`}
+              title="System Settings & Role Explorer"
+              aria-label="Settings"
+              onClick={onSettingsClick}
+            >
+              <Settings 
+                size={19} 
+                color={isSettingsActive ? '#ffffff' : 'var(--amber)'} 
+                strokeWidth={isSettingsActive ? 2.2 : 2.0} 
+              />
+            </button>
+          )}
 
           <button 
             type="button" 
@@ -93,7 +96,10 @@ export default function TopBar({
         </div>
 
         {/* User Identity Pill */}
-        <div className="wireframe-student-badge" title={`Signed in as ${user.name || 'User'} (${user.tier || 'Staff'})`}>
+        <div
+          className="wireframe-student-badge"
+          title={`Signed in as ${user.name || 'User'} (${user.tier || 'Staff'}${user.classification ? ` • ${user.classification}` : ''})`}
+        >
           <div className="wireframe-avatar-circle">
             <User size={13} color="#ffffff" strokeWidth={2.5} />
           </div>

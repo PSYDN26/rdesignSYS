@@ -1,0 +1,337 @@
+/* ==========================================================================
+   NAVIS V3 — DEDICATED STUDENT & APPLICANT PORTAL STYLES
+   Strictly aligned with SCMBT 4-point grid (4/8/12/16/20/24px) & ui-kit.css
+   ========================================================================== */
+
+.portal-workspace {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.portal-sim-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #042a4e;
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.portal-sim-banner strong {
+  color: #042a4e;
+}
+
+.portal-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.portal-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .portal-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portal-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .portal-workspace {
+    padding: 12px 12px 24px;
+  }
+  .portal-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.portal-classification-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.portal-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.portal-table th,
+.portal-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.portal-table th {
+  background: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.portal-table tr:last-child td {
+  border-bottom: none;
+}
+
+.portal-table td.num,
+.portal-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.portal-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+@media (max-width: 640px) {
+  .portal-kv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.portal-kv-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.portal-kv-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 0.02em;
+}
+
+.portal-kv-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.portal-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.portal-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.portal-toast {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Academic Document Bond Paper Preview (visual reference alignment) */
+.portal-doc-paper {
+  width: 100%;
+  max-width: 816px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(4, 42, 78, 0.06);
+  box-sizing: border-box;
+}
+
+.portal-doc-header {
+  display: grid;
+  grid-template-columns: 60px 1fr 140px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid #042a4e;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.portal-doc-crest {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.portal-doc-school {
+  text-align: center;
+  color: #042a4e;
+  font-family: Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.portal-doc-school small {
+  display: block;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.portal-doc-type {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 800;
+  color: #042a4e;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.portal-doc-band {
+  margin: 12px 0 8px;
+  background: #042a4e;
+  color: #ffffff;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 2px;
+}
+
+.portal-doc-term-row td {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #042a4e;
+}
+
+.portal-doc-summary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+.portal-doc-foot {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #cbd5e1;
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 620px) {
+  .portal-doc-paper {
+    padding: 12px;
+  }
+  .portal-doc-header {
+    grid-template-columns: 48px 1fr;
+  }
+  .portal-doc-type {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+}
+
+/* Print deterrent only for view-only Academic Record (not a security boundary) */
+@media print {
+  .portal-doc-paper[data-restricted="true"] {
+    display: none !important;
+  }
+  .portal-doc-restricted-print-msg {
+    display: block !important;
+  }
+}
+
+.portal-doc-restricted-print-msg {
+  display: none;
+  padding: 20px;
+  font-size: 13px;
+  color: #042a4e;
+  border: 1px solid #cbd5e1;
+}
+
+/* Segmented toggle pills */
+.portal-pill-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.portal-pill-tab {
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+
+.portal-pill-tab.active {
+  background: #042a4e;
+  color: #ffffff;
+}

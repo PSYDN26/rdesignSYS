@@ -2,8 +2,14 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   getEnrolledCadets,
   subscribeEnrolledCadets,
-  confirmEnrollment
+  confirmEnrollment,
+  getSubjectRecommendations,
+  subscribeSubjectRecommendations,
 } from '../data/examMockData';
+import {
+  guardedConfirmSubjectLoad,
+  guardedReturnSubjectLoad,
+} from '../services/portalDomainService';
 import crestEmblem from '../assets/SCMBT_Crest.png';
 import {
   Search,
@@ -15,12 +21,14 @@ import {
   Calendar,
   X
 } from 'lucide-react';
+import StatusBadge from './ui/StatusBadge';
 import './RegistrarEnrollmentConfirm.css';
 
 const PRINT_DATE_FIXED = 'November 26, 2024';
 
-export default function RegistrarEnrollmentConfirm() {
+export default function RegistrarEnrollmentConfirm({ currentRole = 'registrar' }) {
   const [cadetsList, setCadetsList] = useState(getEnrolledCadets());
+  const [recommendations, setRecommendations] = useState(getSubjectRecommendations());
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'PENDING' | 'ENROLLED' | 'HOLD'
   const [activeCadet, setActiveCadet] = useState(null);
@@ -36,15 +44,38 @@ export default function RegistrarEnrollmentConfirm() {
         if (refreshed) setActiveCadet(refreshed);
       }
     });
-    return () => unsubscribe();
+    const unsubRecs = subscribeSubjectRecommendations((updated) => setRecommendations(updated));
+    return () => {
+      unsubscribe();
+      unsubRecs();
+    };
   }, [activeCadet]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Filter cadets list
+  // Registrar validates & confirms Evaluator subject/section recommendation (F21/F22)
+  const handleConfirmRecommendation = (rec) => {
+    try {
+      guardedConfirmSubjectLoad(currentRole, rec.id, 'Atty. F. Morales (Registrar)');
+      showToast(`Confirmed recommended load (${rec.subjects.length} subjects, ${rec.totalUnits.toFixed(1)} units) for ${rec.studentName}.`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+
+  const handleReturnRecommendation = (rec) => {
+    try {
+      guardedReturnSubjectLoad(currentRole, rec.id, 'Returned by Registrar for schedule/requisite review.');
+      showToast(`Returned recommendation for ${rec.studentName} to Evaluator.`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+
+  // Filter students list
   const filteredCadets = useMemo(() => {
     return cadetsList.filter((c) => {
       const q = searchQuery.trim().toLowerCase();
@@ -74,7 +105,7 @@ export default function RegistrarEnrollmentConfirm() {
     const updated = confirmEnrollment(cadet.cadetNumber);
     setActiveCadet(updated);
     setShowCoeModal(true);
-    showToast(`Enrollment confirmed for ${cadet.fullName}. COE #${updated.coeNumber} generated.`);
+    showToast(`Enrollment confirmed for ${cadet.fullName}. COR/COE #${updated.coeNumber} generated.`);
   };
 
   const handleOpenCOE = (cadet) => {
@@ -91,8 +122,8 @@ export default function RegistrarEnrollmentConfirm() {
       {/* Workspace Header Banner */}
       <div className="confirm-header-card">
         <div className="confirm-header-left">
-          <h1>Enrollment Confirmation &amp; COE</h1>
-          <p>AY 2024–2025 • 2nd Semester — Confirm paid cadets and issue official COEs.</p>
+          <h1>Enrollment Confirmation &amp; COR</h1>
+          <p>AY 2024–2025 • 2nd Semester — Validate Evaluator subject recommendations, confirm enrollment, and issue official COR/COE.</p>
         </div>
 
         <div className="confirm-header-metrics">
@@ -117,7 +148,98 @@ export default function RegistrarEnrollmentConfirm() {
         </div>
       )}
 
-      {/* Unified Cadets Roster Table Card with Compact Toolbar */}
+      {/* Evaluator Subject Recommendations Queue (Registrar Validation & Confirmation — F21/F22) */}
+      <div className="cadets-roster-table-card" style={{ marginBottom: 16 }}>
+        <div className="ui-table-toolbar">
+          <div className="ui-table-toolbar-left">
+            <strong style={{ fontSize: 13, color: '#042a4e' }}>
+              Evaluator Subject Recommendations Queue ({recommendations.filter((r) => r.status === 'recommended').length} Pending Registrar Confirmation)
+            </strong>
+          </div>
+          <div className="ui-table-toolbar-right">
+            <span style={{ fontSize: 11.5, color: '#64748b' }}>
+              Evaluator recommends • Registrar validates &amp; confirms
+            </span>
+          </div>
+        </div>
+
+        <table className="confirm-roster-table confirm-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Recommended Subjects</th>
+              <th className="ui-cell-num">Units</th>
+              <th>Recommended By</th>
+              <th>Status</th>
+              <th className="ui-cell-actions">Registrar Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recommendations.map((rec) => (
+              <tr key={rec.id}>
+                <td className="ui-cell-nowrap">
+                  <div className="cadet-name-block">
+                    <strong>{rec.studentName}</strong>
+                    <span className="cadet-sub-id">
+                      {rec.studentNumber} • {rec.studentTrackClassification || 'Student'}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  {rec.subjects.map((s) => `${s.code} (${s.sectionCode})`).join(', ')}
+                </td>
+                <td className="ui-cell-num">{Number(rec.totalUnits || 0).toFixed(1)}</td>
+                <td className="ui-cell-nowrap">{rec.recommendedBy}</td>
+                <td className="ui-cell-nowrap">
+                  <StatusBadge
+                    status={
+                      rec.status === 'confirmed'
+                        ? 'cleared'
+                        : rec.status === 'returned'
+                        ? 'hold'
+                        : 'pending'
+                    }
+                    label={
+                      rec.status === 'confirmed'
+                        ? 'Confirmed'
+                        : rec.status === 'returned'
+                        ? 'Returned'
+                        : 'Pending Confirm'
+                    }
+                  />
+                </td>
+                <td style={{ textAlign: 'right' }}>
+                  {rec.status === 'recommended' ? (
+                    <div style={{ display: 'inline-flex', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn-confirm-coe-primary"
+                        onClick={() => handleConfirmRecommendation(rec)}
+                      >
+                        <CheckCircle2 size={13} />
+                        <span>Confirm Load</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-print-coe-action"
+                        onClick={() => handleReturnRecommendation(rec)}
+                      >
+                        <span>Return</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                      {rec.status === 'confirmed' ? `Confirmed by ${rec.confirmedBy}` : rec.returnReason}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Unified Students Roster Table Card with Compact Toolbar */}
       <div className="cadets-roster-table-card">
         <div className="ui-table-toolbar">
           <div className="ui-table-toolbar-left">

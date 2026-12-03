@@ -4,6 +4,7 @@ import {
   CURRENT_STAFF_USER,
   EXAM_VERSIONS
 } from '../data/examMockData';
+import { getLegacyMigrationMode } from '../services/portalDomainService';
 import {
   Upload,
   Download,
@@ -23,7 +24,12 @@ import {
 } from 'lucide-react';
 import './GuidanceLegacyMigration.css';
 
-export default function GuidanceLegacyMigration() {
+export default function GuidanceLegacyMigration({ currentRole = 'guidance' }) {
+  // Owner Decision D-07: Guidance = operate, Executive VP = approve, Registrar = view status only
+  const migrationMode = getLegacyMigrationMode(currentRole);
+  const canOperate = migrationMode === 'operate';
+  const canApprove = migrationMode === 'approve';
+
   // Master Student Dataset
   const [students, setStudents] = useState(INITIAL_MIGRATION_STUDENTS);
   const [searchQuery, setSearchQuery] = useState('');
@@ -134,8 +140,12 @@ export default function GuidanceLegacyMigration() {
     setIsDetailsModalOpen(true);
   };
 
-  // Update status directly from Details modal
+  // Update status directly from Details modal (Executive VP approval only per D-07)
   const handleUpdateStudentStatus = (studentId, newStatus) => {
+    if (!canApprove) {
+      showToast('Approval authority required: only Executive VP may approve or reject migration records (D-07).', 'error');
+      return;
+    }
     setStudents((prev) =>
       prev.map((s) => (s.id === studentId ? { ...s, status: newStatus, updatedAt: new Date().toISOString() } : s))
     );
@@ -588,31 +598,44 @@ export default function GuidanceLegacyMigration() {
           </p>
         </div>
 
-        {/* Primary Header Action Buttons */}
+        {/* Primary Header Action Buttons (D-07: Guidance operates; EVP approves; Registrar views status only) */}
         <div className="header-actions">
-          <button
-            type="button"
-            className="btn-download-template"
-            onClick={() => setIsDownloadTemplateModalOpen(true)}
-            title="Download CSV containing students who currently lack exam or aptitude records"
-          >
-            <Download size={15} />
-            <span>Download Template</span>
-          </button>
+          {canOperate ? (
+            <>
+              <button
+                type="button"
+                className="btn-download-template"
+                onClick={() => setIsDownloadTemplateModalOpen(true)}
+                title="Download CSV containing students who currently lack exam or aptitude records"
+              >
+                <Download size={15} />
+                <span>Download Template</span>
+              </button>
 
-          <button
-            type="button"
-            className="btn-migration-csv"
-            onClick={() => {
-              setCsvPreviewData(null);
-              setCsvFileName('');
-              setIsUploadCsvModalOpen(true);
-            }}
-            title="Upload CSV to migrate records in bulk"
-          >
-            <Upload size={15} />
-            <span>Migration (Upload CSV)</span>
-          </button>
+              <button
+                type="button"
+                className="btn-migration-csv"
+                onClick={() => {
+                  setCsvPreviewData(null);
+                  setCsvFileName('');
+                  setIsUploadCsvModalOpen(true);
+                }}
+                title="Upload CSV to migrate records in bulk"
+              >
+                <Upload size={15} />
+                <span>Migration (Upload CSV)</span>
+              </button>
+            </>
+          ) : (
+            <span
+              className="clean-status-badge large pending"
+              title="Owner Decision D-07 role scope"
+            >
+              {canApprove
+                ? 'Executive VP Approval Mode (Approve / Reject)'
+                : 'Registrar View-Only Mode (Migration Status Only)'}
+            </span>
+          )}
         </div>
       </div>
 
@@ -828,30 +851,36 @@ export default function GuidanceLegacyMigration() {
                   </span>
                 </div>
 
-                <div className="status-actions-group">
-                  <span className="action-hint">Change Status:</span>
-                  <button
-                    type="button"
-                    className={`btn-status-toggle approved ${activeStudent.status === 'Approved' ? 'active' : ''}`}
-                    onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Approved')}
-                  >
-                    Approved
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn-status-toggle pending ${activeStudent.status === 'Pending' ? 'active' : ''}`}
-                    onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Pending')}
-                  >
-                    Pending
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn-status-toggle rejected ${activeStudent.status === 'Rejected' ? 'active' : ''}`}
-                    onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Rejected')}
-                  >
-                    Rejected
-                  </button>
-                </div>
+                {canApprove ? (
+                  <div className="status-actions-group">
+                    <span className="action-hint">EVP Decision:</span>
+                    <button
+                      type="button"
+                      className={`btn-status-toggle approved ${activeStudent.status === 'Approved' ? 'active' : ''}`}
+                      onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Approved')}
+                    >
+                      Approved
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-status-toggle pending ${activeStudent.status === 'Pending' ? 'active' : ''}`}
+                      onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Pending')}
+                    >
+                      Pending
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-status-toggle rejected ${activeStudent.status === 'Rejected' ? 'active' : ''}`}
+                      onClick={() => handleUpdateStudentStatus(activeStudent.id, 'Rejected')}
+                    >
+                      Rejected
+                    </button>
+                  </div>
+                ) : (
+                  <span className="action-hint">
+                    {canOperate ? 'Status approval requires Executive VP sign-off (D-07).' : 'Status view-only (Registrar D-07).'}
+                  </span>
+                )}
               </div>
 
               {/* CARD 1: Academic Entrance Examination */}
@@ -862,7 +891,7 @@ export default function GuidanceLegacyMigration() {
                     <h4>Academic Entrance Examination</h4>
                   </div>
 
-                  {activeStudent.entranceExam ? (
+                  {canOperate && (activeStudent.entranceExam ? (
                     <button
                       type="button"
                       className="btn-dossier-edit"
@@ -880,7 +909,7 @@ export default function GuidanceLegacyMigration() {
                       <Plus size={12} />
                       <span>Input Entrance Exam</span>
                     </button>
-                  )}
+                  ))}
                 </div>
 
                 <div className="dossier-card-body">
@@ -950,7 +979,7 @@ export default function GuidanceLegacyMigration() {
                     <h4>Guidance RPM Aptitude Assessment (RA 10029)</h4>
                   </div>
 
-                  {activeStudent.aptitudeTest ? (
+                  {canOperate && (activeStudent.aptitudeTest ? (
                     <button
                       type="button"
                       className="btn-dossier-edit"
@@ -968,7 +997,7 @@ export default function GuidanceLegacyMigration() {
                       <Plus size={12} />
                       <span>Input Aptitude</span>
                     </button>
-                  )}
+                  ))}
                 </div>
 
                 <div className="dossier-card-body">

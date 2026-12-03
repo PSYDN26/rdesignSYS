@@ -22,6 +22,7 @@ function getAuthorizedTabIdsForRole(roleId) {
 
 export default function SystemSettings({
   currentRole,
+  allowRoleSwitch = false,
   onRoleChange,
   onNavigateToTab
 }) {
@@ -33,9 +34,15 @@ export default function SystemSettings({
   };
 
   const handleSelectRole = (roleId, targetTab = null) => {
-    onRoleChange(roleId, targetTab);
-    const roleObj = SYSTEM_ROLES.find((r) => r.id === roleId);
-    showToast(`Switched active user to ${roleObj?.label} (${roleObj?.user?.name}).`);
+    if (!allowRoleSwitch && roleId !== currentRole) {
+      showToast('Role self-switching is disabled in production builds.');
+      return;
+    }
+    if (allowRoleSwitch && onRoleChange) {
+      onRoleChange(roleId, targetTab);
+      const roleObj = SYSTEM_ROLES.find((r) => r.id === roleId);
+      showToast(`Switched preview role to ${roleObj?.label} (${roleObj?.user?.name}).`);
+    }
     if (targetTab && onNavigateToTab && roleId === currentRole) {
       onNavigateToTab(targetTab);
     }
@@ -48,10 +55,14 @@ export default function SystemSettings({
         <div className="settings-header-left">
           <div className="settings-tag-strip">
             <span className="settings-badge">SCMBT Settings</span>
-            <span className="settings-subtag">Role Switcher & Navigation Console</span>
+            <span className="settings-subtag">
+              {allowRoleSwitch ? 'Development Role Preview & Matrix' : 'Institutional Role & Permission Matrix'}
+            </span>
           </div>
-          <h1>System Settings & Role Explorer</h1>
-          <p>Switch user roles to navigate through institutional features, page permissions, and workflows.</p>
+          <h1>System Settings &amp; Role Explorer</h1>
+          <p>
+            9 approved V3 baseline roles active (D-01). Six proposed staff roles (Dean, Clinic, Library, Student Affairs, Laboratory, IT) remain staged pending owner approval.
+          </p>
         </div>
 
         <div className="active-role-indicator-badge">
@@ -74,9 +85,11 @@ export default function SystemSettings({
         <div className="section-title-strip">
           <div className="title-left">
             <Users size={18} color="#042B4E" />
-            <h2>Interactive Role Switcher & Feature Explorer</h2>
+            <h2>Role Matrix &amp; Authorized Screen Explorer</h2>
           </div>
-          <span className="section-note">8 Institutional User Roles Configured</span>
+          <span className="section-note">
+            {SYSTEM_ROLES.length} Active Baseline Roles • {allowRoleSwitch ? 'Dev Preview Switcher Enabled' : 'Production Role-Switch Locked'}
+          </span>
         </div>
 
         <div className="roles-cards-grid">
@@ -104,7 +117,10 @@ export default function SystemSettings({
                         </span>
                       )}
                     </div>
-                    <span className="role-user-name">{role.user.name}</span>
+                    <span className="role-user-name">
+                      {role.user.name}
+                      {role.user.classification ? ` • ${role.user.classification}` : ''}
+                    </span>
                   </div>
                   <span className="page-count-badge">
                     {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
@@ -123,10 +139,11 @@ export default function SystemSettings({
                           key={tabId}
                           type="button"
                           className="page-jump-chip"
-                          title={`Jump to ${pageInfo.title || pageInfo.label} as ${role.label}`}
+                          disabled={!allowRoleSwitch && !isCurrent}
+                          title={`Open ${pageInfo.title || pageInfo.label} as ${role.label}`}
                           onClick={() => handleSelectRole(role.id, tabId)}
                         >
-                          <span>{pageInfo.title || pageInfo.label}</span>
+                          <span>{pageInfo.label || pageInfo.title}</span>
                           <ExternalLink size={10} />
                         </button>
                       );
@@ -144,14 +161,22 @@ export default function SystemSettings({
                       <CheckCircle2 size={14} />
                       <span>Currently Active Role</span>
                     </button>
-                  ) : (
+                  ) : allowRoleSwitch ? (
                     <button
                       type="button"
                       className="btn-role-action btn-role-switch"
                       onClick={() => handleSelectRole(role.id, role.defaultTab)}
                     >
-                      <span>Switch to {role.label}</span>
+                      <span>Preview {role.label}</span>
                       <ArrowRight size={14} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-role-action btn-role-current"
+                      disabled
+                    >
+                      <span>Role Switch Disabled in Production</span>
                     </button>
                   )}
                 </div>
@@ -168,7 +193,7 @@ export default function SystemSettings({
             <Sparkles size={18} color="#B45309" />
             <h2>Institutional Page Matrix by Role</h2>
           </div>
-          <span className="section-note">Master Permission & Responsibility Mapping</span>
+          <span className="section-note">Master Permission &amp; Responsibility Mapping</span>
         </div>
 
         <div className="matrix-table-card">
@@ -190,28 +215,31 @@ export default function SystemSettings({
                 let roleResponsibilities = '';
                 switch (role.id) {
                   case 'registrar':
-                    roleResponsibilities = 'Manages subjects, curriculum builders, enrollment runs, sections with preferential slots, and issues official COEs.';
+                    roleResponsibilities = 'Manages subjects, curricula, runs, sections, validates & confirms Evaluator subject loads, issues official COR, and views Legacy Migration status only (D-07).';
                     break;
                   case 'evaluator':
-                    roleResponsibilities = 'Performs 3-tab interim prerequisite evaluations, resolves repeated subject deficiencies, and verifies clearances.';
+                    roleResponsibilities = 'Performs prerequisite audits, recommends subjects and sections for Registrar confirmation, and reviews clearances.';
                     break;
                   case 'accounting_officer':
-                    roleResponsibilities = 'Configures per-unit tuition rates, laboratory fees, course installment charges, and views digital receipt ledgers.';
+                    roleResponsibilities = 'Configures tuition rates, LEC/LAB fees, installment charges, and views assessments and receipts.';
                     break;
                   case 'cashier':
-                    roleResponsibilities = 'Allocates official receipt series ranges, operates POS terminal, records payments, and unlocks exam permits.';
+                    roleResponsibilities = 'Allocates official receipt series ranges, operates POS terminal, records payments, and issues receipts.';
                     break;
-                  case 'cadet':
-                    roleResponsibilities = 'Views academic standing, clearance checklists, enrolled subjects, digital receipts/SOA, and downloadable COEs.';
+                  case 'student':
+                    roleResponsibilities = 'Dedicated Student Portal (own-record only; Maritime Cadet kept as classification): enrollment requests, progress, COR, confirmed subjects, published grades, view-only Academic Record, curriculum progress, online checkout, statements, receipts, promissory notes, exam permits, and transcript requests.';
+                    break;
+                  case 'applicant':
+                    roleResponsibilities = 'Dedicated Applicant Portal (same account converts to Student on Registrar confirmation): biodata, admission requirements, entrance exam, released results, referral slip, aptitude schedule, confirmed subjects/schedule, assessment, online checkout, payment history/receipts, and published curricula.';
                     break;
                   case 'guidance':
-                    roleResponsibilities = 'Authors entrance exams, runs applicant testing, issues referral slips, and encodes Mode A/B aptitude batteries.';
+                    roleResponsibilities = 'Authors entrance exams, administers testing, issues referral slips, encodes RPM aptitude batteries, and operates Legacy Migration (D-07).';
                     break;
                   case 'executive_vp':
-                    roleResponsibilities = 'Digital sign-off for historical legacy migrations, transferees, and high-level institutional oversight.';
+                    roleResponsibilities = 'Approves Legacy Exam Migration records (D-07) and reviews institutional overview.';
                     break;
                   case 'faculty':
-                    roleResponsibilities = 'Inspects section rolls, student prerequisite baselines, and CHED/MARINA readiness dossiers.';
+                    roleResponsibilities = 'Inspects assigned section rolls and student readiness rosters.';
                     break;
                   default:
                     roleResponsibilities = 'Standard institutional access.';
@@ -227,7 +255,9 @@ export default function SystemSettings({
                     </td>
                     <td>
                       <span className="persona-name">{role.user.name}</span>
-                      <span className="persona-tier">{role.user.tier}</span>
+                      <span className="persona-tier">
+                        {role.user.classification || role.user.tier}
+                      </span>
                     </td>
                     <td style={{ textAlign: 'center' }} className="tabular-nums">
                       <strong className="matrix-count-pill">{allowedTabs.length}</strong>
@@ -237,19 +267,23 @@ export default function SystemSettings({
                     </td>
                     <td>
                       <div className="matrix-links-list">
-                        {allowedTabs.map((tabId) => {
+                        {allowedTabs.slice(0, 6).map((tabId) => {
                           const pageInfo = getPageByTabId(tabId);
                           return (
                             <button
                               key={tabId}
                               type="button"
                               className="btn-matrix-link"
+                              disabled={!allowRoleSwitch && !isCurrent}
                               onClick={() => handleSelectRole(role.id, tabId)}
                             >
-                              {pageInfo?.title || pageInfo?.label || tabId}
+                              {pageInfo?.label || pageInfo?.title || tabId}
                             </button>
                           );
                         })}
+                        {allowedTabs.length > 6 && (
+                          <span className="section-note">+{allowedTabs.length - 6} more</span>
+                        )}
                       </div>
                     </td>
                   </tr>

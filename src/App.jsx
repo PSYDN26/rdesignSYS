@@ -3,6 +3,7 @@ import { X, Mail, Phone, Clock, ShieldAlert } from 'lucide-react';
 import NavigationProvider from './navigation/NavigationProvider';
 import { useNavigation } from './navigation/useNavigation';
 import { getPageByTabId } from './navigation/NavigationRegistry';
+import { isDemoRoleSwitchAllowed } from './services/portalDomainService';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
@@ -11,7 +12,8 @@ import CircleBottomNav from './components/CircleBottomNav';
 import CreateClassModal from './components/CreateClassModal';
 import EnterClassModal from './components/EnterClassModal';
 import CommandSearchModal from './components/CommandSearchModal';
-import StudentProfileForm from './components/StudentProfileForm';
+import StudentPortalViews from './components/portal/StudentPortalViews';
+import ApplicantPortalViews from './components/portal/ApplicantPortalViews';
 import GuidanceExamBank from './components/GuidanceExamBank';
 import ApplicantExamRunner from './components/ApplicantExamRunner';
 import ApplicantReferralSlip from './components/ApplicantReferralSlip';
@@ -31,8 +33,12 @@ import RegistrarEnrollmentConfirm from './components/RegistrarEnrollmentConfirm'
 import SystemSettings from './components/SystemSettings';
 import { SYSTEM_ROLES } from './data/examMockData';
 
-const ALLOW_ROLE_SWITCH =
-  import.meta.env.DEV || import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH !== 'false';
+// Strictly disabled in production builds (Prompt 02 / Conflict C-03)
+const ALLOW_ROLE_SWITCH = isDemoRoleSwitchAllowed({
+  DEV: import.meta.env.DEV,
+  PROD: import.meta.env.PROD,
+  VITE_ALLOW_DEMO_ROLE_SWITCH: import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH,
+});
 
 function AppShell() {
   const {
@@ -44,7 +50,6 @@ function AppShell() {
     accessDeniedNotice,
   } = useNavigation();
 
-  const [profileStep, setProfileStep] = useState(1);
   const [filter, setFilter] = useState('all');
   const [classes, setClasses] = useState([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -74,7 +79,7 @@ function AppShell() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  // Direct URL access (?page=...) guarded by authorization & path reconstruction (Section 17 & 20)
+  // Direct URL access (?page=...) guarded by authorization & path reconstruction
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const directPage = params.get('page');
@@ -111,11 +116,15 @@ function AppShell() {
     if (activeRoleObj) {
       return activeRoleObj.user;
     }
-    return { name: 'Juan Dela Cruz', tier: 'Cadet', avatar: '01' };
+    return { name: 'Juan Dela Cruz', tier: 'Student', classification: 'Maritime Cadet', avatar: '01' };
   };
 
-  // Route-level authorization guard (Section 20)
+  // Route-level authorization guard
+  const activePageMeta = getPageByTabId(activeTab);
   const isAuthorizedForActiveTab = canAccessTab(activeTab);
+  const canOpenSettings = canAccessTab('settings');
+  const isStudentPortalRoute = activePageMeta?.audience === 'student';
+  const isApplicantPortalRoute = activePageMeta?.audience === 'applicant';
 
   return (
     <div className="app-grey-page-wrapper">
@@ -133,7 +142,8 @@ function AppShell() {
             rolesList={ALLOW_ROLE_SWITCH ? SYSTEM_ROLES : null}
             onRoleChange={ALLOW_ROLE_SWITCH ? handleRoleChange : null}
             onSearchClick={() => setIsSearchOpen(true)}
-            onSettingsClick={() => handleDirectNavigate('settings')}
+            showSettingsButton={canOpenSettings}
+            onSettingsClick={canOpenSettings ? () => handleDirectNavigate('settings') : null}
             isSettingsActive={activeTab === 'settings'}
             onSupportClick={() => setIsSupportOpen(true)}
             isSupportActive={isSupportOpen}
@@ -156,6 +166,20 @@ function AppShell() {
                 <h2>Access Restricted</h2>
                 <p>Your active role does not have permission to open this screen.</p>
               </div>
+            </div>
+          ) : isStudentPortalRoute ? (
+            <div className="prod-fullwidth-workspace">
+              <StudentPortalViews
+                activeTab={activeTab === 'profile' ? 'student-profile' : activeTab}
+                onNavigate={handleDirectNavigate}
+              />
+            </div>
+          ) : isApplicantPortalRoute ? (
+            <div className="prod-fullwidth-workspace">
+              <ApplicantPortalViews
+                activeTab={activeTab}
+                onNavigate={handleDirectNavigate}
+              />
             </div>
           ) : activeTab === 'gate-7' ? (
             <div className="prod-fullwidth-workspace">
@@ -183,7 +207,11 @@ function AppShell() {
             </div>
           ) : activeTab === 'gate-13' ? (
             <div className="prod-fullwidth-workspace">
-              <InterimEvaluationHub onNavigateToCashier={() => handleDirectNavigate('gate-14b')} />
+              <InterimEvaluationHub
+                currentRole={currentRole}
+                onNavigateToCashier={() => handleDirectNavigate('gate-14b')}
+                onNavigateToConfirm={() => handleDirectNavigate('gate-15')}
+              />
             </div>
           ) : activeTab === 'gate-14a' ? (
             <div className="prod-fullwidth-workspace">
@@ -195,7 +223,7 @@ function AppShell() {
             </div>
           ) : activeTab === 'gate-15' ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarEnrollmentConfirm />
+              <RegistrarEnrollmentConfirm currentRole={currentRole} />
             </div>
           ) : activeTab === 'exam-bank' ? (
             <div className="prod-fullwidth-workspace">
@@ -205,10 +233,7 @@ function AppShell() {
             <div className="prod-fullwidth-workspace">
               <ApplicantExamRunner
                 onNavigateToReferral={() => handleDirectNavigate('referral-slip')}
-                onNavigateToCourseSelection={() => {
-                  alert('Admission requirement satisfied! Application status updated to "course_selection".');
-                  handleDirectNavigate('profile');
-                }}
+                onNavigateToCourseSelection={() => handleDirectNavigate('aptitude-results')}
                 onBackToExamBank={() => handleDirectNavigate('exam-bank')}
               />
             </div>
@@ -224,27 +249,17 @@ function AppShell() {
             </div>
           ) : activeTab === 'legacy-migration' ? (
             <div className="prod-fullwidth-workspace">
-              <GuidanceLegacyMigration />
+              <GuidanceLegacyMigration currentRole={currentRole} />
             </div>
           ) : activeTab === 'faculty-roster' ? (
             <div className="prod-fullwidth-workspace">
               <FacultyClassRoster />
             </div>
-          ) : activeTab === 'profile' ? (
-            <div className="prod-touching-workspace">
-              <div className="prod-center-column">
-                <StudentProfileForm
-                  currentStep={profileStep}
-                  onStepChange={setProfileStep}
-                  onSaveSuccess={() => handleDirectNavigate('home')}
-                />
-              </div>
-              {/* ProfileProgressSidebar hidden for now; top 5-step ConnectedStepper handles step navigation */}
-            </div>
           ) : activeTab === 'settings' ? (
             <div className="prod-fullwidth-workspace">
               <SystemSettings
                 currentRole={currentRole}
+                allowRoleSwitch={ALLOW_ROLE_SWITCH}
                 onRoleChange={handleRoleChange}
                 onNavigateToTab={handleDirectNavigate}
               />

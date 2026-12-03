@@ -10,9 +10,13 @@ import {
 import { SYSTEM_ROLES } from '../data/examMockData';
 import { useNavigation } from '../navigation/useNavigation';
 import { getRegisteredIcon } from '../navigation/NavigationRegistry';
+import { isDemoRoleSwitchAllowed } from '../services/portalDomainService';
 
-const ALLOW_ROLE_SWITCH =
-  import.meta.env.DEV || import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH !== 'false';
+const ALLOW_ROLE_SWITCH = isDemoRoleSwitchAllowed({
+  DEV: import.meta.env.DEV,
+  PROD: import.meta.env.PROD,
+  VITE_ALLOW_DEMO_ROLE_SWITCH: import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH,
+});
 
 function CommandSearchDialog({ onClose, onOpenSupport }) {
   const {
