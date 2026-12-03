@@ -1,0 +1,3 @@
+# NAVIS EIMS V3 — Role and screen changes
+
+Read the matrix, navigation, data/security plan and workflow plan before running the six prompts in order. The HTML files are self-contained UI references with synthetic data and a role preview selector. Open them in a browser. They do not connect to Supabase, send transcript requests, or implement authorization. Replace the logo placeholder with the existing approved SCMBT asset. JavaScript syntax checked with Node; browser visual and integration tests not executed. Provider selection, official document release channel and staff authorities not expressly approved remain open. No repository or remote database changes were made.
