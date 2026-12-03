@@ -15,12 +15,12 @@
     },
     {
       "id": "PROMPT-03",
-      "status": "PREPARED_AWAITING_OWNER_EXECUTION",
+      "status": "PREPARED_WITH_BLOCKED_REMOTE_GATE",
       "instruction": ".rskye/instructions/PROMPT-03.md",
       "dependencies": [
         "PROMPT-02"
       ],
-      "allowed_scope": "Preparation and read-only inspection after owner starts task; no remote writes",
+      "allowed_scope": "Owner-initiated safe local preparation and tests; read-only MCP inspection when connected; no remote writes, merge or policy activation without separate authorization",
       "gates": [
         "D-03",
         "D-04",
@@ -28,7 +28,20 @@
         "D-06",
         "D-08"
       ],
-      "remote_migration_authorized": false
+      "remote_migration_authorized": false,
+      "supplementary_changes": [
+        "CR-001",
+        "CR-002"
+      ],
+      "owner_reported_gates": {
+        "D-08": "BLOCKED_MCP_CONNECTION",
+        "D-03": "STRUCTURE_PROPOSED",
+        "D-04": "STRUCTURE_PROPOSED",
+        "D-05": "STRUCTURE_PROPOSED",
+        "D-06": "STRUCTURE_PROPOSED",
+        "PR-1": "DRAFT_OWNER_REVIEW",
+        "D-02": "DEFERRED_TO_PROMPT-04"
+      }
     },
     {
       "id": "PROMPT-04",
