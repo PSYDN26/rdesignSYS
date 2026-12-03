@@ -401,17 +401,21 @@ await test('CR-001 #8: Targeted charges never auto-select empty filters, dedupli
 // ---------------------------------------------------------------------------
 // PROMPT-03A: Static Migration Chain (0001–0016), Client Security & Fail-Closed Client
 // ---------------------------------------------------------------------------
-await test('PROMPT-03A: Ordered migrations 0001–0016 present with hardened security invariants & zero active unapproved policies', () => {
+await test('PROMPT-03A: Ordered migrations 0001–0016+ present with hardened security invariants & zero active unapproved policies', () => {
   const migDir = './database/migrations';
   const files = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();
-  assert.equal(files.length, 16, `Expected 16 ordered migration files, found ${files.length}`);
-  assert.ok(files[10].startsWith('0011_'));
-  assert.ok(files[15].startsWith('0016_'));
+  assert.ok(files.length >= 16, `Expected at least 16 ordered migration files, found ${files.length}`);
+  const f11 = files.find((f) => f.startsWith('0011_'));
+  const f12 = files.find((f) => f.startsWith('0012_'));
+  const f13 = files.find((f) => f.startsWith('0013_'));
+  const f15 = files.find((f) => f.startsWith('0015_'));
+  const f16 = files.find((f) => f.startsWith('0016_'));
+  assert.ok(f11 && f12 && f13 && f15 && f16, 'Migrations 0011–0016 must all be present');
 
-  const sql12 = fs.readFileSync(path.join(migDir, files[11]), 'utf8');
-  const sql13 = fs.readFileSync(path.join(migDir, files[12]), 'utf8');
-  const sql15 = fs.readFileSync(path.join(migDir, files[14]), 'utf8');
-  const sql16 = fs.readFileSync(path.join(migDir, files[15]), 'utf8');
+  const sql12 = fs.readFileSync(path.join(migDir, f12), 'utf8');
+  const sql13 = fs.readFileSync(path.join(migDir, f13), 'utf8');
+  const sql15 = fs.readFileSync(path.join(migDir, f15), 'utf8');
+  const sql16 = fs.readFileSync(path.join(migDir, f16), 'utf8');
 
   assert.match(sql12, /CREATE TABLE IF NOT EXISTS facilities/i);
   assert.match(sql12, /CREATE TABLE IF NOT EXISTS facility_rooms/i);

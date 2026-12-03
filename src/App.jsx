@@ -18,6 +18,7 @@ import GuidanceAptitudeResults from './components/GuidanceAptitudeResults';
 import GuidanceLegacyMigration from './components/GuidanceLegacyMigration';
 import FacultyClassRoster from './components/FacultyClassRoster';
 import FacultyGradingWorkspace from './components/FacultyGradingWorkspace';
+import RegistrarGradeSubmissionControl from './components/RegistrarGradeSubmissionControl';
 import RegistrarSubjectSetup from './components/RegistrarSubjectSetup';
 import RegistrarCurriculumSetup from './components/RegistrarCurriculumSetup';
 import CurriculumGovernanceWorkspace from './components/CurriculumGovernanceWorkspace';
@@ -305,6 +306,10 @@ function AppShell() {
           ) : activeTab === 'faculty-grading' ? (
             <div className="prod-fullwidth-workspace">
               <FacultyGradingWorkspace currentRole={currentRole} />
+            </div>
+          ) : activeTab === 'registrar-grade-submission-control' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarGradeSubmissionControl currentRole={currentRole} />
             </div>
           ) : activeTab === 'admin-hub' ? (
             <div className="prod-fullwidth-workspace">

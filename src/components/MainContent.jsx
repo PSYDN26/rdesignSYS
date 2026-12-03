@@ -126,7 +126,7 @@ export default function MainContent({ onNavigateToTab }) {
             {[
               { icon: Users, label: 'Admissions Applicant Review', meta: `${applicants.length} applicant(s)`, tab: 'registrar-admissions-review' },
               { icon: Wallet, label: 'Promissory Notes & Exam Permits', meta: `${pns.length} PN request(s)`, tab: 'accounting-finance-ops' },
-              { icon: GraduationCap, label: 'Faculty Grading & QR Verification', meta: `${publishedGradesCount}/${grades.length} published`, tab: 'faculty-grading' },
+              { icon: GraduationCap, label: 'Grade Submission Control (CR-003)', meta: `${publishedGradesCount}/${grades.length} published`, tab: 'registrar-grade-submission-control' },
               { icon: ClipboardCheck, label: 'Official Transcript Requests (F81–F82)', meta: `${torQueue.length} request(s)`, tab: 'registrar-academic-records' },
               { icon: ShieldCheck, label: 'Policy Confirmation Hub & Approvals (F72–F75)', meta: `${pendingApprovals} pending`, tab: 'admin-hub' },
             ].map((item) => {

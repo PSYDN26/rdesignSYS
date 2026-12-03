@@ -65,14 +65,14 @@
 | F59 | Grading | Faculty roster | — | PROF,REG,EVL | — | — | Gate 6 |
 | F60 | Grading | Grading period setup | DN | REG,PROF | — | — | New |
 | F61 | Grading | Grade composition | PROF | DN | — | — | New |
-| F62 | Grading | Submission deadline | DN | REG,PROF | — | — | New |
-| F63 | Grading | Grade encoding | PROF | DN,REG | — | — | New |
+| F62 | Grading | Submission deadline & window control (`CR-003`) | REG (deadlines, auto/manual lock, unlock, late auth — individual & bulk; no grade edits) | PROF (view active window) | — | — | New (`Registrar Grade Submission Control`) |
+| F63 | Grading | Grade encoding (`CR-003`) | PROF (exclusive while window open/late-authorized) | DN,REG (read-only summary; cannot edit grades) | — | — | New |
 | F64 | Grading | Grade template export | PROF | — | — | — | New |
-| F65 | Grading | Batch grade import | PROF | DN | — | — | New |
-| F66 | Grading | Conditional grades | PROF | DN,REG | STU:view | Published condition only | New |
-| F67 | Grading | Grade publishing | PROF | DN,REG | STU:view | Published grades only | New |
+| F65 | Grading | Batch grade import (`CR-003`) | PROF (exclusive while window open/late-authorized) | DN | — | — | New |
+| F66 | Grading | Conditional grades (`CR-003`) | PROF (exclusive while window open/late-authorized) | DN,REG (read-only) | STU:view | Published condition only | New |
+| F67 | Grading | Grade submission & publishing (`CR-003`) | PROF (submit before deadline / publish verified grades) | DN,REG (read-only status) | STU:view | Published grades only | New |
 | F68 | Grading | Published grade viewer | — | DN,REG,EVL | STU:view | Own published grades | New |
-| F69 | Grading | Grade revision history | PROF | DN,REG | STU:view | Current published grade only | New |
+| F69 | Grading | Grade revision & window control audit history (`CR-003`) | PROF (grade revisions), REG (window control log) | DN,REG,PROF | STU:view | Current published grade only | New |
 | F70 | System | User management | IT | EVP | — | — | Settings extension |
 | F71 | System | Role and permission management | IT | EVP | — | — | Settings extension |
 | F72 | System | Configuration manager | Authorized policy owner | IT | — | — | New |

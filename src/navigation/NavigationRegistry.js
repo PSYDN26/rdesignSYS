@@ -33,6 +33,7 @@ import {
   History,
   FileBadge,
   Tag,
+  Lock,
 } from 'lucide-react';
 
 /**
@@ -75,6 +76,7 @@ export const ICON_REGISTRY = Object.freeze({
   'history': History,
   'file-badge': FileBadge,
   'tag': Tag,
+  'lock': Lock,
 });
 
 export function getRegisteredIcon(iconKey) {
@@ -381,8 +383,22 @@ export const PAGE_REGISTRY = Object.freeze({
     icon_key: 'award',
     product_key: 'product:faculty:view',
     screen_permission: 'screen:faculty_grading:view',
-    keywords: 'grading periods weights deadlines encoding csv import conditional publish qr permit',
-    desc: 'Configurable grading periods, weights, gradebook, batch import, publishing & QR verification',
+    keywords: 'grading periods weights encoding csv import conditional submit publish qr permit',
+    desc: 'Faculty-exclusive grade encoding, batch import, draft management, submission & QR permit verification',
+  },
+  'registrar.grade_submission_control': {
+    page_key: 'registrar.grade_submission_control',
+    tab_id: 'registrar-grade-submission-control',
+    feature_id: 'CR003-F62',
+    audience: 'staff',
+    label: 'Submission Control',
+    title: 'Registrar Grade Submission Control',
+    section: 'Grading Governance',
+    icon_key: 'lock',
+    product_key: 'product:registrar:view',
+    screen_permission: 'screen:grade_submission_control:view',
+    keywords: 'grade submission deadline lock unlock late submission authorization registrar bulk control',
+    desc: 'Registrar deadline management, automatic/manual locking, unlocking & late submission authorization (grades read-only)',
   },
   'registrar.admissions_review': {
     page_key: 'registrar.admissions_review',
@@ -1034,10 +1050,11 @@ export const ROLE_PERMISSION_MATRIX = Object.freeze({
     'screen:subjects:view', 'screen:curriculum:view', 'screen:curriculum_governance:view', 'screen:academic_records:view',
     'screen:enrollment_runs:view', 'screen:sections:view', 'screen:facilities:view', 'screen:clearance:view',
     'screen:evaluation:view', 'screen:receipt_series:view', 'screen:cashier_pos:view',
-    'screen:enrollment_confirm:view', 'screen:faculty_roster:view', 'screen:faculty_grading:view',
+    'screen:enrollment_confirm:view', 'screen:faculty_roster:view', 'screen:grade_submission_control:view',
     'screen:legacy_migration:view', 'screen:admin_hub:view', 'screen:system_settings:view',
     'operate:subjects', 'operate:curriculum', 'operate:enrollment_runs', 'operate:sections',
     'operate:facilities', 'operate:clearance:registrar', 'operate:enrollment_confirm', 'confirm:subject_load',
+    'operate:grade_submission_control',
     'approve:curriculum', 'approve:enrollment_confirm',
   ],
   evaluator: [
@@ -1122,7 +1139,7 @@ export const ROLE_PERMISSION_MATRIX = Object.freeze({
     'product:portal:view', 'product:faculty:view', 'product:registrar:view',
     'screen:faculty_roster:view', 'screen:faculty_grading:view', 'screen:curriculum_governance:view',
     'screen:system_settings:view',
-    'operate:faculty_roster',
+    'operate:faculty_roster', 'operate:grade_encoding', 'submit:grades',
   ],
   executive_vp: [
     'product:portal:view', 'product:admissions:view', 'product:registrar:view', 'product:finance:view',

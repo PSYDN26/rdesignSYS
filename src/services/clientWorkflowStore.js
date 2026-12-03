@@ -22,6 +22,7 @@ import {
   REGISTERED_USERS_DIRECTORY,
   getTargetedChargesForStudent,
 } from './cr001DomainService.js';
+import { assertRolePermission } from './portalDomainService.js';
 import {
   getEnrollmentRequests,
   getPromissoryNoteRequests,
@@ -41,9 +42,37 @@ export function subscribeClientWorkflowStore(cb) {
   return () => listeners.delete(cb);
 }
 
+function daysFromNowDeadline(deltaDays, timeSuffix = '23:59') {
+  const dt = new Date(Date.now() + deltaDays * 86400_000);
+  const yyyy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}T${timeSuffix}`;
+}
+
+function formatAuditStamp(isoString = new Date().toISOString()) {
+  return String(isoString).slice(0, 16).replace('T', ' ');
+}
+
+function parseDeadlineMs(value) {
+  if (!value || typeof value !== 'string') return Number.NaN;
+  const trimmed = value.trim();
+  if (!trimmed) return Number.NaN;
+  // Treat date-only values (YYYY-MM-DD) as end of day UTC
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T23:59:59Z` : trimmed;
+  const parsed = Date.parse(normalized);
+  return Number.isNaN(parsed) ? Number.NaN : parsed;
+}
+
 // ============================================================================
-// BATCH 1: DYNAMIC GRADING ENGINE & EXAM PERMIT VERIFICATION
+// BATCH 1 & CR-003: DYNAMIC GRADING ENGINE, SUBMISSION WINDOWS & PERMITS
 // ============================================================================
+
+const SEED_PRELIM_DEADLINE = daysFromNowDeadline(-12);
+const SEED_MIDTERM_DEADLINE = daysFromNowDeadline(14);
+const SEED_FINAL_DEADLINE = daysFromNowDeadline(30);
+const SEED_SEAM_MIDTERM_BASE = daysFromNowDeadline(-3);
+const SEED_SEAM_MIDTERM_EXTENDED = daysFromNowDeadline(5);
 
 let gradingPolicyStore = {
   id: 'gp-2025-v1',
@@ -59,7 +88,7 @@ let gradingPolicyStore = {
       code: 'PRELIM',
       label: 'Preliminary Period',
       weightPercent: 30,
-      submissionDeadline: '2025-02-28',
+      submissionDeadline: SEED_PRELIM_DEADLINE.slice(0, 10),
       components: [
         { id: 'c1', name: 'Quizzes & Seatwork', weightPercent: 25 },
         { id: 'c2', name: 'Laboratory / Simulator Practical', weightPercent: 35 },
@@ -71,7 +100,7 @@ let gradingPolicyStore = {
       code: 'MIDTERM',
       label: 'Midterm Period',
       weightPercent: 30,
-      submissionDeadline: '2025-04-15',
+      submissionDeadline: SEED_MIDTERM_DEADLINE.slice(0, 10),
       components: [
         { id: 'c4', name: 'Quizzes & Seatwork', weightPercent: 25 },
         { id: 'c5', name: 'Laboratory / Simulator Practical', weightPercent: 35 },
@@ -83,7 +112,7 @@ let gradingPolicyStore = {
       code: 'FINAL',
       label: 'Final Period',
       weightPercent: 40,
-      submissionDeadline: '2025-05-30',
+      submissionDeadline: SEED_FINAL_DEADLINE.slice(0, 10),
       components: [
         { id: 'c7', name: 'Quizzes & Seatwork', weightPercent: 20 },
         { id: 'c8', name: 'Laboratory / Simulator Practical', weightPercent: 40 },
@@ -92,6 +121,182 @@ let gradingPolicyStore = {
     },
   ],
 };
+
+// CR-003: Registrar-controlled grade submission windows per (sectionKey, periodId)
+let gradeSubmissionWindowsStore = [
+  {
+    id: 'win-nav102-per1',
+    sectionKey: 'NAV 102::1-Alpha',
+    subjectCode: 'NAV 102',
+    subjectTitle: 'Terrestrial & Coastal Navigation 1',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'Capt. Ricardo Mendoza, MM',
+    periodId: 'per-1',
+    periodCode: 'PRELIM',
+    periodLabel: 'Preliminary Period',
+    baseDeadline: SEED_PRELIM_DEADLINE,
+    manualLockState: 'unlocked', // 'unlocked' | 'locked'
+    lockReason: '',
+    submissionStatus: 'Draft', // 'Draft' | 'Submitted'
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  },
+  {
+    id: 'win-nav102-per2',
+    sectionKey: 'NAV 102::1-Alpha',
+    subjectCode: 'NAV 102',
+    subjectTitle: 'Terrestrial & Coastal Navigation 1',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'Capt. Ricardo Mendoza, MM',
+    periodId: 'per-2',
+    periodCode: 'MIDTERM',
+    periodLabel: 'Midterm Period',
+    baseDeadline: SEED_MIDTERM_DEADLINE,
+    manualLockState: 'unlocked',
+    lockReason: '',
+    submissionStatus: 'Draft',
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  },
+  {
+    id: 'win-nav102-per3',
+    sectionKey: 'NAV 102::1-Alpha',
+    subjectCode: 'NAV 102',
+    subjectTitle: 'Terrestrial & Coastal Navigation 1',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'Capt. Ricardo Mendoza, MM',
+    periodId: 'per-3',
+    periodCode: 'FINAL',
+    periodLabel: 'Final Period',
+    baseDeadline: SEED_FINAL_DEADLINE,
+    manualLockState: 'unlocked',
+    lockReason: '',
+    submissionStatus: 'Draft',
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  },
+  {
+    id: 'win-seam102-per1',
+    sectionKey: 'SEAM 102::1-Alpha',
+    subjectCode: 'SEAM 102',
+    subjectTitle: 'Ship Handling & Seamanship',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'C/M Eduardo Morales, MM',
+    periodId: 'per-1',
+    periodCode: 'PRELIM',
+    periodLabel: 'Preliminary Period',
+    baseDeadline: SEED_PRELIM_DEADLINE,
+    manualLockState: 'unlocked',
+    lockReason: '',
+    submissionStatus: 'Submitted',
+    submittedAt: formatAuditStamp(SEED_PRELIM_DEADLINE),
+    submittedBy: 'C/M Eduardo Morales, MM',
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  },
+  {
+    id: 'win-seam102-per2',
+    sectionKey: 'SEAM 102::1-Alpha',
+    subjectCode: 'SEAM 102',
+    subjectTitle: 'Ship Handling & Seamanship',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'C/M Eduardo Morales, MM',
+    periodId: 'per-2',
+    periodCode: 'MIDTERM',
+    periodLabel: 'Midterm Period',
+    baseDeadline: SEED_SEAM_MIDTERM_BASE,
+    manualLockState: 'unlocked',
+    lockReason: '',
+    submissionStatus: 'Draft',
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: true,
+    lateAuthorization: {
+      authorized: true,
+      extendedDeadline: SEED_SEAM_MIDTERM_EXTENDED,
+      reason: 'Approved 5-day extension due to Bridge Simulator lab rescheduling.',
+      authorizedBy: 'Maria Santos (Registrar)',
+      authorizedAt: formatAuditStamp(),
+    },
+  },
+  {
+    id: 'win-seam102-per3',
+    sectionKey: 'SEAM 102::1-Alpha',
+    subjectCode: 'SEAM 102',
+    subjectTitle: 'Ship Handling & Seamanship',
+    sectionName: '1-Alpha',
+    program: 'BS Marine Transportation (BSMT)',
+    assignedFaculty: 'C/M Eduardo Morales, MM',
+    periodId: 'per-3',
+    periodCode: 'FINAL',
+    periodLabel: 'Final Period',
+    baseDeadline: SEED_FINAL_DEADLINE,
+    manualLockState: 'locked',
+    lockReason: 'Held pending final section roster verification.',
+    submissionStatus: 'Draft',
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  },
+];
+
+// CR-003: Immutable submission control audit log (never deleted)
+let gradeSubmissionAuditStore = [
+  {
+    id: 'gsa-003',
+    timestamp: formatAuditStamp(),
+    windowId: 'win-seam102-per2',
+    sectionKey: 'SEAM 102::1-Alpha',
+    periodCode: 'MIDTERM',
+    action: 'AUTHORIZE_LATE',
+    actor: 'Maria Santos (Registrar)',
+    actorRole: 'registrar',
+    previousState: 'AUTO_LOCKED_DEADLINE',
+    newState: 'OPEN_LATE_AUTHORIZED',
+    effectiveDeadline: SEED_SEAM_MIDTERM_EXTENDED,
+    reason: 'Approved 5-day extension due to Bridge Simulator lab rescheduling.',
+  },
+  {
+    id: 'gsa-002',
+    timestamp: formatAuditStamp(),
+    windowId: 'win-seam102-per3',
+    sectionKey: 'SEAM 102::1-Alpha',
+    periodCode: 'FINAL',
+    action: 'LOCK',
+    actor: 'Maria Santos (Registrar)',
+    actorRole: 'registrar',
+    previousState: 'OPEN',
+    newState: 'LOCKED_MANUAL',
+    effectiveDeadline: SEED_FINAL_DEADLINE,
+    reason: 'Held pending final section roster verification.',
+  },
+  {
+    id: 'gsa-001',
+    timestamp: formatAuditStamp(SEED_PRELIM_DEADLINE),
+    windowId: 'win-seam102-per1',
+    sectionKey: 'SEAM 102::1-Alpha',
+    periodCode: 'PRELIM',
+    action: 'FACULTY_SUBMIT',
+    actor: 'C/M Eduardo Morales, MM',
+    actorRole: 'faculty',
+    previousState: 'OPEN',
+    newState: 'LOCKED_SUBMITTED',
+    effectiveDeadline: SEED_PRELIM_DEADLINE,
+    reason: 'Submitted Prelim period grades for SEAM 102 (Section 1-Alpha).',
+  },
+];
 
 // Dynamic grade entries keyed by sectionId -> studentNumber -> periodId -> componentId -> numeric score (0-100)
 let gradebookEntriesStore = [
@@ -181,16 +386,201 @@ let gradebookEntriesStore = [
   },
 ];
 
+export function evaluateSubmissionWindowState(windowRec, nowIso = new Date().toISOString()) {
+  if (!windowRec) {
+    return {
+      state: 'LOCKED_MANUAL',
+      canFacultyEdit: false,
+      badgeStatus: 'hold',
+      label: 'Window Unavailable',
+      effectiveDeadline: null,
+      isAutoLocked: false,
+      reason: 'No submission window configured by Registrar.',
+    };
+  }
+
+  const nowMs = parseDeadlineMs(nowIso);
+  const baseMs = parseDeadlineMs(windowRec.baseDeadline);
+  const lateAuth = windowRec.lateAuthorization;
+
+  if (windowRec.manualLockState === 'locked') {
+    return {
+      state: 'LOCKED_MANUAL',
+      canFacultyEdit: false,
+      badgeStatus: 'hold',
+      label: 'Manually Locked by Registrar',
+      effectiveDeadline: lateAuth?.authorized && lateAuth.extendedDeadline ? lateAuth.extendedDeadline : windowRec.baseDeadline,
+      isAutoLocked: false,
+      reason: windowRec.lockReason || 'Submission window manually locked by Registrar.',
+    };
+  }
+
+  if (lateAuth?.authorized && lateAuth.extendedDeadline) {
+    const extMs = parseDeadlineMs(lateAuth.extendedDeadline);
+    if (!Number.isNaN(extMs) && nowMs <= extMs) {
+      return {
+        state: 'OPEN_LATE_AUTHORIZED',
+        canFacultyEdit: true,
+        badgeStatus: 'pending',
+        label: 'Late Submission Authorized',
+        effectiveDeadline: lateAuth.extendedDeadline,
+        isAutoLocked: false,
+        reason: lateAuth.reason,
+      };
+    }
+    return {
+      state: 'AUTO_LOCKED_EXPIRED',
+      canFacultyEdit: false,
+      badgeStatus: 'hold',
+      label: 'Auto-Locked (Extended Deadline Passed)',
+      effectiveDeadline: lateAuth.extendedDeadline,
+      isAutoLocked: true,
+      reason: `Extended deadline (${lateAuth.extendedDeadline}) has elapsed.`,
+    };
+  }
+
+  if (windowRec.submissionStatus === 'Submitted' && !windowRec.reopenedByRegistrar) {
+    return {
+      state: 'LOCKED_SUBMITTED',
+      canFacultyEdit: false,
+      badgeStatus: 'cleared',
+      label: 'Submitted & Locked',
+      effectiveDeadline: windowRec.baseDeadline,
+      isAutoLocked: false,
+      reason: `Submitted by ${windowRec.submittedBy || 'Faculty'} on ${windowRec.submittedAt || 'record'}. Registrar unlock required for revisions.`,
+    };
+  }
+
+  if (!Number.isNaN(baseMs) && nowMs > baseMs) {
+    return {
+      state: 'AUTO_LOCKED_DEADLINE',
+      canFacultyEdit: false,
+      badgeStatus: 'hold',
+      label: 'Auto-Locked (Past Deadline)',
+      effectiveDeadline: windowRec.baseDeadline,
+      isAutoLocked: true,
+      reason: `Submission deadline (${windowRec.baseDeadline}) has passed. Request Registrar late submission authorization.`,
+    };
+  }
+
+  return {
+    state: 'OPEN',
+    canFacultyEdit: true,
+    badgeStatus: 'cleared',
+    label: 'Open for Encoding',
+    effectiveDeadline: windowRec.baseDeadline,
+    isAutoLocked: false,
+    reason: 'Faculty may encode draft grades, import CSV batches, and submit grades before the deadline.',
+  };
+}
+
+function appendSubmissionAudit(entry) {
+  gradeSubmissionAuditStore = [
+    {
+      id: `gsa-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      ...entry,
+    },
+    ...gradeSubmissionAuditStore,
+  ];
+}
+
+export function getGradeSubmissionWindows(filters = {}, nowIso = new Date().toISOString()) {
+  return gradeSubmissionWindowsStore
+    .map((win) => {
+      const evaluated = evaluateSubmissionWindowState(win, nowIso);
+      const sectionEntries = gradebookEntriesStore.filter((e) => e.sectionKey === win.sectionKey);
+      const publishedCount = sectionEntries.filter((e) => e.publicationStatus === 'published').length;
+      const submittedCount = sectionEntries.filter(
+        (e) => e.publicationStatus === 'submitted' || e.publicationStatus === 'published'
+      ).length;
+      const draftCount = sectionEntries.filter((e) => e.publicationStatus === 'draft').length;
+      const conditionalCount = sectionEntries.filter(
+        (e) => e.conditionalStatus === 'INC' || e.conditionalStatus === 'CONDITIONAL'
+      ).length;
+      return {
+        ...win,
+        evaluated,
+        summary: {
+          enrolledCount: sectionEntries.length,
+          submittedCount,
+          publishedCount,
+          draftCount,
+          conditionalCount,
+        },
+      };
+    })
+    .filter((w) => {
+      if (filters.sectionKey && filters.sectionKey !== 'ALL' && w.sectionKey !== filters.sectionKey) return false;
+      if (filters.periodId && filters.periodId !== 'ALL' && w.periodId !== filters.periodId) return false;
+      if (filters.state && filters.state !== 'ALL' && w.evaluated.state !== filters.state) return false;
+      return true;
+    });
+}
+
+export function getGradeSubmissionWindow(sectionKey, periodId, nowIso = new Date().toISOString()) {
+  const existing = gradeSubmissionWindowsStore.find(
+    (w) => w.sectionKey === sectionKey && w.periodId === periodId
+  );
+  if (existing) {
+    return {
+      ...existing,
+      evaluated: evaluateSubmissionWindowState(existing, nowIso),
+    };
+  }
+  const per = gradingPolicyStore.periods.find((p) => p.id === periodId);
+  const fallback = {
+    id: `win-dynamic-${sectionKey}-${periodId}`,
+    sectionKey,
+    subjectCode: sectionKey.split('::')[0] || sectionKey,
+    sectionName: sectionKey.split('::')[1] || '',
+    periodId,
+    periodCode: per?.code || periodId,
+    periodLabel: per?.label || periodId,
+    baseDeadline: per?.submissionDeadline ? `${per.submissionDeadline}T23:59` : SEED_FINAL_DEADLINE,
+    manualLockState: 'unlocked',
+    lockReason: '',
+    submissionStatus: 'Draft',
+    submittedAt: null,
+    submittedBy: null,
+    reopenedByRegistrar: false,
+    lateAuthorization: null,
+  };
+  return {
+    ...fallback,
+    evaluated: evaluateSubmissionWindowState(fallback, nowIso),
+  };
+}
+
+export function getGradeSubmissionAuditLogs(windowId = null) {
+  if (!windowId) return [...gradeSubmissionAuditStore];
+  return gradeSubmissionAuditStore.filter((log) => log.windowId === windowId);
+}
+
 export function getGradingPolicy() {
   return gradingPolicyStore;
 }
 
 export function updateGradingPolicy(nextPolicy) {
+  // CR-003: Preserve Registrar-controlled submissionDeadlines on existing periods
+  const existingDeadlines = new Map(
+    gradingPolicyStore.periods.map((p) => [p.id, p.submissionDeadline])
+  );
+  const sanitizedPeriods = (nextPolicy.periods || gradingPolicyStore.periods).map((p) => ({
+    ...p,
+    submissionDeadline: existingDeadlines.has(p.id)
+      ? existingDeadlines.get(p.id)
+      : p.submissionDeadline || SEED_FINAL_DEADLINE.slice(0, 10),
+  }));
   gradingPolicyStore = {
     ...gradingPolicyStore,
     ...nextPolicy,
+    periods: sanitizedPeriods,
   };
-  appendAuditEvent('GRADING_POLICY', 'Policy Updated (Illustrative)', `Updated grading periods (${gradingPolicyStore.periods.length} periods) & weights.`);
+  appendAuditEvent(
+    'GRADING_POLICY',
+    'Policy Updated (Illustrative)',
+    `Updated grading periods (${gradingPolicyStore.periods.length} periods) & weights (submission deadlines remain Registrar-controlled).`
+  );
   notify();
   return gradingPolicyStore;
 }
@@ -233,23 +623,86 @@ export function getGradebookEntries(sectionKey = null) {
   return gradebookEntriesStore.filter((e) => e.sectionKey === sectionKey);
 }
 
-export function updateGradebookScore(entryId, periodId, componentId, scoreValue) {
+function assertFacultyCanEncodeWindow(roleKey, sectionKey, periodId, nowIso = new Date().toISOString()) {
+  assertRolePermission(roleKey, 'operate:grade_encoding', 'encode, import, or edit student grades');
+  const win = getGradeSubmissionWindow(sectionKey, periodId, nowIso);
+  if (!win.evaluated.canFacultyEdit) {
+    const err = new Error(
+      `Grade encoding is locked for ${sectionKey} (${win.periodCode}): ${win.evaluated.label}. ${win.evaluated.reason}`
+    );
+    err.code = 'SUBMISSION_WINDOW_LOCKED';
+    err.windowState = win.evaluated.state;
+    throw err;
+  }
+  return win;
+}
+
+export function guardedUpdateGradebookScore(
+  roleKey,
+  entryId,
+  periodId,
+  componentId,
+  scoreValue,
+  { nowIso = new Date().toISOString(), actor = 'Capt. Ricardo Mendoza, MM' } = {}
+) {
+  const target = gradebookEntriesStore.find((e) => e.id === entryId);
+  if (!target) {
+    const err = new Error(`Gradebook entry "${entryId}" not found.`);
+    err.code = 'GRADE_ENTRY_NOT_FOUND';
+    throw err;
+  }
+  const win = assertFacultyCanEncodeWindow(roleKey, target.sectionKey, periodId, nowIso);
   const num = Math.max(0, Math.min(100, Number(scoreValue || 0)));
+  const prevScore = target.periodScores?.[periodId]?.[componentId];
+
   gradebookEntriesStore = gradebookEntriesStore.map((e) => {
     if (e.id !== entryId) return e;
     const prevPer = e.periodScores?.[periodId] || {};
+    const nextHistory =
+      prevScore !== num
+        ? [
+            {
+              timestamp: formatAuditStamp(nowIso),
+              actor,
+              note: `Updated ${win.periodCode} component ${componentId}: ${prevScore ?? '—'} → ${num}${
+                win.evaluated.state === 'OPEN_LATE_AUTHORIZED' ? ' (Late Authorized)' : ''
+              }.`,
+            },
+            ...(e.revisionHistory || []),
+          ]
+        : e.revisionHistory || [];
     return {
       ...e,
       periodScores: {
         ...e.periodScores,
         [periodId]: { ...prevPer, [componentId]: num },
       },
+      revisionHistory: nextHistory,
     };
   });
   notify();
+  return gradebookEntriesStore.find((e) => e.id === entryId);
 }
 
-export function updateConditionalGrade(entryId, { conditionalStatus, conditionalReason, conditionalDeadline }, actor = 'Faculty') {
+// Legacy alias kept guarded under faculty role for backward compatibility
+export function updateGradebookScore(entryId, periodId, componentId, scoreValue, roleKey = 'faculty') {
+  return guardedUpdateGradebookScore(roleKey, entryId, periodId, componentId, scoreValue);
+}
+
+export function guardedUpdateConditionalGrade(
+  roleKey,
+  entryId,
+  { conditionalStatus, conditionalReason, conditionalDeadline },
+  { periodId = 'per-3', nowIso = new Date().toISOString(), actor = 'Capt. Ricardo Mendoza, MM' } = {}
+) {
+  const target = gradebookEntriesStore.find((e) => e.id === entryId);
+  if (!target) {
+    const err = new Error(`Gradebook entry "${entryId}" not found.`);
+    err.code = 'GRADE_ENTRY_NOT_FOUND';
+    throw err;
+  }
+  assertFacultyCanEncodeWindow(roleKey, target.sectionKey, periodId, nowIso);
+
   gradebookEntriesStore = gradebookEntriesStore.map((e) => {
     if (e.id !== entryId) return e;
     return {
@@ -258,16 +711,102 @@ export function updateConditionalGrade(entryId, { conditionalStatus, conditional
       conditionalReason: conditionalReason || '',
       conditionalDeadline: conditionalDeadline || '',
       revisionHistory: [
-        { timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '), actor, note: `Conditional status -> ${conditionalStatus}: ${conditionalReason || 'Resolved'}` },
+        {
+          timestamp: formatAuditStamp(nowIso),
+          actor,
+          note: `Conditional status -> ${conditionalStatus}: ${conditionalReason || 'Resolved'}`,
+        },
         ...(e.revisionHistory || []),
       ],
     };
   });
+  appendAuditEvent('GRADE_CONDITIONAL', 'Conditional Grade Updated', `Updated ${target.studentNumber} (${target.subjectCode}) -> ${conditionalStatus}.`);
   notify();
+  return gradebookEntriesStore.find((e) => e.id === entryId);
 }
 
-export function publishGradebookEntries(entryIds, actor = 'Faculty') {
-  const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+export function updateConditionalGrade(entryId, payload, actor = 'Faculty', roleKey = 'faculty') {
+  return guardedUpdateConditionalGrade(roleKey, entryId, payload, { actor });
+}
+
+export function guardedSubmitSectionGrades(
+  roleKey,
+  sectionKey,
+  periodId,
+  { nowIso = new Date().toISOString(), actor = 'Capt. Ricardo Mendoza, MM' } = {}
+) {
+  assertRolePermission(roleKey, 'submit:grades', 'submit section grades');
+  const win = assertFacultyCanEncodeWindow(roleKey, sectionKey, periodId, nowIso);
+  const stamp = formatAuditStamp(nowIso);
+  const isLate = win.evaluated.state === 'OPEN_LATE_AUTHORIZED';
+
+  let submittedCount = 0;
+  gradebookEntriesStore = gradebookEntriesStore.map((e) => {
+    if (e.sectionKey !== sectionKey) return e;
+    submittedCount += 1;
+    const nextPubStatus = e.publicationStatus === 'published' ? 'published' : 'submitted';
+    return {
+      ...e,
+      publicationStatus: nextPubStatus,
+      revisionHistory: [
+        {
+          timestamp: stamp,
+          actor,
+          note: `Submitted ${win.periodCode} grades (${isLate ? 'Late Submission Authorized' : 'On Time'}).`,
+        },
+        ...(e.revisionHistory || []),
+      ],
+    };
+  });
+
+  gradeSubmissionWindowsStore = gradeSubmissionWindowsStore.map((w) =>
+    w.id === win.id
+      ? {
+          ...w,
+          submissionStatus: 'Submitted',
+          submittedAt: stamp,
+          submittedBy: actor,
+          reopenedByRegistrar: false,
+          // Close single-use late authorization after submission while preserving audit log
+          lateAuthorization: w.lateAuthorization
+            ? { ...w.lateAuthorization, authorized: false, completedAt: stamp }
+            : null,
+        }
+      : w
+  );
+
+  appendSubmissionAudit({
+    timestamp: stamp,
+    windowId: win.id,
+    sectionKey,
+    periodCode: win.periodCode,
+    action: 'FACULTY_SUBMIT',
+    actor,
+    actorRole: roleKey,
+    previousState: win.evaluated.state,
+    newState: 'LOCKED_SUBMITTED',
+    effectiveDeadline: win.evaluated.effectiveDeadline,
+    reason: isLate
+      ? `Submitted ${submittedCount} grade record(s) under Registrar late authorization.`
+      : `Submitted ${submittedCount} grade record(s) before deadline.`,
+  });
+  appendAuditEvent(
+    'GRADE_SUBMIT',
+    'Section Grades Submitted',
+    `${actor} submitted ${win.periodCode} grades for ${sectionKey} (${submittedCount} students).`
+  );
+  notify();
+  return { submittedCount, window: getGradeSubmissionWindow(sectionKey, periodId, nowIso) };
+}
+
+export function guardedPublishGradebookEntries(
+  roleKey,
+  entryIds,
+  actor = 'Capt. Ricardo Mendoza, MM',
+  nowIso = new Date().toISOString()
+) {
+  assertRolePermission(roleKey, 'submit:grades', 'publish verified grades');
+  const nowStr = formatAuditStamp(nowIso);
   const idSet = new Set(entryIds);
   gradebookEntriesStore = gradebookEntriesStore.map((e) => {
     if (!idSet.has(e.id)) return e;
@@ -285,14 +824,40 @@ export function publishGradebookEntries(entryIds, actor = 'Faculty') {
   notify();
 }
 
-export function importBatchGradeCsv(sectionKey, csvText, actor = 'Faculty') {
+export function publishGradebookEntries(entryIds, actor = 'Faculty', roleKey = 'faculty') {
+  return guardedPublishGradebookEntries(roleKey, entryIds, actor);
+}
+
+export function guardedImportBatchGradeCsv(
+  roleKey,
+  sectionKey,
+  csvText,
+  { periodId = null, nowIso = new Date().toISOString(), actor = 'Capt. Ricardo Mendoza, MM' } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_encoding', 'batch import student grades');
   const lines = String(csvText || '').trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) {
     return { imported: 0, errors: ['CSV must include a header row and at least one student grade row.'] };
   }
+
+  // Pre-validate submission windows for every period referenced in the CSV (or selected periodId)
+  const periodIds = gradingPolicyStore.periods.map((p) => p.id);
+  const targetedPeriodIds = new Set();
+  if (periodId) {
+    targetedPeriodIds.add(periodId);
+  } else {
+    for (let i = 1; i < lines.length; i += 1) {
+      const cols = lines[i].split(',').map((c) => c.trim());
+      const periodIdx = Math.min(periodIds.length - 1, Math.max(0, Number(cols[2] || 1) - 1));
+      targetedPeriodIds.add(periodIds[periodIdx]);
+    }
+  }
+  for (const pid of targetedPeriodIds) {
+    assertFacultyCanEncodeWindow(roleKey, sectionKey, pid, nowIso);
+  }
+
   const errors = [];
   let imported = 0;
-  const periodIds = gradingPolicyStore.periods.map((p) => p.id);
 
   for (let i = 1; i < lines.length; i += 1) {
     const cols = lines[i].split(',').map((c) => c.trim());
@@ -309,8 +874,9 @@ export function importBatchGradeCsv(sectionKey, csvText, actor = 'Faculty') {
       errors.push(`Line ${i + 1}: Score "${cols[1]}" must be between 0 and 100.`);
       continue;
     }
-    // Apply imported uniform period score across components of the first period or specified period index
-    const periodIdx = Math.min(periodIds.length - 1, Math.max(0, Number(cols[2] || 1) - 1));
+    const periodIdx = periodId
+      ? Math.max(0, periodIds.indexOf(periodId))
+      : Math.min(periodIds.length - 1, Math.max(0, Number(cols[2] || 1) - 1));
     const per = gradingPolicyStore.periods[periodIdx];
     const updatedPerScores = {};
     per.components.forEach((c) => {
@@ -322,7 +888,11 @@ export function importBatchGradeCsv(sectionKey, csvText, actor = 'Faculty') {
             ...e,
             periodScores: { ...e.periodScores, [per.id]: updatedPerScores },
             revisionHistory: [
-              { timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '), actor, note: `Batch CSV imported ${per.code} score (${numericVal}).` },
+              {
+                timestamp: formatAuditStamp(nowIso),
+                actor,
+                note: `Batch CSV imported ${per.code} score (${numericVal}).`,
+              },
               ...(e.revisionHistory || []),
             ],
           }
@@ -335,6 +905,321 @@ export function importBatchGradeCsv(sectionKey, csvText, actor = 'Faculty') {
     notify();
   }
   return { imported, errors };
+}
+
+export function importBatchGradeCsv(sectionKey, csvText, actor = 'Faculty', roleKey = 'faculty') {
+  return guardedImportBatchGradeCsv(roleKey, sectionKey, csvText, { actor });
+}
+
+// ----------------------------------------------------------------------------
+// CR-003: REGISTRAR-EXCLUSIVE GRADE SUBMISSION WINDOW CONTROLS
+// (Registrar NEVER modifies student grades — strictly deadline/lock/late-auth)
+// ----------------------------------------------------------------------------
+
+function findWindowOrThrow(windowId) {
+  const win = gradeSubmissionWindowsStore.find((w) => w.id === windowId);
+  if (!win) {
+    const err = new Error(`Submission window "${windowId}" not found.`);
+    err.code = 'SUBMISSION_WINDOW_NOT_FOUND';
+    throw err;
+  }
+  return win;
+}
+
+export function guardedSetSubmissionDeadline(
+  roleKey,
+  windowId,
+  { newDeadline, reason = '', actor = 'Maria Santos (Registrar)', nowIso = new Date().toISOString() } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_submission_control', 'update grade submission deadline');
+  const win = findWindowOrThrow(windowId);
+  const parsedMs = parseDeadlineMs(newDeadline);
+  if (Number.isNaN(parsedMs)) {
+    const err = new Error('A valid submission deadline date and time is required.');
+    err.code = 'INVALID_DEADLINE';
+    throw err;
+  }
+  const prevState = evaluateSubmissionWindowState(win, nowIso).state;
+
+  gradeSubmissionWindowsStore = gradeSubmissionWindowsStore.map((w) =>
+    w.id === windowId
+      ? {
+          ...w,
+          baseDeadline: newDeadline,
+          reopenedByRegistrar: w.submissionStatus === 'Submitted' ? w.reopenedByRegistrar : false,
+        }
+      : w
+  );
+
+  const updated = findWindowOrThrow(windowId);
+  const nextEval = evaluateSubmissionWindowState(updated, nowIso);
+  const stamp = formatAuditStamp(nowIso);
+
+  appendSubmissionAudit({
+    timestamp: stamp,
+    windowId,
+    sectionKey: win.sectionKey,
+    periodCode: win.periodCode,
+    action: 'SET_DEADLINE',
+    actor,
+    actorRole: roleKey,
+    previousState: prevState,
+    newState: nextEval.state,
+    effectiveDeadline: nextEval.effectiveDeadline,
+    reason: reason.trim() || `Deadline updated from ${win.baseDeadline} to ${newDeadline}.`,
+  });
+  appendAuditEvent(
+    'GRADE_WINDOW_DEADLINE',
+    'Submission Deadline Updated',
+    `${win.sectionKey} (${win.periodCode}) deadline set to ${newDeadline} by ${actor}.`
+  );
+  notify();
+  return { ...updated, evaluated: nextEval };
+}
+
+export function guardedLockSubmissionWindow(
+  roleKey,
+  windowId,
+  { reason = '', actor = 'Maria Santos (Registrar)', nowIso = new Date().toISOString() } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_submission_control', 'lock grade submission window');
+  const win = findWindowOrThrow(windowId);
+  const prevState = evaluateSubmissionWindowState(win, nowIso).state;
+  const lockReason = reason.trim() || 'Manually locked by Registrar.';
+
+  gradeSubmissionWindowsStore = gradeSubmissionWindowsStore.map((w) =>
+    w.id === windowId
+      ? {
+          ...w,
+          manualLockState: 'locked',
+          lockReason,
+        }
+      : w
+  );
+
+  const updated = findWindowOrThrow(windowId);
+  const nextEval = evaluateSubmissionWindowState(updated, nowIso);
+  const stamp = formatAuditStamp(nowIso);
+
+  appendSubmissionAudit({
+    timestamp: stamp,
+    windowId,
+    sectionKey: win.sectionKey,
+    periodCode: win.periodCode,
+    action: 'LOCK',
+    actor,
+    actorRole: roleKey,
+    previousState: prevState,
+    newState: nextEval.state,
+    effectiveDeadline: nextEval.effectiveDeadline,
+    reason: lockReason,
+  });
+  appendAuditEvent(
+    'GRADE_WINDOW_LOCK',
+    'Submission Window Locked',
+    `${win.sectionKey} (${win.periodCode}) locked by ${actor}: ${lockReason}`
+  );
+  notify();
+  return { ...updated, evaluated: nextEval };
+}
+
+export function guardedUnlockSubmissionWindow(
+  roleKey,
+  windowId,
+  { newDeadline = null, reason = '', actor = 'Maria Santos (Registrar)', nowIso = new Date().toISOString() } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_submission_control', 'unlock grade submission window');
+  const win = findWindowOrThrow(windowId);
+  const prevState = evaluateSubmissionWindowState(win, nowIso).state;
+
+  if (newDeadline) {
+    const parsedMs = parseDeadlineMs(newDeadline);
+    if (Number.isNaN(parsedMs)) {
+      const err = new Error('Provided unlock deadline is invalid.');
+      err.code = 'INVALID_DEADLINE';
+      throw err;
+    }
+  }
+
+  const unlockReason = reason.trim() || 'Unlocked by Registrar for faculty encoding/revision.';
+  gradeSubmissionWindowsStore = gradeSubmissionWindowsStore.map((w) =>
+    w.id === windowId
+      ? {
+          ...w,
+          manualLockState: 'unlocked',
+          lockReason: '',
+          reopenedByRegistrar: true,
+          baseDeadline: newDeadline || w.baseDeadline,
+        }
+      : w
+  );
+
+  const updated = findWindowOrThrow(windowId);
+  const nextEval = evaluateSubmissionWindowState(updated, nowIso);
+  const stamp = formatAuditStamp(nowIso);
+
+  appendSubmissionAudit({
+    timestamp: stamp,
+    windowId,
+    sectionKey: win.sectionKey,
+    periodCode: win.periodCode,
+    action: 'UNLOCK',
+    actor,
+    actorRole: roleKey,
+    previousState: prevState,
+    newState: nextEval.state,
+    effectiveDeadline: nextEval.effectiveDeadline,
+    reason: unlockReason,
+  });
+  appendAuditEvent(
+    'GRADE_WINDOW_UNLOCK',
+    'Submission Window Unlocked',
+    `${win.sectionKey} (${win.periodCode}) unlocked by ${actor}: ${unlockReason}`
+  );
+  notify();
+  return { ...updated, evaluated: nextEval };
+}
+
+export function guardedAuthorizeLateSubmission(
+  roleKey,
+  windowId,
+  { extendedDeadline, reason, actor = 'Maria Santos (Registrar)', nowIso = new Date().toISOString() } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_submission_control', 'authorize late grade submission');
+  const win = findWindowOrThrow(windowId);
+  const trimmedReason = String(reason || '').trim();
+  if (trimmedReason.length < 5) {
+    const err = new Error('Late submission authorization requires a written audit reason (at least 5 characters).');
+    err.code = 'LATE_REASON_REQUIRED';
+    throw err;
+  }
+
+  const nowMs = parseDeadlineMs(nowIso);
+  const baseMs = parseDeadlineMs(win.baseDeadline);
+  const extMs = parseDeadlineMs(extendedDeadline);
+  if (Number.isNaN(extMs) || extMs <= nowMs || (!Number.isNaN(baseMs) && extMs <= baseMs)) {
+    const err = new Error(
+      'Extended deadline must be a valid future date/time strictly later than both the current time and the original deadline.'
+    );
+    err.code = 'INVALID_EXTENDED_DEADLINE';
+    throw err;
+  }
+
+  const prevState = evaluateSubmissionWindowState(win, nowIso).state;
+  const stamp = formatAuditStamp(nowIso);
+
+  gradeSubmissionWindowsStore = gradeSubmissionWindowsStore.map((w) =>
+    w.id === windowId
+      ? {
+          ...w,
+          manualLockState: 'unlocked',
+          lockReason: '',
+          reopenedByRegistrar: true,
+          lateAuthorization: {
+            authorized: true,
+            extendedDeadline,
+            reason: trimmedReason,
+            authorizedBy: actor,
+            authorizedAt: stamp,
+          },
+        }
+      : w
+  );
+
+  const updated = findWindowOrThrow(windowId);
+  const nextEval = evaluateSubmissionWindowState(updated, nowIso);
+
+  appendSubmissionAudit({
+    timestamp: stamp,
+    windowId,
+    sectionKey: win.sectionKey,
+    periodCode: win.periodCode,
+    action: 'AUTHORIZE_LATE',
+    actor,
+    actorRole: roleKey,
+    previousState: prevState,
+    newState: nextEval.state,
+    effectiveDeadline: extendedDeadline,
+    reason: trimmedReason,
+  });
+  appendAuditEvent(
+    'GRADE_LATE_AUTH',
+    'Late Grade Submission Authorized',
+    `${win.sectionKey} (${win.periodCode}) extended to ${extendedDeadline} by ${actor} — Reason: ${trimmedReason}`
+  );
+  notify();
+  return { ...updated, evaluated: nextEval };
+}
+
+export function guardedBulkSubmissionWindowControl(
+  roleKey,
+  windowIds,
+  { action, newDeadline = null, extendedDeadline = null, reason = '', actor = 'Maria Santos (Registrar)', nowIso = new Date().toISOString() } = {}
+) {
+  assertRolePermission(roleKey, 'operate:grade_submission_control', 'bulk manage grade submission windows');
+  const uniqueIds = Array.from(new Set(windowIds || [])).filter(Boolean);
+  if (uniqueIds.length === 0) {
+    const err = new Error('Select at least one section/period submission window for bulk control.');
+    err.code = 'NO_WINDOWS_SELECTED';
+    throw err;
+  }
+
+  // Atomic pre-validation before mutating any window
+  const targets = uniqueIds.map((id) => findWindowOrThrow(id));
+  if (action === 'set_deadline') {
+    if (Number.isNaN(parseDeadlineMs(newDeadline))) {
+      const err = new Error('Bulk deadline update requires a valid date/time.');
+      err.code = 'INVALID_DEADLINE';
+      throw err;
+    }
+  } else if (action === 'authorize_late') {
+    if (String(reason || '').trim().length < 5) {
+      const err = new Error('Bulk late submission authorization requires a written audit reason (at least 5 characters).');
+      err.code = 'LATE_REASON_REQUIRED';
+      throw err;
+    }
+    const nowMs = parseDeadlineMs(nowIso);
+    const extMs = parseDeadlineMs(extendedDeadline);
+    if (Number.isNaN(extMs) || extMs <= nowMs) {
+      const err = new Error('Bulk extended deadline must be a valid future date/time.');
+      err.code = 'INVALID_EXTENDED_DEADLINE';
+      throw err;
+    }
+    for (const win of targets) {
+      const baseMs = parseDeadlineMs(win.baseDeadline);
+      if (!Number.isNaN(baseMs) && extMs <= baseMs) {
+        const err = new Error(
+          `Extended deadline (${extendedDeadline}) must be later than existing deadline (${win.baseDeadline}) for ${win.sectionKey} (${win.periodCode}).`
+        );
+        err.code = 'INVALID_EXTENDED_DEADLINE';
+        throw err;
+      }
+    }
+  } else if (action !== 'lock' && action !== 'unlock') {
+    const err = new Error(`Unsupported bulk control action "${action}".`);
+    err.code = 'INVALID_BULK_ACTION';
+    throw err;
+  }
+
+  const updatedWindows = [];
+  for (const id of uniqueIds) {
+    if (action === 'set_deadline') {
+      updatedWindows.push(guardedSetSubmissionDeadline(roleKey, id, { newDeadline, reason, actor, nowIso }));
+    } else if (action === 'lock') {
+      updatedWindows.push(guardedLockSubmissionWindow(roleKey, id, { reason, actor, nowIso }));
+    } else if (action === 'unlock') {
+      updatedWindows.push(guardedUnlockSubmissionWindow(roleKey, id, { newDeadline, reason, actor, nowIso }));
+    } else if (action === 'authorize_late') {
+      updatedWindows.push(guardedAuthorizeLateSubmission(roleKey, id, { extendedDeadline, reason, actor, nowIso }));
+    }
+  }
+
+  appendAuditEvent(
+    'GRADE_BULK_CONTROL',
+    `Bulk Window Action (${action.toUpperCase()})`,
+    `Applied "${action}" across ${updatedWindows.length} submission window(s) by ${actor}.`
+  );
+  return { count: updatedWindows.length, windows: updatedWindows };
 }
 
 // ============================================================================

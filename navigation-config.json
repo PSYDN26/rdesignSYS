@@ -232,10 +232,20 @@
           "label": "Grading",
           "icon_key": "graduation-cap",
           "type": "group",
-          "required_permissions": ["product:faculty:view"],
+          "required_permissions": ["product:registrar:view"],
           "order": 6,
           "enabled": true,
           "children": [
+            {
+              "id": "registrar_grade_submission_control",
+              "label": "Submission Control",
+              "icon_key": "lock",
+              "type": "page",
+              "page_key": "registrar.grade_submission_control",
+              "required_permissions": ["screen:grade_submission_control:view"],
+              "order": 1,
+              "enabled": true
+            },
             {
               "id": "registrar_rosters",
               "label": "Rosters",
@@ -243,16 +253,6 @@
               "type": "page",
               "page_key": "faculty.roster",
               "required_permissions": ["screen:faculty_roster:view"],
-              "order": 1,
-              "enabled": true
-            },
-            {
-              "id": "registrar_grading_desk",
-              "label": "Grading Desk",
-              "icon_key": "award",
-              "type": "page",
-              "page_key": "faculty.grading",
-              "required_permissions": ["screen:faculty_grading:view"],
               "order": 2,
               "enabled": true
             }

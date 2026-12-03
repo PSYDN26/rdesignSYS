@@ -3,7 +3,7 @@
 > **Source of Truth:** `PSYDN26/rdesignSYS` (`origin/main`)  
 > **Architecture Directive:** `NAVIS_V3_Screen_Architecture/05-implementation-prompts.md`  
 > **Reconciliation Plan:** `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md`  
-> **Last Updated:** 2026-12-03 (Client Workflow Confirmation Mode — Batches 1–5 implemented & verified on `feat/prompt-03a-prep`)
+> **Last Updated:** 2026-12-03 (`CR-003` Faculty Grade Encoding & Registrar Submission Control implemented & verified on `feat/prompt-03a-prep`)
 
 ---
 
@@ -24,7 +24,8 @@
 | **PROMPT-02** | Build role-specific page containers | `VERIFIED` | `main` (`4c89031`) | Independent ChatGPT review pending (per PR #1 `TASK_QUEUE.json`) |
 | **CR-002** | Shared workspace horizontal edge spacing & dedicated Accounting Officer Assessment route | `VERIFIED` *(Frontend/UI)* | `feat/prompt-03a-prep` (`850362a`) | Live Supabase persistence follows `PROMPT-03C` (`D-08`) |
 | **CR-001** | Facilities & Rooms, Registered Faculty, Full-Page Section Scheduling, Dynamic Other Charges & Targeted Charges | `VERIFIED` *(Frontend + Ordered Migrations `0012`–`0013`)* | `feat/prompt-03a-prep` (`850362a`) | Live Supabase persistence & RLS tests follow `PROMPT-03B/03C` (`D-08`) |
-| **CLIENT-CONFIRM** | Client Workflow Confirmation Mode — Batches 1–5 (64 routed pages, 85/87 synthetic UI + 2 deferred live-auth/gateway contracts) | `VERIFIED` *(Synthetic Client Review UI — Not Live Production)* | `feat/prompt-03a-prep` | All unapproved policies (`D-02`–`D-06`) remain illustrative/inactive; 6 deferred staff roles labeled Design-Review Preview (`D-01`); live DB blocked on `D-08` |
+| **CLIENT-CONFIRM** | Client Workflow Confirmation Mode — Batches 1–5 (65 routed pages, 86/87 synthetic UI + 1 deferred live gateway contract) | `VERIFIED` *(Synthetic Client Review UI — Not Live Production)* | `feat/prompt-03a-prep` (`cd91bf4`) | All unapproved policies (`D-02`–`D-06`) remain illustrative/inactive; 6 deferred staff roles labeled Design-Review Preview (`D-01`); live DB blocked on `D-08` |
+| **CR-003** | Faculty Grade Encoding & Registrar Submission Control (individual/bulk deadlines, auto-lock, late submission authorization, strict role separation) | `VERIFIED` *(Frontend/UI + Local Additive Migration `0017`)* | `feat/prompt-03a-prep` | Live Supabase persistence & PostgreSQL trigger/RLS execution follow `PROMPT-03B/03C` (`D-08`) |
 | **PROMPT-03** | Implement Supabase data and authorization (`03A` local prep complete; `03B/03C` blocked on `D-08`) | `BLOCKED` *(03A Local Complete; 03C Remote Blocked)* | `feat/prompt-03a-prep` | **`D-08` BLOCKED** (Supabase MCP not connected in Antigravity; target unverified & remote writes unauthorized); `D-03`–`D-06` inactive/fail-closed pending owner approval |
 | **PROMPT-04** | Integrate online payments | `PENDING` | — | Depends on `PROMPT-03`; requires `D-02`, `D-06` |
 | **PROMPT-05** | Academic record and curriculum viewers | `PENDING` | — | Depends on `PROMPT-02`, `PROMPT-03`; requires `D-05` |
@@ -166,6 +167,49 @@
   - Live Supabase MCP inspection & DB RLS execution: **BLOCKED / NOT EXECUTED (`D-08`)**.
 - **Git Commit Identifier:** `feat/prompt-03a-prep` (verified local checkpoint on top of `1d8b05d` / `main` `4c89031`; PR #1 & PR #2 remain unmerged).
 - **Decisions That Require Owner Approval:** `D-08` (connect Supabase MCP + verify target + explicit remote migration authorization), `D-03`, `D-04`, `D-05`, `D-06` (policy activation values remain inactive/fail-closed), `D-02` (deferred to Prompt 04).
+
+---
+
+## CR-003 — Faculty Grade Encoding & Registrar Submission Control
+
+- **Change Request Identifier:** `CR-003`
+- **Implementation Status:** `VERIFIED` *(Frontend/UI, Role/Navigation Guards & Local Additive Migration `0017` — Live Supabase Execution Pending `D-08`)*
+- **Completed Tasks:**
+  1. Separated grade authority in `src/navigation/NavigationRegistry.js`, `navigation-config.json`, `src/App.jsx`, and `src/components/MainContent.jsx`:
+     - Removed `screen:faculty_grading:view` and `faculty.grading` from `registrar`; added dedicated `registrar.grade_submission_control` (`registrar-grade-submission-control`) under `Registrar > Grading > Submission Control` with `screen:grade_submission_control:view` and `operate:grade_submission_control`.
+     - Granted `operate:grade_encoding` and `submit:grades` exclusively to `faculty`.
+  2. Implemented CR-003 grade submission window state machine & role-guarded domain services in `src/services/clientWorkflowStore.js`:
+     - `evaluateSubmissionWindowState(...)` enforces automatic locking once `baseDeadline` or `extendedDeadline` passes (`AUTO_LOCKED_DEADLINE` / `AUTO_LOCKED_EXPIRED`), manual Registrar lock (`LOCKED_MANUAL`), post-submission lock (`LOCKED_SUBMITTED`), and authorized late windows (`OPEN_LATE_AUTHORIZED`).
+     - Faculty-only `guardedUpdateGradebookScore`, `guardedImportBatchGradeCsv`, `guardedUpdateConditionalGrade`, `guardedSubmitSectionGrades`, and `guardedPublishGradebookEntries` reject non-faculty roles (`FORBIDDEN_ROLE_ACTION`) and locked/expired windows (`SUBMISSION_WINDOW_LOCKED`).
+     - Registrar-only `guardedSetSubmissionDeadline`, `guardedLockSubmissionWindow`, `guardedUnlockSubmissionWindow`, `guardedAuthorizeLateSubmission` (strictly requiring written reason ≥ 5 chars + valid future extended deadline), and atomic `guardedBulkSubmissionWindowControl` reject Faculty attempts (`FORBIDDEN_ROLE_ACTION`) and preserve all student grades, revision history, and immutable audit logs.
+  3. Upgraded `src/components/FacultyGradingWorkspace.jsx` with live submission window status banners, per-period lock badges, disabled encoding/import/conditional/submit controls when locked, explicit `Submit Period Grades` flow, read-only Registrar deadlines in Tab 2, and preserved grade revision + window audit logs.
+  4. Built dedicated `src/components/RegistrarGradeSubmissionControl.jsx` with KPI summary strip, bulk multi-window control workbench, individual deadline/lock/unlock/late-submission authorization forms, strictly read-only section grade summary (zero grade edit controls), and immutable submission control audit trail.
+  5. Authored local additive PostgreSQL migration `database/migrations/0017_v3_cr003_grade_submission_windows.sql` (local only — zero remote execution) and updated `NAVIS_V3_Screen_Architecture/01-screen-matrix.md`, `NAVIS_V3_Screen_Architecture/04-integrated-workflows.md`, and `docs/CLIENT_WORKFLOW_CONFIRMATION_CHECKLIST.md`.
+- **Modified / Added Files:**
+  - `src/navigation/NavigationRegistry.js`
+  - `navigation-config.json`
+  - `src/App.jsx`
+  - `src/components/MainContent.jsx`
+  - `src/services/clientWorkflowStore.js`
+  - `src/components/FacultyGradingWorkspace.jsx`
+  - `src/components/RegistrarGradeSubmissionControl.jsx` *(created)*
+  - `database/migrations/0017_v3_cr003_grade_submission_windows.sql` *(created — local only)*
+  - `tests/cr003.verification.mjs` *(created)*
+  - `tests/prompt03a_cr001_cr002.verification.mjs` *(updated for additive migration 0017)*
+  - `NAVIS_V3_Screen_Architecture/01-screen-matrix.md`
+  - `NAVIS_V3_Screen_Architecture/04-integrated-workflows.md`
+  - `docs/CLIENT_WORKFLOW_CONFIRMATION_CHECKLIST.md`
+  - `.rskye/reports/implementation/CR-003-GRADING-SUBMISSION-CONTROL-REPORT.md` *(created)*
+- **Database Changes:** Authored local additive migration `0017_v3_cr003_grade_submission_windows.sql` (17 ordered SQL files total; `0001`–`0016` untouched). **Zero remote migrations executed.**
+- **Test Results *(Frontend, Build, Static SQL & Chromium E2E — Live Supabase RLS Pending `D-08`)*:**
+  - `npm run lint` (`oxlint`): **PASS** (`0 warnings, 0 errors`, 72 files).
+  - `npm run build` (`vite build`): **PASS** (`dist/` built cleanly; zero answer-key / service-role leaks).
+  - `node tests/prompt02.verification.mjs`: **PASS** (`10/10`).
+  - `node tests/prompt03a_cr001_cr002.verification.mjs`: **PASS** (`9/9`).
+  - `node tests/cr003.verification.mjs`: **PASS** (`6/6`).
+  - Playwright Chromium E2E (`1440×900`): **PASS** — Verified Registrar `Submission Control` (`0` grade edit inputs, late auth validation error without reason, live late auth unlock, blocked `?page=faculty-grading`), Faculty `Grading Desk` (auto-locked Prelim disabled inputs, open Midterm edit + submit → `Submitted & Locked`), `16px` workspace padding, and `0` page errors.
+- **Git Commit Identifier:** `feat/prompt-03a-prep` (not merged to `main`).
+- **Dependencies:** Preserves all `PROMPT-02`, `CR-001`, `CR-002`, `PROMPT-03A`, and Client Workflow Confirmation Mode features.
 
 ---
 

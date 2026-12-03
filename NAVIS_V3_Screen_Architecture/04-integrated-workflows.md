@@ -16,7 +16,7 @@ Log-in → submit enrollment request (supporting action) → Clearance Check →
 - New curriculum: Classification → Subjects → Requisites → Pass/Fail Criteria → Approval. Publish approved version to applicable viewers; applicant sees published programs, student assigned version.
 - Enrollment setup: Sections → Enrollment Dates → Tuition/LEC/LAB Rates → Other Charges. Preserve draft section approach where term dependencies require it.
 - Cashier: Receipt Numbers → Search Student ID/Name/Statement ID → Accept Payments. Online payments enter same authoritative ledger through verified settlement; no portal POS access.
-- Professors: Grade Composition → Deadline → Encode/Batch/Export → Conditional Grades → Publish Grades. Portal sees published grades only.
+- Professors & Grading Governance (`CR-003`): Grade Composition (Faculty/Dean) → Registrar Submission Deadline & Window Control (individual or bulk) → Faculty-Exclusive Grade Encoding / CSV Export & Batch Import / Draft Edits / Conditional Grades → Faculty Submission & Publishing (auto-locked automatically after deadline; Registrar may lock, unlock, or authorize late submission with mandatory audit reason and extended deadline without modifying student grades; grade history and audit logs preserved). Portal sees published grades only.
 
 ## Additional service workflow: official transcript
 Student submits request → Registrar reviews → Registrar prepares and issues official document → Student views request status. Release channel, fees, rejection rules and service deadlines require institutional confirmation. Do not give student direct official transcript printing access.
