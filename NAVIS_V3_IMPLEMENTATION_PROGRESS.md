@@ -20,9 +20,9 @@
 
 | Prompt ID | Title | Status | Branch / Commit | Blocking / Open Owner Decisions |
 |---|---|---|---|---|
-| **PROMPT-01** | Reconcile roles and screens (plan first) | `VERIFIED` | `main` (`38b3b04`) | `D-01`, `D-07` **APPROVED**; `D-02`–`D-06`, `D-08` pending |
-| **PROMPT-02** | Build role-specific page containers | `VERIFIED` | `main` (Prompt 02 commit on top of `38b3b04`) | None (`D-01`, `D-07` applied; pending items parameterized/simulated) |
-| **PROMPT-03** | Implement Supabase data and authorization | `PENDING` | — | Requires owner confirmation on `D-03`, `D-04`, `D-05`, `D-06`, `D-08` |
+| **PROMPT-01** | Reconcile roles and screens (plan first) | `VERIFIED` | `main` (`38b3b04`) | `D-01`, `D-07` **APPROVED**; `D-02`–`D-06`, `D-08` open |
+| **PROMPT-02** | Build role-specific page containers | `VERIFIED` | `main` (`4c89031`) | Independent ChatGPT review pending (per PR #1 `TASK_QUEUE.json`) |
+| **PROMPT-03** | Implement Supabase data and authorization (`03A` prep in progress; `03C` blocked) | `BLOCKED` | `feat/prompt-03a-prep` (prep commit on top of `4c89031`) | **`D-08` BLOCKED** (Supabase MCP not connected in Antigravity; target unverified & remote writes unauthorized); `D-03`–`D-06` proposed structures pending confirmation |
 | **PROMPT-04** | Integrate online payments | `PENDING` | — | Depends on `PROMPT-03`; requires `D-02`, `D-06` |
 | **PROMPT-05** | Academic record and curriculum viewers | `PENDING` | — | Depends on `PROMPT-02`, `PROMPT-03`; requires `D-05` |
 | **PROMPT-06** | Verify and release | `PENDING` | — | Depends on `PROMPT-02`–`PROMPT-05`; production deployment requires separate authorization |
@@ -48,14 +48,14 @@
 - **Test Results:** `oxlint` (`0 warnings, 0 errors`), `vite build` (`PASS`), 8-role baseline nav check (`PASS`), 11 SQL files / 62 tables (`PASS`), 87/87 feature matrix check (`PASS`).
 - **Git Commit Identifier:** `38b3b04` (`docs(v3): complete Prompt 01 architecture reconciliation and progress register`).
 - **Dependencies:** `NAVIS_V3_Screen_Architecture/` (`675e42c`).
-- **Decisions That Require Owner Approval:** `D-01` and `D-07` **APPROVED**; `D-02`–`D-06` and `D-08` remain **PENDING**.
+- **Decisions That Require Owner Approval:** `D-01` and `D-07` **APPROVED**; `D-02`–`D-06` and `D-08` remain **OPEN / PENDING**.
 
 ---
 
 ## PROMPT-02 — Build role-specific page containers
 
 - **Prompt Identifier:** `PROMPT-02`
-- **Implementation Status:** `VERIFIED`
+- **Implementation Status:** `VERIFIED` *(Independent ChatGPT review pending per `.rskye/TASK_QUEUE.json`)*
 - **Completed Tasks:**
   1. Recorded Owner Decisions **`D-01`** (9 approved baseline roles; 6 proposed staff roles deferred) and **`D-07`** (Legacy Migration: Guidance operate, Executive VP approve, Registrar view status only) in `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md` and `NAVIS_V3_IMPLEMENTATION_PROGRESS.md`.
   2. Renamed general RBAC role `cadet` → `student` across `src/data/examMockData.js`, `src/navigation/NavigationRegistry.js`, `navigation-config.json`, `src/components/SystemSettings.jsx`, and `src/App.jsx`; added `applicant` role; preserved **Maritime Cadet** strictly as an institutional classification (`studentTrackClassification: 'Maritime Cadet'`, badge in Student Dashboard/views).
@@ -94,9 +94,9 @@
   - `C-05` (Frontend): Evaluator submits recommendations; Registrar validates & confirms in Confirmation queue *(relational `subject_recommendations` table & atomic RPC remain for Prompt 03)*.
   - `C-11`: Legacy Migration D-07 access implemented for Guidance (operate), EVP (approve), and Registrar (status read-only).
 - **Remaining Conflicts (Scheduled for Prompts 03–05):**
-  - `C-04` (Backend): Remove client-bundled `EXAM_ANSWER_KEYS` and grade server-side (Prompt 03).
+  - `C-04` (Backend): Remove client-bundled `EXAM_ANSWER_KEYS` (`examMockData.js:332`) & unguarded `handleQuickFill` (`ApplicantExamRunner.jsx:419,426`) and grade server-side (Prompt 03).
   - `C-05` / `C-06` (Backend): Add `subject_recommendations` table and atomic `navis_confirm_enrollment_and_convert_applicant` RPC (Prompt 03).
-  - `C-07` (Critical DB): Fix `pol_final_grades_read` RLS in `0009` to require `publication_status = 'published'` (Prompt 03).
+  - `C-07` (Critical DB): Fix `pol_final_grades_read` RLS in `0009` + harden `navis_current_user_id()` (`auth.uid()`, `search_path`) & `navis_has_permission()` (`search_path`) + full deny-by-default RLS & grants (Prompt 03).
   - `C-08`: Reconcile frontend vs. SQL seed permission codes (Prompt 03).
   - `C-09` / `C-10` / `C-13`: Add `students.program_classification`, applicant-to-student biodata linkage, and `student_curriculum_assignments` table (Prompt 03).
   - `C-12`: Replace staff `portal.dashboard` (`MainContent.jsx`) placeholder with Executive/Staff Institutional Dashboard (Prompt 03/05).
@@ -104,20 +104,10 @@
 - **Test Results *(Frontend Authorization & Build Verification — Does NOT verify Supabase RLS)*:**
   - `npm run lint` (`oxlint`): **PASS** — `0 warnings and 0 errors` across 55 files (104 rules).
   - `npm run build` (`vite build`): **PASS** — production bundle built cleanly (`dist/`).
-  - `node tests/prompt02.verification.mjs`: **PASS** — **10/10 frontend test suites passed (0 failures)**:
-    1. D-01 9 baseline roles active (no general `cadet` RBAC role; Maritime Cadet preserved as classification).
-    2. All 9 roles pass navigation schema validation, ≤7 items/level including Back, 0 duplicates, 0 unauthorized, 0 missing authorized pages.
-    3. Student & Applicant trees match `NAVIS_V3_Screen_Architecture/02-portal-navigation.json` 1:1.
-    4. Static `Back` rejection & empty-group pruning verified.
-    5. Student & Applicant isolation verified (0 staff page keys; cross-portal access denied).
-    6. Subject modification prohibition verified (`student`/`applicant` = `none`, `evaluator` = `recommend` only, `registrar` = `confirm`).
-    7. D-07 Legacy Migration permissions verified (`guidance` = `operate`, `executive_vp` = `approve`, `registrar` = `status_readonly`, portal = `denied`).
-    8. Production role-switch restriction verified (`isDemoRoleSwitchAllowed({ DEV: false, PROD: true }) === false`).
-    9. Command Search permission filtering verified (0 staff pages leaked on staff queries).
-    10. Published-only grade projection verified (unpublished draft `NAV 102` excluded).
-  - Headless Chromium E2E Check (Production `vite preview` + Dev `vite`): **PASS** — Production build rendered `0` role-switcher controls; Student & Applicant portals rendered `0` Settings gears; Student `Academic Record` rendered `0` Print/Export buttons and `0` unpublished draft `NAV 102` rows; D-07 `Guidance` (Upload CSV visible), `Executive VP` (Approval Mode), and `Registrar` (View-Only Mode) verified visually.
+  - `node tests/prompt02.verification.mjs`: **PASS** — **10/10 frontend test suites passed (0 failures)**.
+  - Headless Chromium E2E Check (Production `vite preview` + Dev `vite`): **PASS** — Production build rendered `0` role-switcher controls; Student & Applicant portals rendered `0` Settings gears; Student `Academic Record` rendered `0` Print/Export buttons and `0` unpublished `NAV 102` rows; D-07 `Guidance`, `Executive VP`, and `Registrar` verified.
   - Existing SQL Baseline Check: **PASS** — 11 SQL files, 62 tables, 16 valid JSONB schema blocks untouched.
-- **Git Commit Identifier:** `main` (Prompt 02 commit on top of `38b3b04`; exact SHA recorded in `git log` and backfilled on Prompt 03 start).
+- **Git Commit Identifier:** `4c89031` (`feat(v3): implement Prompt 02 9-role portal containers, Student/Applicant isolation, Evaluator-Registrar split, D-07 migration guards, and frontend tests`).
 - **Dependencies:** `PROMPT-01` (`38b3b04`, `VERIFIED`) + Owner Approvals `D-01` & `D-07`.
 - **Decisions That Require Owner Approval Before Prompt 03:** `D-03`, `D-04`, `D-05`, `D-06`, `D-08` (and `D-02` for Prompt 04).
 
@@ -125,22 +115,32 @@
 
 ## PROMPT-03 — Implement Supabase data and authorization
 
-- **Prompt Identifier:** `PROMPT-03`
-- **Implementation Status:** `PENDING`
-- **Completed Tasks:** None yet.
+- **Prompt Identifier:** `PROMPT-03` (`03A` Preparation & Read-Only Audit / `03B` Local Integration / `03C` Remote Authorized Migration)
+- **Implementation Status:** `BLOCKED` *(Phase 03A read-only inspection & PR #1 review complete; blocked on `D-08` Supabase MCP connection in Antigravity and owner decisions `D-03`–`D-06` + `D-08`)*
+- **Completed Tasks (Phase 03A Prep):**
+  1. Activated RSKYE VIBECODING Pipeline: fetched `origin/docs/rskye-pipeline-prompt03` (`845fbb2`) and read all 5 `.rskye/` files verbatim (`SKILL.md`, `AGENT_PROTOCOL.md`, `DECISION_REGISTER.md`, `TASK_QUEUE.json`, and complete `.rskye/instructions/PROMPT-03.md`).
+  2. Reviewed Pull Request #1 (`docs: establish RSKYE agent pipeline and full NAVIS Prompt 03`, DRAFT, `+250 / -0`, `MERGEABLE`, documentation-only; NOT merged per instructions).
+  3. Performed read-only MCP & VM tooling inspection: confirmed **no Supabase MCP/plugin is connected in this Antigravity session** (`Connected plugins: github` only; `supabase` exists in catalog but unconnected); verified Docker `29.10.0` is available locally, `supabase` CLI / `psql` not preinstalled, and zero database secrets/env vars exposed.
+  4. Audited `database/migrations/0001`–`0010` and `src/` against `.rskye/instructions/PROMPT-03.md`: identified `0009` `SECURITY DEFINER` (`search_path` / `app.current_user_id` GUC precedence / legacy `request.jwt.claim.sub`), partial RLS/grants across 62 tables, `pol_final_grades_read` leak, `C-08` permission drift, and `ApplicantExamRunner.jsx` / `EXAM_ANSWER_KEYS` client exposure.
+  5. Re-verified `main` (`4c89031`) baseline (`oxlint` 0/0, `vite build` pass, `tests/prompt02.verification.mjs` 10/10 pass).
+  6. Authored `.rskye/reports/implementation/PROMPT-03A-PREP-REPORT.md` on feature branch `feat/prompt-03a-prep` without modifying `main` or `docs/rskye-pipeline-prompt03`.
 - **Pending Tasks:**
-  1. Inspect isolated non-production Supabase project / local PostgreSQL target in read-only mode first (`D-08`).
-  2. Author ordered migrations (`0011+`) reusing existing 62 tables and adding missing V3 entities only (`enrollment_requests`, `subject_recommendations`, `student_curriculum_assignments`, `transcript_requests`, `official_document_issuances`, `payment_checkout_sessions`, `payment_gateway_events`, `payment_allocations`), `students.program_classification`, `student_final_grades.publication_status`, applicant-to-student linkage, and `PAYMENT_GATEWAY_SETTINGS` / `DOCUMENT_LAYOUT_CONFIG` schemas.
-  3. Canonicalize SQL seed permission codes (`C-08`) and seed `applicant` role.
-  4. Fix `pol_final_grades_read` RLS (`C-07`) and create column-safe `SECURITY INVOKER` views/RPCs.
-  5. Implement atomic `navis_confirm_enrollment_and_convert_applicant` RPC (`F25`, `F85`) with session/claim refresh and anti-self-promotion checks.
-  6. Execute true database-level RLS security tests (stale sessions, cross-student isolation, unpublished-grade denial, applicant conversion, prohibited portal writes, concurrent section capacity) against the isolated dev DB.
-- **Modified Files:** None yet.
-- **Database Changes:** Planned ordered migrations `0011+` (none applied yet).
-- **Test Results:** Not yet executed.
-- **Git Commit Identifier:** Pending.
-- **Dependencies:** `PROMPT-02` (`VERIFIED`).
-- **Decisions That Require Owner Approval:** `D-03`, `D-04`, `D-05`, `D-06`, `D-08`.
+  1. **Unblock `D-08` Read-Only MCP Inspection:** Owner connects Supabase plugin/MCP in Antigravity so project name, project ref ID, environment classification, and remote migration history can be verified read-only.
+  2. **Phase 03A Completion:** Author ordered corrective migrations `0011`–`0016`, local Supabase CLI alignment, Supabase client & domain service migration plan, and remove client-bundled `EXAM_ANSWER_KEYS` from production build.
+  3. **Phase 03B (Disposable Local Supabase Stack):** Execute fresh install + upgrade migrations and full authenticated multi-user RLS security tests (anonymous, cross-student, cross-campus, unpublished grades, prohibited writes, applicant conversion, capacity contention, rollback, answer-key protection).
+  4. **Phase 03C (Remote Non-Production Target — ONLY after explicit owner authorization):** Apply reviewed migrations `0011`–`0016` and run remote integration tests & Supabase security/performance advisors.
+- **Modified Files (Branch `feat/prompt-03a-prep`):**
+  - `.rskye/reports/implementation/PROMPT-03A-PREP-REPORT.md` *(created)*
+  - `NAVIS_V3_IMPLEMENTATION_PROGRESS.md` *(updated)*
+- **Database Changes:** **None** (strictly read-only inspection; zero remote or local migrations executed).
+- **Test Results:**
+  - `npm run lint` (`oxlint`): **PASS** (`0 warnings, 0 errors`, `1.1s`).
+  - `npm run build` (`vite build`): **PASS** (`2.25s`).
+  - `node tests/prompt02.verification.mjs`: **PASS** (`10/10` frontend assertions).
+  - Remote Supabase MCP inspection & database RLS integration tests: **BLOCKED / NOT EXECUTED** (Supabase MCP not connected in Antigravity; `D-08` target unverified).
+- **Git Commit Identifier:** `feat/prompt-03a-prep` (prep commit on top of `main` `4c89031`; PR #1 remains unmerged at `845fbb2`).
+- **Dependencies:** `PROMPT-02` (`4c89031`, `VERIFIED`), PR #1 review/merge decision, Supabase MCP connection (`D-08`).
+- **Decisions That Require Owner Approval:** `D-08` (connect Supabase MCP + verify target + explicit remote migration authorization), `D-03`, `D-04`, `D-05`, `D-06` (policy structures & activation values; all remain inactive/fail-closed until approved).
 
 ---
 
