@@ -15,8 +15,9 @@
 | **Linting** | `oxlint` `1.90.0` (`.oxlintrc.json`: `react/rules-of-hooks`, `react/only-export-components`) |
 | **Styling** | Vanilla CSS with custom design tokens (`src/index.css`) + co-located per-component `.css` files (4-point spacing grid, SCMBT palette: Navy `#042A4E`, Amber `#F98809`, Cool Grey Canvas `#EEF2F6`) |
 | **State & Data Layer** | Client-side in-memory reactive pub/sub store (`src/data/examMockData.js`) + React component `useState` / `useEffect` (no live backend HTTP API connected) |
-| **Database Schema** | PostgreSQL DDL blueprint (`database/schema.sql`, 10 tables covering Admissions, Exams, Referrals, Legacy Migration, and Audit Logs) |
-| **Routing** | State-driven SPA view switching (`activeTab` + `currentRole` in `src/App.jsx`, no `react-router`) |
+| **Database Schema** | Multi-campus PostgreSQL 15+ migration baseline (`database/migrations/0001`–`0010` + `database/seeds/0001_dev_seed_multicampus.sql`, 62 tables, RLS on 14 tables; legacy `database/schema.sql` superseded) |
+| **Routing & Navigation** | Configuration-driven hierarchical drill-down SPA (`NavigationProvider.jsx`, `navigation-config.json`, `NavigationRegistry.js`) with route-level permission guard in `src/App.jsx` |
+| **V3 Architecture Target** | Reconciled in `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md` and tracked in `NAVIS_V3_IMPLEMENTATION_PROGRESS.md` against `NAVIS_V3_Screen_Architecture/` (87 features, `cadet` → `student` rename, `applicant` role, dedicated portal containers, Supabase RLS, online checkout adapter, academic document viewers) |
 
 ---
 
@@ -60,13 +61,27 @@ rdesignSYS/
 ├── NAVIGATION_STATE_MANAGEMENT.md                 # NavigationProvider state & transition invariants
 ├── NAVIGATION_ACCEPTANCE_TESTS.md                 # Acceptance verification matrix (NAV-01..NAV-17)
 │
+├── NAVIS_V3_IMPLEMENTATION_PROGRESS.md            # Authoritative Prompt 01–06 V3 execution progress register
+├── NAVIS_V3_Screen_Architecture/                  # Owner-approved V3 screen matrix, portal nav, data/security, workflows & HTML visual refs
+│   ├── 00-README.md
+│   ├── 01-screen-matrix.md / .csv                 # 87 logical features (F01–F78 preserved; F79–F87 V3 extensions)
+│   ├── 02-portal-navigation.json / .md            # Target Student (6 root) & Applicant (6 root) hierarchical trees
+│   ├── 03-data-security-plan.md                   # 18 V3 data entities & security boundaries
+│   ├── 04-integrated-workflows.md                 # 7 preserved master workflows + Official Transcript workflow
+│   ├── 05-implementation-prompts.md               # Sequenced implementation prompts (Prompt 01–06)
+│   ├── academic-record-viewer.html                # Academic record & transcript UI visual reference
+│   └── curriculum-viewer.html                     # Curriculum & progress UI visual reference
+│
+├── UI_REFINEMENT/                                 # Global compact UI/UX audit docs & Playwright Chromium screenshots
+│
 ├── docs/
-│   └── NAVIS_EIMS_V2_RECONCILIATION_PLAN.md       # V2.0 Architecture Reconciliation & Migration Plan
+│   ├── NAVIS_EIMS_V2_RECONCILIATION_PLAN.md       # V2.0 Architecture Reconciliation & Migration Plan
+│   └── NAVIS_V3_ARCHITECTURE_RECONCILIATION.md    # V3 Role, 87-Feature, Workflow & 62-Table Reconciliation Plan (Prompt 01)
 │
 ├── database/
 │   ├── README_BOLT_CLOUD_DATABASE.md              # Multi-campus Bolt.new / Bolt Cloud setup guide
 │   ├── SCHEMA_DATA_DICTIONARY.md                  # 62-table field-level data dictionary
-│   ├── migrations/                                # Ordered PostgreSQL 15+ migrations (0001 through 0010)
+│   ├── migrations/                                # Ordered PostgreSQL 15+ migrations (0001 through 0010, 62 tables)
 │   ├── seeds/                                     # Isolated dev-only multi-campus seed script
 │   └── schema.sql                                 # Legacy Gates 1–6 DDL blueprint (superseded by migrations/)
 │
@@ -115,6 +130,12 @@ rdesignSYS/
         │   ├── SidebarBackItem.jsx                # First-position generated Back item
         │   ├── SidebarMenuItem.jsx                # Unified page/group/utility item renderer
         │   └── SidebarTooltip.jsx                 # Collapsed sidebar tooltips
+        ├── ui/                                    # Reusable compact enterprise UI primitives
+        │   ├── ConnectedStepper.jsx               # Horizontal connected-circle step progress bar
+        │   ├── RowActionMenu.jsx                  # Viewport-clamped overflow row action menu
+        │   ├── StatusBadge.jsx                    # Standardized semantic status pill
+        │   ├── UIPrimitives.jsx                   # Shared Toolbar, EmptyState & FilterPill helpers
+        │   └── ui-kit.css                         # Shared compact UI kit styles (4-point grid)
         ├── BrandLogo.jsx                          # SCMBT logo renderer
         ├── TopBar.jsx                             # Top header: Cmd+K search bar, Role switcher, Support/Settings/Bell, User pill
         ├── Sidebar.jsx                            # Thin wrapper around shared SidebarShell
@@ -411,11 +432,14 @@ flowchart LR
 
 ## 7. Verified Architectural Observations & Technical Notes
 
-1. **No Live Backend / Persistence:** All CRUD operations mutate in-memory arrays inside `src/data/examMockData.js`; refreshing the browser resets all state to initial seed values.
-2. **Schema Coverage Gap:** `database/schema.sql` models Gates 1–6 (Admissions, Exams, Referrals, Legacy Migration), while Gates 7–15 (Subjects, Curricula, Enrollment Runs, Sections, Tuition, Clearances, Evaluations, Assessments, OR Series, Receipts, COE) exist only as JavaScript objects in `src/data/examMockData.js`.
-3. **DDL Index Table-Name Mismatch:** In `database/schema.sql`, `idx_legacy_migrations_status` targets `legacy_migrations`, whereas the table definition is `legacy_exam_migrations`.
-4. **Legacy Modal Prop Mismatch:** `App.jsx` passes `onCreateClass={handleAddClass}` to `CreateClassModal`, but `CreateClassModal.jsx` destructures `onAddClass` (calling `onAddClass(...)` on submit).
-5. **Duplicate Files:**
+1. **No Live Backend Connected Yet:** All frontend CRUD operations currently mutate in-memory arrays inside `src/data/examMockData.js`; live Supabase persistence, RLS, and server functions are scheduled for **Prompt 03** and **Prompt 04** (see `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md`).
+2. **Migration Baseline vs. Legacy Blueprint:** `database/migrations/0001`–`0010` + `database/seeds/0001_dev_seed_multicampus.sql` provide the authoritative **62-table multi-campus PostgreSQL 15+ baseline** (superseding the legacy 10-table `database/schema.sql`, which remains archived for historical reference).
+3. **V3 Role & Portal Reconciliation Required (Scheduled for Prompt 02–05):**
+   - Rename general role `cadet` → `student`, add `applicant`, retain maritime cadet strictly as a classification, and disable production self-role switching (`ALLOW_ROLE_SWITCH`).
+   - Replace direct `cadet` routing to 5 staff operational screens (`enrollment.clearance`, `enrollment.evaluation`, `registrar.enrollment_confirm`, `accounting.tuition`, `cashier.pos`) with dedicated Student and Applicant portal containers matching `NAVIS_V3_Screen_Architecture/02-portal-navigation.json`.
+   - Fix `pol_final_grades_read` RLS in `database/migrations/0009_rls_policies_bolt_cloud.sql` during Prompt 03 so unpublished grades are never exposed to students.
+   - Reconcile frontend vs. SQL seed permission codes and add missing V3 entities (`enrollment_requests`, `subject_recommendations`, `student_curriculum_assignments`, `transcript_requests`, `official_document_issuances`, `payment_checkout_sessions`, `payment_gateway_events`, `payment_allocations`) in ordered migrations (`0011+`).
+4. **Duplicate Reference Files:**
    - `EXECUTION_SPEC_00.md`–`EXECUTION_SPEC_05.md` are byte-for-byte duplicates of `00_DATA_AND_ROUTING_FOUNDATION.md`–`05_CASHIER_POS_AND_ENROLLMENT.md`.
-   - Brand images (`SCMBT_Crest.png`, `Maritime_College_Seal_Emblem.png`, `scmbt_logo.svg`, `scmbt_logo.png`, `scmbt-ship-menu.png`) are duplicated in both `public/` and `src/assets/`.
-6. **Unused Boilerplate:** `src/App.css` is unused and left over from the initial Vite React template.
+   - Brand images (`SCMBT_Crest.png`, `Maritime_College_Seal_Emblem.png`, `scmbt_logo.svg`, `scmbt_logo.png`, `scmbt-ship-menu.png`) exist in both `public/` and `src/assets/`.
+5. **Unused Boilerplate:** `src/App.css` is unused and left over from the initial Vite React template.
