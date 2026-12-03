@@ -3,7 +3,7 @@
 > **Source of Truth:** `PSYDN26/rdesignSYS` (`origin/main`)  
 > **Architecture Directive:** `NAVIS_V3_Screen_Architecture/05-implementation-prompts.md`  
 > **Reconciliation Plan:** `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md`  
-> **Last Updated:** 2026-12-03 (Consolidated safe local implementation of `CR-002`, `CR-001`, and `PROMPT-03A` on `feat/prompt-03a-prep`)
+> **Last Updated:** 2026-12-03 (Client Workflow Confirmation Mode — Batches 1–5 implemented & verified on `feat/prompt-03a-prep`)
 
 ---
 
@@ -22,8 +22,9 @@
 |---|---|---|---|---|
 | **PROMPT-01** | Reconcile roles and screens (plan first) | `VERIFIED` | `main` (`38b3b04`) | `D-01`, `D-07` **APPROVED**; `D-02`–`D-06`, `D-08` open |
 | **PROMPT-02** | Build role-specific page containers | `VERIFIED` | `main` (`4c89031`) | Independent ChatGPT review pending (per PR #1 `TASK_QUEUE.json`) |
-| **CR-002** | Shared workspace horizontal edge spacing & dedicated Accounting Officer Assessment route | `VERIFIED` *(Frontend/UI)* | `feat/prompt-03a-prep` | Live Supabase persistence follows `PROMPT-03C` (`D-08`) |
-| **CR-001** | Facilities & Rooms, Registered Faculty, Full-Page Section Scheduling, Dynamic Other Charges & Targeted Charges | `VERIFIED` *(Frontend + Ordered Migrations `0012`–`0013`)* | `feat/prompt-03a-prep` | Live Supabase persistence & RLS tests follow `PROMPT-03B/03C` (`D-08`) |
+| **CR-002** | Shared workspace horizontal edge spacing & dedicated Accounting Officer Assessment route | `VERIFIED` *(Frontend/UI)* | `feat/prompt-03a-prep` (`850362a`) | Live Supabase persistence follows `PROMPT-03C` (`D-08`) |
+| **CR-001** | Facilities & Rooms, Registered Faculty, Full-Page Section Scheduling, Dynamic Other Charges & Targeted Charges | `VERIFIED` *(Frontend + Ordered Migrations `0012`–`0013`)* | `feat/prompt-03a-prep` (`850362a`) | Live Supabase persistence & RLS tests follow `PROMPT-03B/03C` (`D-08`) |
+| **CLIENT-CONFIRM** | Client Workflow Confirmation Mode — Batches 1–5 (64 routed pages, 85/87 synthetic UI + 2 deferred live-auth/gateway contracts) | `VERIFIED` *(Synthetic Client Review UI — Not Live Production)* | `feat/prompt-03a-prep` | All unapproved policies (`D-02`–`D-06`) remain illustrative/inactive; 6 deferred staff roles labeled Design-Review Preview (`D-01`); live DB blocked on `D-08` |
 | **PROMPT-03** | Implement Supabase data and authorization (`03A` local prep complete; `03B/03C` blocked on `D-08`) | `BLOCKED` *(03A Local Complete; 03C Remote Blocked)* | `feat/prompt-03a-prep` | **`D-08` BLOCKED** (Supabase MCP not connected in Antigravity; target unverified & remote writes unauthorized); `D-03`–`D-06` inactive/fail-closed pending owner approval |
 | **PROMPT-04** | Integrate online payments | `PENDING` | — | Depends on `PROMPT-03`; requires `D-02`, `D-06` |
 | **PROMPT-05** | Academic record and curriculum viewers | `PENDING` | — | Depends on `PROMPT-02`, `PROMPT-03`; requires `D-05` |

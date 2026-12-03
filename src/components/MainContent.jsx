@@ -1,155 +1,179 @@
-import React, { useState } from 'react';
-import { Plus, ChevronDown, Check, Users, BookOpen } from 'lucide-react';
+import React from 'react';
+import {
+  Building2,
+  Users,
+  Wallet,
+  Inbox,
+  CheckCircle2,
+  ClipboardCheck,
+  GraduationCap,
+  ShieldCheck,
+} from 'lucide-react';
+import { PageHeader } from './ui/UIPrimitives';
+import StatusBadge from './ui/StatusBadge';
+import {
+  getManagedCampuses,
+  getApplicantReviews,
+  getAllPromissoryNotes,
+  getCurriculumGovernance,
+  getFinancialCorrections,
+  getGradebookEntries,
+  getOfficialTranscriptQueue,
+} from '../services/clientWorkflowStore';
+import { getFacilityRooms, getNormalizedSections, STUDENTS_DIRECTORY } from '../services/cr001DomainService';
+import './CR001CR002Workspaces.css';
 
-export default function MainContent({ 
-  classes = [], 
-  onCreateClassClick, 
-  filter, 
-  setFilter 
-}) {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+/**
+ * F76: Executive & Institutional Operations Dashboard (Replaces legacy placeholder)
+ */
+export default function MainContent({ onNavigateToTab }) {
+  const campuses = getManagedCampuses();
+  const rooms = getFacilityRooms({ activeOnly: true });
+  const sections = getNormalizedSections();
+  const applicants = getApplicantReviews();
+  const pns = getAllPromissoryNotes();
+  const curricula = getCurriculumGovernance().curriculaQueue;
+  const corrections = getFinancialCorrections();
+  const grades = getGradebookEntries('ALL');
+  const torQueue = getOfficialTranscriptQueue();
 
-  const filterOptions = [
-    { id: 'all', label: 'All' },
-    { id: 'my_classes', label: 'My Classes' },
-    { id: 'public', label: 'Public Lessons' },
-    { id: 'archived', label: 'Archived' },
-  ];
-
-  const currentLabel = filterOptions.find(o => o.id === filter)?.label || 'All';
+  const publishedGradesCount = grades.filter((g) => g.publicationStatus === 'published').length;
+  const pendingApprovals =
+    curricula.filter((c) => c.approvalStatus !== 'Published').length +
+    pns.filter((p) => p.status !== 'Approved' && p.status !== 'Rejected').length +
+    corrections.filter((f) => f.status === 'Pending Independent Approval').length;
 
   return (
-    <main className="prod-main-content" role="main" aria-label="Class Management">
-      {/* Content Header & Action Toolbar */}
-      <div className="content-toolbar">
-        {/* Category Filter Dropdown */}
-        <div style={{ position: 'relative' }}>
-          <button 
-            type="button" 
-            className="category-dropdown-btn"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            aria-expanded={dropdownOpen}
-            aria-haspopup="listbox"
-          >
-            <span>{currentLabel}</span>
-            <ChevronDown size={17} strokeWidth={2.4} />
-          </button>
+    <div className="navis-workspace-shell" data-testid="executive-dashboard">
+      <PageHeader
+        title="SCMBT Multi-Campus Executive & Operations Dashboard"
+        subtitle="AY 2024–2025 • 2nd Semester — Live institutional enrollment funnel, finance, grading readiness & pending governance approvals (F76)."
+        actions={
+          <StatusBadge status="info" label={`${campuses.length} Active Campuses`} />
+        }
+      />
 
-          {dropdownOpen && (
-            <div 
-              style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
-                marginTop: 6,
-                background: '#ffffff',
-                boxShadow: 'var(--shadow-md)',
-                borderRadius: '12px',
-                border: '1px solid var(--border-subtle)',
-                padding: '6px',
-                zIndex: 50,
-                minWidth: '160px',
-              }}
-              role="listbox"
-            >
-              {filterOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
+      {/* Executive KPI Strip */}
+      <div className="navis-kpi-strip">
+        <div className="navis-kpi-box">
+          <span className="navis-kpi-label">Active Enrolled Roster</span>
+          <span className="navis-kpi-value">{STUDENTS_DIRECTORY.length} Students</span>
+        </div>
+        <div className="navis-kpi-box">
+          <span className="navis-kpi-label">Active Sections &amp; Rooms</span>
+          <span className="navis-kpi-value">{sections.length} Sec / {rooms.length} Rooms</span>
+        </div>
+        <div className="navis-kpi-box">
+          <span className="navis-kpi-label">Published Grades Progress</span>
+          <span className="navis-kpi-value">{publishedGradesCount}/{grades.length} Published</span>
+        </div>
+        <div className="navis-kpi-box">
+          <span className="navis-kpi-label">Pending Governance Approvals</span>
+          <span className="navis-kpi-value" style={{ color: pendingApprovals > 0 ? '#b45309' : '#047857' }}>
+            {pendingApprovals} Pending
+          </span>
+        </div>
+      </div>
+
+      {/* Campus Operational Summary & Pending Workflows */}
+      <div className="navis-grid-2">
+        <section className="navis-card">
+          <div className="navis-card-header">
+            <h2 className="navis-card-title">
+              <Building2 size={15} />
+              <span>Multi-Campus Enrollment &amp; Facility Readiness</span>
+            </h2>
+          </div>
+          <div className="navis-table-wrap">
+            <table className="navis-table">
+              <thead>
+                <tr>
+                  <th>Campus</th>
+                  <th className="navis-num">Students</th>
+                  <th className="navis-num">Active Rooms</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campuses.map((c) => {
+                  const stCount = STUDENTS_DIRECTORY.filter((s) => s.campusId === c.id).length;
+                  const rmCount = rooms.filter((r) => r.campusId === c.id).length;
+                  return (
+                    <tr key={c.id}>
+                      <td>
+                        <strong>{c.code}</strong>
+                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>{c.name}</div>
+                      </td>
+                      <td className="navis-num"><strong>{stCount}</strong></td>
+                      <td className="navis-num">{rmCount}</td>
+                      <td><StatusBadge status="cleared" label="Operational" /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="navis-card">
+          <div className="navis-card-header">
+            <h2 className="navis-card-title">
+              <Inbox size={15} />
+              <span>Active Operational Queues</span>
+            </h2>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {[
+              { icon: Users, label: 'Admissions Applicant Review', meta: `${applicants.length} applicant(s)`, tab: 'registrar-admissions-review' },
+              { icon: Wallet, label: 'Promissory Notes & Exam Permits', meta: `${pns.length} PN request(s)`, tab: 'accounting-finance-ops' },
+              { icon: GraduationCap, label: 'Faculty Grading & QR Verification', meta: `${publishedGradesCount}/${grades.length} published`, tab: 'faculty-grading' },
+              { icon: ClipboardCheck, label: 'Official Transcript Requests (F81–F82)', meta: `${torQueue.length} request(s)`, tab: 'registrar-academic-records' },
+              { icon: ShieldCheck, label: 'Policy Confirmation Hub & Approvals (F72–F75)', meta: `${pendingApprovals} pending`, tab: 'admin-hub' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.tab}
                   style={{
-                    width: '100%',
-                    padding: '8px 12px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    fontWeight: opt.id === filter ? 600 : 400,
-                    color: opt.id === filter ? 'var(--blue)' : 'var(--muted)',
-                    background: opt.id === filter ? 'var(--blue-tint)' : 'transparent',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    background: '#f8fafc',
+                    gap: '12px',
                   }}
-                  onClick={() => {
-                    setFilter(opt.id);
-                    setDropdownOpen(false);
-                  }}
-                  role="option"
-                  aria-selected={opt.id === filter}
                 >
-                  <span>{opt.label}</span>
-                  {opt.id === filter && <Check size={14} color="var(--amber)" />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Primary Action: + New Class */}
-        <button 
-          type="button" 
-          className="btn-primary-action"
-          onClick={onCreateClassClick}
-          aria-label="Create new class"
-        >
-          <Plus size={16} strokeWidth={2.6} />
-          <span>New Class</span>
-        </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Icon size={16} color="#042a4e" />
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#042a4e' }}>{item.label}</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748b' }}>{item.meta}</div>
+                    </div>
+                  </div>
+                  {onNavigateToTab && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--outline ui-btn--sm"
+                      onClick={() => onNavigateToTab(item.tab)}
+                    >
+                      Open
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
-      {/* Main Class Creation / Schedule Space */}
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Signature Dashed / Dotted Empty State Card */}
-        <div 
-          className="dashed-create-container"
-          onClick={onCreateClassClick}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onCreateClassClick()}
-          aria-label="Create a class"
-        >
-          <div className="create-icon-bubble" aria-hidden="true">
-            <Plus size={22} strokeWidth={2.2} />
-          </div>
-          <h2 className="create-title">Create a class</h2>
-          <p className="create-subtitle">Invite members to teach &amp; learn together</p>
-        </div>
-
-        {/* Render Created Classes Grid */}
-        {classes.length > 0 && (
-          <div className="classes-grid-layout">
-            {classes.map((cls) => (
-              <div key={cls.id} className="class-card-item">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ 
-                    fontSize: '11px', 
-                    fontWeight: 700, 
-                    color: '#00c06d', 
-                    background: '#e6f9f0', 
-                    padding: '2px 8px', 
-                    borderRadius: '9999px' 
-                  }}>
-                    {cls.status || 'Active'}
-                  </span>
-                  <span style={{ fontSize: '11px', color: '#94a3b8' }}>{cls.time}</span>
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#111827', marginBottom: 4 }}>
-                    {cls.name}
-                  </h3>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>{cls.subject || 'General Study'}</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: '11px', color: '#94a3b8', paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Users size={12} /> {cls.students || 0} enrolled
-                  </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <BookOpen size={12} /> {cls.code || 'CLS-101'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="navis-banner-info">
+        <CheckCircle2 size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+        <span>
+          <strong>Client Workflow Confirmation Mode:</strong> All 7 Master Workflows (47 steps) and 87 V3 logical features are accessible across the 9 baseline roles with synthetic cross-screen data. Unapproved institutional policies (`D-02`–`D-06`) remain inactive pending client sign-off.
+        </span>
       </div>
-    </main>
+    </div>
   );
 }

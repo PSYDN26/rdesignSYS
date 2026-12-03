@@ -7,10 +7,7 @@ import { isDemoRoleSwitchAllowed } from './services/portalDomainService';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
-import TodoList from './components/TodoList';
 import CircleBottomNav from './components/CircleBottomNav';
-import CreateClassModal from './components/CreateClassModal';
-import EnterClassModal from './components/EnterClassModal';
 import CommandSearchModal from './components/CommandSearchModal';
 import StudentPortalViews from './components/portal/StudentPortalViews';
 import ApplicantPortalViews from './components/portal/ApplicantPortalViews';
@@ -20,14 +17,21 @@ import ApplicantReferralSlip from './components/ApplicantReferralSlip';
 import GuidanceAptitudeResults from './components/GuidanceAptitudeResults';
 import GuidanceLegacyMigration from './components/GuidanceLegacyMigration';
 import FacultyClassRoster from './components/FacultyClassRoster';
+import FacultyGradingWorkspace from './components/FacultyGradingWorkspace';
 import RegistrarSubjectSetup from './components/RegistrarSubjectSetup';
 import RegistrarCurriculumSetup from './components/RegistrarCurriculumSetup';
+import CurriculumGovernanceWorkspace from './components/CurriculumGovernanceWorkspace';
+import RegistrarAcademicRecordsWorkspace from './components/RegistrarAcademicRecordsWorkspace';
+import RegistrarAdmissionsReview from './components/RegistrarAdmissionsReview';
+import PostEnrollmentProvisioning from './components/PostEnrollmentProvisioning';
 import RegistrarEnrollmentRun from './components/RegistrarEnrollmentRun';
 import RegistrarSectionSetup from './components/RegistrarSectionSetup';
 import InstitutionFacilitiesSetup from './components/InstitutionFacilitiesSetup';
 import AccountingTuitionSetup from './components/AccountingTuitionSetup';
 import AccountingAssessmentWorkspace from './components/AccountingAssessmentWorkspace';
 import AccountingTargetedCharges from './components/AccountingTargetedCharges';
+import AccountingFinanceOpsWorkspace from './components/AccountingFinanceOpsWorkspace';
+import InstitutionalAdminWorkspace from './components/InstitutionalAdminWorkspace';
 import StudentClearanceGate from './components/StudentClearanceGate';
 import InterimEvaluationHub from './components/InterimEvaluationHub';
 import CashierSeriesManager from './components/CashierSeriesManager';
@@ -53,22 +57,8 @@ function AppShell() {
     accessDeniedNotice,
   } = useNavigation();
 
-  const [filter, setFilter] = useState('all');
-  const [classes, setClasses] = useState([]);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isEnterModalOpen, setIsEnterModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
-
-  const [currentLesson, setCurrentLesson] = useState({
-    id: 'lucy-1400',
-    title: '111426 1400 Lucy',
-    time: 'Today 14:00 Start (40min)',
-    teacher: '006a.user.cl...',
-    type: 'Public Lesson',
-    present: '0/2',
-    startedAgo: '< 1min',
-  });
 
   // Global Cmd+K / Ctrl+K quick search shortcut
   useEffect(() => {
@@ -100,15 +90,6 @@ function AppShell() {
     navigateToPage(tabId, { reconstructPath: true });
   };
 
-  const handleAddClass = (newClass) => {
-    setClasses((prev) => [newClass, ...prev]);
-  };
-
-  const handleEnterLesson = (lesson) => {
-    setCurrentLesson(lesson);
-    setIsEnterModalOpen(true);
-  };
-
   const getPageTitle = () => {
     const pageMeta = getPageByTabId(activeTab);
     return pageMeta?.title || 'SCMBT Portal';
@@ -122,7 +103,6 @@ function AppShell() {
     return { name: 'Juan Dela Cruz', tier: 'Student', classification: 'Maritime Cadet', avatar: '01' };
   };
 
-  // Route-level authorization guard
   const activePageMeta = getPageByTabId(activeTab);
   const isAuthorizedForActiveTab = canAccessTab(activeTab);
   const canOpenSettings = canAccessTab('settings');
@@ -132,10 +112,8 @@ function AppShell() {
   return (
     <div className="app-grey-page-wrapper">
       <div className="prod-app-shell">
-        {/* Shared Hierarchical Role-Based Sidebar (Expanded & Collapsed) */}
         <Sidebar />
 
-        {/* Main Workspace Stage (TopBar + Content Stage) */}
         <div className="prod-stage-wrapper">
           <TopBar
             title={getPageTitle()}
@@ -150,7 +128,6 @@ function AppShell() {
             isSettingsActive={activeTab === 'settings'}
             onSupportClick={() => setIsSupportOpen(true)}
             isSupportActive={isSupportOpen}
-            onCreateClassClick={() => setIsCreateModalOpen(true)}
             unreadCount={1}
           />
 
@@ -184,6 +161,14 @@ function AppShell() {
                 onNavigate={handleDirectNavigate}
               />
             </div>
+          ) : activeTab === 'registrar-admissions-review' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarAdmissionsReview />
+            </div>
+          ) : activeTab === 'registrar-post-enrollment' ? (
+            <div className="prod-fullwidth-workspace">
+              <PostEnrollmentProvisioning />
+            </div>
           ) : activeTab === 'gate-7' ? (
             <div className="prod-fullwidth-workspace">
               <RegistrarSubjectSetup onNavigateToCurriculum={() => handleDirectNavigate('gate-8')} />
@@ -191,6 +176,14 @@ function AppShell() {
           ) : activeTab === 'gate-8' ? (
             <div className="prod-fullwidth-workspace">
               <RegistrarCurriculumSetup onNavigateToSubjects={() => handleDirectNavigate('gate-7')} />
+            </div>
+          ) : activeTab === 'curriculum-governance' ? (
+            <div className="prod-fullwidth-workspace">
+              <CurriculumGovernanceWorkspace currentRole={currentRole} />
+            </div>
+          ) : activeTab === 'registrar-academic-records' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarAcademicRecordsWorkspace currentRole={currentRole} />
             </div>
           ) : activeTab === 'gate-9' ? (
             <div className="prod-fullwidth-workspace">
@@ -225,6 +218,14 @@ function AppShell() {
           ) : activeTab === 'accounting-targeted-charges' ? (
             <div className="prod-fullwidth-workspace">
               <AccountingTargetedCharges currentRole={currentRole} />
+            </div>
+          ) : activeTab === 'accounting-finance-ops' ? (
+            <div className="prod-fullwidth-workspace">
+              <AccountingFinanceOpsWorkspace
+                currentRole={currentRole}
+                onNavigateToTargetedCharges={canAccessTab('accounting-targeted-charges') ? () => handleDirectNavigate('accounting-targeted-charges') : null}
+                onNavigateToTuition={canAccessTab('gate-11') ? () => handleDirectNavigate('gate-11') : null}
+              />
             </div>
           ) : activeTab === 'gate-12' ? (
             <div className="prod-fullwidth-workspace">
@@ -264,9 +265,7 @@ function AppShell() {
             </div>
           ) : activeTab === 'referral-slip' ? (
             <div className="prod-fullwidth-workspace">
-              <ApplicantReferralSlip
-                onBackToExam={() => handleDirectNavigate('applicant-exam')}
-              />
+              <ApplicantReferralSlip onBackToExam={() => handleDirectNavigate('applicant-exam')} />
             </div>
           ) : activeTab === 'aptitude-results' ? (
             <div className="prod-fullwidth-workspace">
@@ -280,6 +279,17 @@ function AppShell() {
             <div className="prod-fullwidth-workspace">
               <FacultyClassRoster />
             </div>
+          ) : activeTab === 'faculty-grading' ? (
+            <div className="prod-fullwidth-workspace">
+              <FacultyGradingWorkspace currentRole={currentRole} />
+            </div>
+          ) : activeTab === 'admin-hub' ? (
+            <div className="prod-fullwidth-workspace">
+              <InstitutionalAdminWorkspace
+                currentRole={currentRole}
+                onNavigateToFacilities={canAccessTab('institution-facilities') ? () => handleDirectNavigate('institution-facilities') : null}
+              />
+            </div>
           ) : activeTab === 'settings' ? (
             <div className="prod-fullwidth-workspace">
               <SystemSettings
@@ -290,27 +300,14 @@ function AppShell() {
               />
             </div>
           ) : (
-            <div className="prod-touching-workspace">
-              <div className="prod-center-column">
-                <MainContent
-                  classes={classes}
-                  onCreateClassClick={() => setIsCreateModalOpen(true)}
-                  filter={filter}
-                  setFilter={setFilter}
-                />
-              </div>
-              <TodoList
-                lesson={currentLesson}
-                onEnterLesson={handleEnterLesson}
-              />
+            <div className="prod-fullwidth-workspace">
+              <MainContent onNavigateToTab={handleDirectNavigate} />
             </div>
           )}
         </div>
 
-        {/* Mobile Native Bottom Navigation Bar (< 768px) sharing NavigationProvider */}
         <CircleBottomNav />
 
-        {/* Dialog Modals */}
         <CommandSearchModal
           isOpen={isSearchOpen}
           onClose={() => setIsSearchOpen(false)}
@@ -377,18 +374,6 @@ function AppShell() {
             </div>
           </div>
         )}
-
-        <CreateClassModal
-          isOpen={isCreateModalOpen}
-          onClose={() => setIsCreateModalOpen(false)}
-          onAddClass={handleAddClass}
-        />
-
-        <EnterClassModal
-          isOpen={isEnterModalOpen}
-          onClose={() => setIsEnterModalOpen(false)}
-          lesson={currentLesson}
-        />
       </div>
     </div>
   );
@@ -396,7 +381,7 @@ function AppShell() {
 
 export default function App() {
   return (
-    <NavigationProvider initialRole="registrar" initialPage="gate-7">
+    <NavigationProvider initialRole="registrar" initialPage="home">
       <AppShell />
     </NavigationProvider>
   );

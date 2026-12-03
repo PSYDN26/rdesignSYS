@@ -34,12 +34,63 @@
           "enabled": true
         },
         {
+          "id": "registrar_admissions_group",
+          "label": "Admissions",
+          "icon_key": "user-check",
+          "type": "group",
+          "required_permissions": ["product:registrar:view"],
+          "order": 2,
+          "enabled": true,
+          "children": [
+            {
+              "id": "registrar_admissions_review",
+              "label": "Applicant Review",
+              "icon_key": "user-check",
+              "type": "page",
+              "page_key": "registrar.admissions_review",
+              "required_permissions": ["screen:admissions_review:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "registrar_post_enrollment",
+              "label": "LMS & School ID",
+              "icon_key": "id-card",
+              "type": "page",
+              "page_key": "registrar.post_enrollment",
+              "required_permissions": ["screen:post_enrollment:view"],
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "registrar_migration_status",
+              "label": "Migration",
+              "icon_key": "file-spreadsheet",
+              "type": "page",
+              "page_key": "guidance.legacy_migration",
+              "required_permissions": ["screen:legacy_migration:view"],
+              "order": 3,
+              "enabled": true
+            },
+            {
+              "id": "registrar_facilities",
+              "label": "Facilities",
+              "icon_key": "building-2",
+              "type": "page",
+              "page_key": "institution.facilities",
+              "required_permissions": ["screen:facilities:view"],
+              "order": 4,
+              "enabled": true
+            }
+          ]
+        },
+        {
           "id": "registrar_curriculum_group",
           "label": "Curriculum",
           "icon_key": "layers",
           "type": "group",
           "required_permissions": ["product:registrar:view"],
-          "order": 2,
+          "order": 3,
           "enabled": true,
           "children": [
             {
@@ -61,6 +112,26 @@
               "required_permissions": ["screen:curriculum:view"],
               "order": 2,
               "enabled": true
+            },
+            {
+              "id": "registrar_curriculum_gov",
+              "label": "Policy & Approval",
+              "icon_key": "shield-check",
+              "type": "page",
+              "page_key": "curriculum.governance",
+              "required_permissions": ["screen:curriculum_governance:view"],
+              "order": 3,
+              "enabled": true
+            },
+            {
+              "id": "registrar_academic_records",
+              "label": "Academic Records",
+              "icon_key": "file-text",
+              "type": "page",
+              "page_key": "registrar.academic_records",
+              "required_permissions": ["screen:academic_records:view"],
+              "order": 4,
+              "enabled": true
             }
           ]
         },
@@ -70,7 +141,7 @@
           "icon_key": "clipboard-check",
           "type": "group",
           "required_permissions": ["product:registrar:view"],
-          "order": 3,
+          "order": 4,
           "enabled": true,
           "children": [
             {
@@ -131,7 +202,7 @@
           "icon_key": "receipt",
           "type": "group",
           "required_permissions": ["product:finance:view"],
-          "order": 4,
+          "order": 5,
           "enabled": true,
           "children": [
             {
@@ -157,32 +228,43 @@
           ]
         },
         {
-          "id": "registrar_rosters",
-          "label": "Rosters",
+          "id": "registrar_grading_group",
+          "label": "Grading",
           "icon_key": "graduation-cap",
-          "type": "page",
-          "page_key": "faculty.roster",
-          "required_permissions": ["screen:faculty_roster:view"],
-          "order": 5,
-          "enabled": true
-        },
-        {
-          "id": "registrar_migration_status",
-          "label": "Migration",
-          "icon_key": "file-spreadsheet",
-          "type": "page",
-          "page_key": "guidance.legacy_migration",
-          "required_permissions": ["screen:legacy_migration:view"],
+          "type": "group",
+          "required_permissions": ["product:faculty:view"],
           "order": 6,
-          "enabled": true
+          "enabled": true,
+          "children": [
+            {
+              "id": "registrar_rosters",
+              "label": "Rosters",
+              "icon_key": "graduation-cap",
+              "type": "page",
+              "page_key": "faculty.roster",
+              "required_permissions": ["screen:faculty_roster:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "registrar_grading_desk",
+              "label": "Grading Desk",
+              "icon_key": "award",
+              "type": "page",
+              "page_key": "faculty.grading",
+              "required_permissions": ["screen:faculty_grading:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
         },
         {
-          "id": "registrar_facilities",
-          "label": "Facilities",
+          "id": "registrar_admin_hub",
+          "label": "Administration",
           "icon_key": "building-2",
           "type": "page",
-          "page_key": "institution.facilities",
-          "required_permissions": ["screen:facilities:view"],
+          "page_key": "admin.hub",
+          "required_permissions": ["screen:admin_hub:view"],
           "order": 7,
           "enabled": true
         }
@@ -249,6 +331,16 @@
               "required_permissions": ["screen:curriculum:view"],
               "order": 2,
               "enabled": true
+            },
+            {
+              "id": "evaluator_curriculum_gov",
+              "label": "Policy & Viewer",
+              "icon_key": "shield-check",
+              "type": "page",
+              "page_key": "curriculum.governance",
+              "required_permissions": ["screen:curriculum_governance:view"],
+              "order": 3,
+              "enabled": true
             }
           ]
         },
@@ -292,6 +384,16 @@
               "enabled": true
             }
           ]
+        },
+        {
+          "id": "evaluator_academic_records",
+          "label": "Academic Records",
+          "icon_key": "file-text",
+          "type": "page",
+          "page_key": "registrar.academic_records",
+          "required_permissions": ["screen:academic_records:view"],
+          "order": 5,
+          "enabled": true
         }
       ]
     },
@@ -349,13 +451,23 @@
           "enabled": true
         },
         {
+          "id": "accounting_finance_ops",
+          "label": "Finance Ops",
+          "icon_key": "wallet",
+          "type": "page",
+          "page_key": "accounting.finance_ops",
+          "required_permissions": ["screen:finance_ops:view"],
+          "order": 5,
+          "enabled": true
+        },
+        {
           "id": "accounting_payments",
           "label": "Payments",
           "icon_key": "receipt",
           "type": "page",
           "page_key": "cashier.pos",
           "required_permissions": ["screen:cashier_pos:view"],
-          "order": 5,
+          "order": 6,
           "enabled": true
         }
       ]
@@ -430,6 +542,16 @@
               "page_key": "accounting.assessment",
               "required_permissions": ["screen:accounting_assessment:view"],
               "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "cashier_finance_ops",
+              "label": "Finance Ops",
+              "icon_key": "wallet",
+              "type": "page",
+              "page_key": "accounting.finance_ops",
+              "required_permissions": ["screen:finance_ops:view"],
+              "order": 3,
               "enabled": true
             }
           ]
@@ -993,7 +1115,7 @@
     "faculty": {
       "schema_version": 2,
       "role_key": "faculty",
-      "default_page_key": "faculty.roster",
+      "default_page_key": "faculty.grading",
       "navigation_settings": {
         "max_visible_items": 7,
         "recommended_max_depth": 3,
@@ -1003,6 +1125,16 @@
         "transition_duration_ms": 220
       },
       "items": [
+        {
+          "id": "faculty_grading",
+          "label": "Grading Desk",
+          "icon_key": "award",
+          "type": "page",
+          "page_key": "faculty.grading",
+          "required_permissions": ["screen:faculty_grading:view"],
+          "order": 1,
+          "enabled": true
+        },
         {
           "id": "faculty_rosters",
           "label": "Rosters",
@@ -1010,7 +1142,17 @@
           "type": "page",
           "page_key": "faculty.roster",
           "required_permissions": ["screen:faculty_roster:view"],
-          "order": 1,
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "faculty_curriculum_viewer",
+          "label": "Curriculum",
+          "icon_key": "layers",
+          "type": "page",
+          "page_key": "curriculum.governance",
+          "required_permissions": ["screen:curriculum_governance:view"],
+          "order": 3,
           "enabled": true
         }
       ]
@@ -1018,7 +1160,7 @@
     "executive_vp": {
       "schema_version": 2,
       "role_key": "executive_vp",
-      "default_page_key": "guidance.legacy_migration",
+      "default_page_key": "portal.dashboard",
       "navigation_settings": {
         "max_visible_items": 7,
         "recommended_max_depth": 3,
@@ -1029,23 +1171,53 @@
       },
       "items": [
         {
-          "id": "evp_migration",
-          "label": "Migration",
-          "icon_key": "file-spreadsheet",
-          "type": "page",
-          "page_key": "guidance.legacy_migration",
-          "required_permissions": ["screen:legacy_migration:view"],
-          "order": 1,
-          "enabled": true
-        },
-        {
           "id": "evp_dashboard",
           "label": "Dashboard",
           "icon_key": "layout-grid",
           "type": "page",
           "page_key": "portal.dashboard",
           "required_permissions": ["screen:dashboard:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "evp_admin_hub",
+          "label": "Approvals & Policy",
+          "icon_key": "building-2",
+          "type": "page",
+          "page_key": "admin.hub",
+          "required_permissions": ["screen:admin_hub:view"],
           "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "evp_curriculum_gov",
+          "label": "Curriculum",
+          "icon_key": "shield-check",
+          "type": "page",
+          "page_key": "curriculum.governance",
+          "required_permissions": ["screen:curriculum_governance:view"],
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "evp_finance_ops",
+          "label": "Finance Ops",
+          "icon_key": "wallet",
+          "type": "page",
+          "page_key": "accounting.finance_ops",
+          "required_permissions": ["screen:finance_ops:view"],
+          "order": 4,
+          "enabled": true
+        },
+        {
+          "id": "evp_migration",
+          "label": "Migration",
+          "icon_key": "file-spreadsheet",
+          "type": "page",
+          "page_key": "guidance.legacy_migration",
+          "required_permissions": ["screen:legacy_migration:view"],
+          "order": 5,
           "enabled": true
         }
       ]
