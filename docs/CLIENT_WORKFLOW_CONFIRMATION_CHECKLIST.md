@@ -14,8 +14,8 @@
 | **Active Baseline RBAC Roles (`D-01`)** | **9** | `registrar`, `evaluator`, `accounting_officer`, `cashier`, `student`, `applicant`, `guidance`, `faculty`, `executive_vp` |
 | **Deferred Staff Roles (Design-Review Preview Only)** | **6** | `DN` (Dean), `CLN` (Clinic), `LIB` (Library), `SA` (Student Affairs), `LAB` (Laboratory), `IT` (System Admin) — clearly badged, zero unauthorized production permissions activated |
 | **Max Visible Sidebar Items per Level (incl. Back)** | **≤ 7** | Registrar: `7`, Accounting: `6`, Student: `6`, Applicant: `6`, Evaluator: `5`, EVP: `5`, Guidance: `4`, Cashier: `4`, Faculty: `3` |
-| **87 Logical Features (`F01`–`F87`) — Available for Client Walkthrough** | **85 Available (Synthetic UI)** | Complete forms, tables, actions, filters, status indicators & bond-paper document previews |
-| **87 Logical Features — Deferred / Sandbox Contract Only** | **2 Deferred (`F16` Live Auth SSO, `F86` Live Gateway Settlement)** | Sign-in UI / provider-neutral checkout contract shown; live Supabase Auth & live payment gateway deferred to Prompt 03C (`D-08`) and Prompt 04 (`D-02`) |
+| **87 Logical Features (`F01`–`F87`) — Demonstrable in Local App UI** | **86 / 87 Available (Synthetic UI)** | Complete forms, tables, actions, filters, status indicators, Sign-In screen (`F16` via `Sidebar > Signout`) & bond-paper document previews |
+| **87 Logical Features — Live Gateway Contract Only** | **1 / 87 Deferred (`F86` Live Gateway Settlement)** | Provider-neutral checkout UI is shown (`Student/Applicant > Pay Assessment`); live payment gateway settlement deferred to Prompt 04 (`D-02`). Live Supabase Auth SSO (`F16`) & live RLS persistence follow Prompt 03C (`D-08`) |
 | **87 Logical Features — Missing Screens** | **0** | Every workflow step & feature has a reachable, demonstrable screen or clearly labeled design-review tab |
 
 ---

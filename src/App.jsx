@@ -38,6 +38,7 @@ import CashierSeriesManager from './components/CashierSeriesManager';
 import CashierRegisterPOS from './components/CashierRegisterPOS';
 import RegistrarEnrollmentConfirm from './components/RegistrarEnrollmentConfirm';
 import SystemSettings from './components/SystemSettings';
+import PortalAuthPreview from './components/PortalAuthPreview';
 import { SYSTEM_ROLES } from './data/examMockData';
 
 // Strictly disabled in production builds (Prompt 02 / Conflict C-03)
@@ -59,6 +60,7 @@ function AppShell() {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
+  const [isSignedOutPreview, setIsSignedOutPreview] = useState(false);
 
   // Global Cmd+K / Ctrl+K quick search shortcut
   useEffect(() => {
@@ -90,6 +92,12 @@ function AppShell() {
     navigateToPage(tabId, { reconstructPath: true });
   };
 
+  const handleUtilityAction = (utilityItem) => {
+    if (utilityItem?.action_key === 'auth.signout') {
+      setIsSignedOutPreview(true);
+    }
+  };
+
   const getPageTitle = () => {
     const pageMeta = getPageByTabId(activeTab);
     return pageMeta?.title || 'SCMBT Portal';
@@ -109,10 +117,25 @@ function AppShell() {
   const isStudentPortalRoute = activePageMeta?.audience === 'student';
   const isApplicantPortalRoute = activePageMeta?.audience === 'applicant';
 
+  if (isSignedOutPreview) {
+    return (
+      <PortalAuthPreview
+        allowDemoRoleSwitch={ALLOW_ROLE_SWITCH}
+        currentRole={currentRole}
+        onSignIn={(roleId) => {
+          if (ALLOW_ROLE_SWITCH && roleId && roleId !== currentRole) {
+            switchRole(roleId);
+          }
+          setIsSignedOutPreview(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-grey-page-wrapper">
       <div className="prod-app-shell">
-        <Sidebar />
+        <Sidebar onUtilityAction={handleUtilityAction} />
 
         <div className="prod-stage-wrapper">
           <TopBar
