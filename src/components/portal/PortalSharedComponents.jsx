@@ -10,6 +10,7 @@ import {
 import crestEmblem from '../../assets/SCMBT_Crest.png';
 import { CompactCard, EmptyState } from '../ui/UIPrimitives';
 import StatusBadge from '../ui/StatusBadge';
+import { getTargetedChargesForStudent } from '../../services/cr001DomainService';
 import './portal.css';
 
 export function PortalSimulationBanner({
@@ -68,18 +69,24 @@ export function PortalAssessmentView({ assessment, onPayClick }) {
     );
   }
   const fmt = (val) => `₱${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+  const assignedTargeted = assessment.cadetNumber
+    ? getTargetedChargesForStudent(assessment.cadetNumber)
+    : [];
+  const targetedTotal = assignedTargeted.reduce((sum, tc) => sum + Number(tc.amount || 0), 0);
+  const adjustedTotal = Number(assessment.totalAssessment || 0) + targetedTotal;
+  const adjustedBalance = Math.max(0, adjustedTotal - Number(assessment.paidAmount || 0));
 
   return (
     <CompactCard
       title={`Assessment ${assessment.assessmentNumber}`}
-      meta={`${assessment.academicYear} • ${assessment.semester}`}
+      meta={`${assessment.academicYear || assessment.academicTerm || 'AY 2024–2025'}${assessment.semester ? ` • ${assessment.semester}` : ''}`}
       actions={
         <div className="portal-inline-actions">
           <StatusBadge
-            status={assessment.balance <= 0 ? 'cleared' : 'pending'}
-            label={assessment.status || (assessment.balance <= 0 ? 'Paid' : 'Pending Payment')}
+            status={adjustedBalance <= 0 ? 'cleared' : 'pending'}
+            label={adjustedBalance <= 0 ? 'Paid' : (assessment.status || 'Pending Payment')}
           />
-          {onPayClick && assessment.balance > 0 && (
+          {onPayClick && adjustedBalance > 0 && (
             <button type="button" className="ui-btn ui-btn--primary" onClick={onPayClick}>
               <CreditCard size={14} />
               <span>Pay Assessment</span>
@@ -99,15 +106,15 @@ export function PortalAssessmentView({ assessment, onPayClick }) {
           <tbody>
             <tr>
               <td>Tuition Fee ({Number(assessment.totalUnits || 0).toFixed(1)} units)</td>
-              <td className="num">{fmt(assessment.tuitionFee)}</td>
+              <td className="num">{fmt(assessment.tuitionFee ?? assessment.tuitionTotal)}</td>
             </tr>
             <tr>
               <td>Laboratory &amp; Simulator Fees</td>
-              <td className="num">{fmt(assessment.laboratoryFee)}</td>
+              <td className="num">{fmt(assessment.laboratoryFee ?? assessment.labTotal)}</td>
             </tr>
             <tr>
               <td>Miscellaneous &amp; Other Charges</td>
-              <td className="num">{fmt(assessment.miscellaneousFees)}</td>
+              <td className="num">{fmt(assessment.miscellaneousFees ?? assessment.miscTotal)}</td>
             </tr>
             {Number(assessment.installmentCharge || 0) > 0 && (
               <tr>
@@ -115,9 +122,17 @@ export function PortalAssessmentView({ assessment, onPayClick }) {
                 <td className="num">{fmt(assessment.installmentCharge)}</td>
               </tr>
             )}
+            {assignedTargeted.map((tc) => (
+              <tr key={tc.id} style={{ background: '#fffbeb' }}>
+                <td>
+                  <strong>[Targeted Charge] {tc.chargeName}</strong> — {tc.remarks} (Due {tc.dueDate})
+                </td>
+                <td className="num"><strong>{fmt(tc.amount)}</strong></td>
+              </tr>
+            ))}
             <tr className="portal-doc-term-row">
-              <td>Total Issued Assessment</td>
-              <td className="num">{fmt(assessment.totalAssessment)}</td>
+              <td>Total Issued Assessment &amp; Posted Charges</td>
+              <td className="num">{fmt(adjustedTotal)}</td>
             </tr>
             <tr>
               <td>Verified Payments Posted</td>
@@ -125,7 +140,7 @@ export function PortalAssessmentView({ assessment, onPayClick }) {
             </tr>
             <tr className="portal-doc-term-row">
               <td>Current Remaining Balance</td>
-              <td className="num">{fmt(assessment.balance)}</td>
+              <td className="num">{fmt(adjustedBalance)}</td>
             </tr>
           </tbody>
         </table>

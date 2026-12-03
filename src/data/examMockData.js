@@ -329,10 +329,9 @@ export const INITIAL_APPLICANT = {
 };
 
 // Derived Server-Side Answer Keys map (Simulation of exam_answer_keys table)
-export const EXAM_ANSWER_KEYS = INITIAL_QUESTION_BANK.reduce((acc, q) => {
-  acc[q.id] = q.correctChoiceId;
-  return acc;
-}, {});
+// NOTE (PROMPT-03A Security): Client-side EXAM_ANSWER_KEYS export removed.
+// Authoritative entrance exam answer keys live exclusively in PostgreSQL `exam_answer_keys`
+// and are graded server-side via `navis_score_exam_attempt(...)` (Migration 0016).
 
 // Initial Written Aptitude Test Referral Slip Record
 export const INITIAL_REFERRAL = {

@@ -24,7 +24,10 @@ import RegistrarSubjectSetup from './components/RegistrarSubjectSetup';
 import RegistrarCurriculumSetup from './components/RegistrarCurriculumSetup';
 import RegistrarEnrollmentRun from './components/RegistrarEnrollmentRun';
 import RegistrarSectionSetup from './components/RegistrarSectionSetup';
+import InstitutionFacilitiesSetup from './components/InstitutionFacilitiesSetup';
 import AccountingTuitionSetup from './components/AccountingTuitionSetup';
+import AccountingAssessmentWorkspace from './components/AccountingAssessmentWorkspace';
+import AccountingTargetedCharges from './components/AccountingTargetedCharges';
 import StudentClearanceGate from './components/StudentClearanceGate';
 import InterimEvaluationHub from './components/InterimEvaluationHub';
 import CashierSeriesManager from './components/CashierSeriesManager';
@@ -195,11 +198,33 @@ function AppShell() {
             </div>
           ) : activeTab === 'gate-10' ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarSectionSetup onNavigateToRuns={() => handleDirectNavigate('gate-9')} />
+              <RegistrarSectionSetup
+                onNavigateToRuns={() => handleDirectNavigate('gate-9')}
+                onNavigateToFacilities={canAccessTab('institution-facilities') ? () => handleDirectNavigate('institution-facilities') : null}
+              />
+            </div>
+          ) : activeTab === 'institution-facilities' ? (
+            <div className="prod-fullwidth-workspace">
+              <InstitutionFacilitiesSetup onNavigateToSections={() => handleDirectNavigate('gate-10')} />
             </div>
           ) : activeTab === 'gate-11' ? (
             <div className="prod-fullwidth-workspace">
-              <AccountingTuitionSetup currentRole={currentRole} />
+              <AccountingTuitionSetup
+                currentRole={currentRole}
+                onNavigateToTargetedCharges={canAccessTab('accounting-targeted-charges') ? () => handleDirectNavigate('accounting-targeted-charges') : null}
+              />
+            </div>
+          ) : activeTab === 'accounting-assessment' ? (
+            <div className="prod-fullwidth-workspace">
+              <AccountingAssessmentWorkspace
+                currentRole={currentRole}
+                onNavigateToCashier={() => handleDirectNavigate('gate-14b')}
+                onNavigateToTargetedCharges={canAccessTab('accounting-targeted-charges') ? () => handleDirectNavigate('accounting-targeted-charges') : null}
+              />
+            </div>
+          ) : activeTab === 'accounting-targeted-charges' ? (
+            <div className="prod-fullwidth-workspace">
+              <AccountingTargetedCharges currentRole={currentRole} />
             </div>
           ) : activeTab === 'gate-12' ? (
             <div className="prod-fullwidth-workspace">

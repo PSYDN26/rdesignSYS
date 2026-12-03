@@ -588,8 +588,20 @@ button:active {
   flex-direction: column;
   min-width: 0;
   background: transparent;
-  padding: 0.5rem 0 4.5rem 0;
+  padding: var(--space-4, 16px) var(--space-4, 16px) var(--space-12, 48px) var(--space-4, 16px);
   box-sizing: border-box;
+}
+
+.prod-fullwidth-workspace > .bond-paper-canvas {
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 768px) {
+  .prod-fullwidth-workspace {
+    padding: var(--space-3, 12px) var(--space-3, 12px) 96px var(--space-3, 12px);
+  }
 }
 
 .prod-center-column {

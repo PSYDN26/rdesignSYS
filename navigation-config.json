@@ -175,6 +175,16 @@
           "required_permissions": ["screen:legacy_migration:view"],
           "order": 6,
           "enabled": true
+        },
+        {
+          "id": "registrar_facilities",
+          "label": "Facilities",
+          "icon_key": "building-2",
+          "type": "page",
+          "page_key": "institution.facilities",
+          "required_permissions": ["screen:facilities:view"],
+          "order": 7,
+          "enabled": true
         }
       ]
     },
@@ -323,9 +333,19 @@
           "label": "Assessment",
           "icon_key": "clipboard-check",
           "type": "page",
-          "page_key": "enrollment.evaluation",
-          "required_permissions": ["screen:evaluation:view"],
+          "page_key": "accounting.assessment",
+          "required_permissions": ["screen:accounting_assessment:view"],
           "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "accounting_targeted_charges",
+          "label": "Targeted Charges",
+          "icon_key": "tag",
+          "type": "page",
+          "page_key": "accounting.targeted_charges",
+          "required_permissions": ["screen:targeted_charges:view"],
+          "order": 4,
           "enabled": true
         },
         {
@@ -335,7 +355,7 @@
           "type": "page",
           "page_key": "cashier.pos",
           "required_permissions": ["screen:cashier_pos:view"],
-          "order": 4,
+          "order": 5,
           "enabled": true
         }
       ]
@@ -407,8 +427,8 @@
               "label": "Assessment",
               "icon_key": "clipboard-check",
               "type": "page",
-              "page_key": "enrollment.evaluation",
-              "required_permissions": ["screen:evaluation:view"],
+              "page_key": "accounting.assessment",
+              "required_permissions": ["screen:accounting_assessment:view"],
               "order": 2,
               "enabled": true
             }

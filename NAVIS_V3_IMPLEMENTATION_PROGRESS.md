@@ -3,7 +3,7 @@
 > **Source of Truth:** `PSYDN26/rdesignSYS` (`origin/main`)  
 > **Architecture Directive:** `NAVIS_V3_Screen_Architecture/05-implementation-prompts.md`  
 > **Reconciliation Plan:** `docs/NAVIS_V3_ARCHITECTURE_RECONCILIATION.md`  
-> **Last Updated:** 2026-12-02 (Prompt 02 verified on top of `38b3b04`)
+> **Last Updated:** 2026-12-03 (Consolidated safe local implementation of `CR-002`, `CR-001`, and `PROMPT-03A` on `feat/prompt-03a-prep`)
 
 ---
 
@@ -18,11 +18,13 @@
 
 ## Master Progress Overview
 
-| Prompt ID | Title | Status | Branch / Commit | Blocking / Open Owner Decisions |
+| Prompt / Change ID | Title | Status | Branch / Commit | Blocking / Open Owner Decisions |
 |---|---|---|---|---|
 | **PROMPT-01** | Reconcile roles and screens (plan first) | `VERIFIED` | `main` (`38b3b04`) | `D-01`, `D-07` **APPROVED**; `D-02`–`D-06`, `D-08` open |
 | **PROMPT-02** | Build role-specific page containers | `VERIFIED` | `main` (`4c89031`) | Independent ChatGPT review pending (per PR #1 `TASK_QUEUE.json`) |
-| **PROMPT-03** | Implement Supabase data and authorization (`03A` prep in progress; `03C` blocked) | `BLOCKED` | `feat/prompt-03a-prep` (prep commit on top of `4c89031`) | **`D-08` BLOCKED** (Supabase MCP not connected in Antigravity; target unverified & remote writes unauthorized); `D-03`–`D-06` proposed structures pending confirmation |
+| **CR-002** | Shared workspace horizontal edge spacing & dedicated Accounting Officer Assessment route | `VERIFIED` *(Frontend/UI)* | `feat/prompt-03a-prep` | Live Supabase persistence follows `PROMPT-03C` (`D-08`) |
+| **CR-001** | Facilities & Rooms, Registered Faculty, Full-Page Section Scheduling, Dynamic Other Charges & Targeted Charges | `VERIFIED` *(Frontend + Ordered Migrations `0012`–`0013`)* | `feat/prompt-03a-prep` | Live Supabase persistence & RLS tests follow `PROMPT-03B/03C` (`D-08`) |
+| **PROMPT-03** | Implement Supabase data and authorization (`03A` local prep complete; `03B/03C` blocked on `D-08`) | `BLOCKED` *(03A Local Complete; 03C Remote Blocked)* | `feat/prompt-03a-prep` | **`D-08` BLOCKED** (Supabase MCP not connected in Antigravity; target unverified & remote writes unauthorized); `D-03`–`D-06` inactive/fail-closed pending owner approval |
 | **PROMPT-04** | Integrate online payments | `PENDING` | — | Depends on `PROMPT-03`; requires `D-02`, `D-06` |
 | **PROMPT-05** | Academic record and curriculum viewers | `PENDING` | — | Depends on `PROMPT-02`, `PROMPT-03`; requires `D-05` |
 | **PROMPT-06** | Verify and release | `PENDING` | — | Depends on `PROMPT-02`–`PROMPT-05`; production deployment requires separate authorization |
@@ -113,34 +115,56 @@
 
 ---
 
+## CR-002 — Workspace Edge Spacing & Dedicated Accounting Officer Assessment Route
+
+- **Change Identifier:** `CR-002`
+- **Implementation Status:** `VERIFIED` *(Frontend UI, Role Separation & Chromium Inset Checks; live persistence follows `PROMPT-03C`)*
+- **Completed Tasks:**
+  1. Applied shared workspace horizontal/vertical edge spacing (`padding: 16px 16px 48px` desktop, `12px 12px 96px` mobile `<= 768px`) on `.prod-fullwidth-workspace` in `src/index.css` and stripped duplicate/zero horizontal padding across all 18 child page CSS wrappers.
+  2. Verified matching-viewport Chromium measurements (`1440×900` expanded & collapsed sidebar, `1024×768` tablet, `390×844` mobile): Accounting Officer > Assessment changed from `0px` left / `9px` right (touching sidebar) to **`16px` left / `16px` right** desktop and **`12px` left / `12px` right** mobile with `0` horizontal overflow and `0` runtime errors.
+  3. Created dedicated financial-only `src/components/AccountingAssessmentWorkspace.jsx` (`accounting.assessment` / `accounting-assessment`) consuming read-only Registrar-confirmed subject summaries, dynamic other charges, and assigned targeted charges — removing `enrollment.evaluation` (`InterimEvaluationHub.jsx`) from `accounting_officer` and `cashier`.
+- **Modified / Created Files:** `src/index.css`, 18 component CSS wrappers, `src/components/AccountingAssessmentWorkspace.jsx`, `src/components/CR001CR002Workspaces.css`, `src/navigation/NavigationRegistry.js`, `navigation-config.json`, `src/App.jsx`.
+
+---
+
+## CR-001 — Facilities/Rooms, Registered Faculty, Full-Page Section Scheduling, Dynamic Charges & Targeted Charges
+
+- **Change Identifier:** `CR-001`
+- **Implementation Status:** `VERIFIED` *(Frontend + Shared Domain Service + Ordered SQL Migrations `0012`–`0013`; live DB persistence & RLS tests follow `PROMPT-03B/03C`)*
+- **Completed Tasks:**
+  1. Built `src/services/cr001DomainService.js` implementing Campus → Facility → Bookable Room master data (referencing & deactivation warnings, hard deletion block on referenced rooms), registered active faculty filtering (no free-text instructors), normalized multi-row `Mon`–`Sun` weekday + Start/End time schedule validation with room/instructor/section conflict checks (adjacent intervals allowed) + room capacity checks, dynamic Charge Catalog & repeatable other-charge rows with immutable issued assessment snapshots, and Targeted Charges with empty-filter zero-selection safety, deduplication, preview, idempotency, student-scoped visibility, and auditable reversals.
+  2. Created `src/components/InstitutionFacilitiesSetup.jsx` (`institution.facilities` under `registrar`, 7 root items ≤ 7).
+  3. Upgraded `src/components/RegistrarSectionSetup.jsx` to a full-page Create/Edit Section form with `Mon`–`Sun` pills, separate Start/End time inputs, Campus-filtered Room dropdown, Registered Faculty dropdown, repeatable schedule rows, and conflict/capacity feedback.
+  4. Upgraded `src/components/AccountingTuitionSetup.jsx` to replace hardcoded other-charge fields with a dynamic repeatable charge list + Charge Catalog Manager.
+  5. Created `src/components/AccountingTargetedCharges.jsx` (`accounting.targeted_charges` under `accounting_officer`, 5 root items ≤ 7) and wired assigned-only targeted charge visibility into `src/components/portal/PortalSharedComponents.jsx` and `src/components/CashierRegisterPOS.jsx`.
+  6. Coordinated CR-001 relational tables (`facilities`, `facility_rooms`, `section_schedules` FKs & conflict trigger, `charge_catalog_items`, `tuition_other_charge_rules`, `targeted_charge_batches`, `targeted_charge_recipients`) into ordered migrations `0012`–`0013` and RLS policies in `0016`.
+
+---
+
 ## PROMPT-03 — Implement Supabase data and authorization
 
-- **Prompt Identifier:** `PROMPT-03` (`03A` Preparation & Read-Only Audit / `03B` Local Integration / `03C` Remote Authorized Migration)
-- **Implementation Status:** `BLOCKED` *(Phase 03A read-only inspection & PR #1 review complete; blocked on `D-08` Supabase MCP connection in Antigravity and owner decisions `D-03`–`D-06` + `D-08`)*
-- **Completed Tasks (Phase 03A Prep):**
-  1. Activated RSKYE VIBECODING Pipeline: fetched `origin/docs/rskye-pipeline-prompt03` (`845fbb2`) and read all 5 `.rskye/` files verbatim (`SKILL.md`, `AGENT_PROTOCOL.md`, `DECISION_REGISTER.md`, `TASK_QUEUE.json`, and complete `.rskye/instructions/PROMPT-03.md`).
-  2. Reviewed Pull Request #1 (`docs: establish RSKYE agent pipeline and full NAVIS Prompt 03`, DRAFT, `+250 / -0`, `MERGEABLE`, documentation-only; NOT merged per instructions).
-  3. Performed read-only MCP & VM tooling inspection: confirmed **no Supabase MCP/plugin is connected in this Antigravity session** (`Connected plugins: github` only; `supabase` exists in catalog but unconnected); verified Docker `29.10.0` is available locally, `supabase` CLI / `psql` not preinstalled, and zero database secrets/env vars exposed.
-  4. Audited `database/migrations/0001`–`0010` and `src/` against `.rskye/instructions/PROMPT-03.md`: identified `0009` `SECURITY DEFINER` (`search_path` / `app.current_user_id` GUC precedence / legacy `request.jwt.claim.sub`), partial RLS/grants across 62 tables, `pol_final_grades_read` leak, `C-08` permission drift, and `ApplicantExamRunner.jsx` / `EXAM_ANSWER_KEYS` client exposure.
-  5. Re-verified `main` (`4c89031`) baseline (`oxlint` 0/0, `vite build` pass, `tests/prompt02.verification.mjs` 10/10 pass).
-  6. Authored `.rskye/reports/implementation/PROMPT-03A-PREP-REPORT.md` on feature branch `feat/prompt-03a-prep` without modifying `main` or `docs/rskye-pipeline-prompt03`.
+- **Prompt Identifier:** `PROMPT-03` (`03A` Local Prep Complete / `03B` Local Stack / `03C` Remote Authorized Migration)
+- **Implementation Status:** `BLOCKED` *(Phase `03A` safe local deliverables implemented & verified; Phase `03B`/`03C` blocked pending `D-08` Supabase MCP connection & owner authorization)*
+- **Completed Tasks (Phase 03A Local Deliverables):**
+  1. Synced `origin/docs/rskye-pipeline-prompt03` (`b663619`) and read all `.rskye/` governance files including `PROMPT-03.md` Sections 01–23 + Appendix A (`CR-001`) + `CR-002`; kept PR #1 and PR #2 open & unmerged.
+  2. Authored ordered additive PostgreSQL migrations **`0011`–`0016`** in `database/migrations/` without altering `0001`–`0010`: identity/classification/permissions sync (`0011`), facilities/schedules/enrollment/curriculum/published grades (`0012`), charge catalog/targeted charges/transcripts/dual-control financial corrections (`0013`), provider-neutral payment checkout/webhooks (`0014`), fail-closed policy schemas with zero active unapproved values (`0015`), and hardened `SECURITY DEFINER` helpers (`SET search_path = public, pg_temp`, JWT-first `navis_current_user_id()`), `pol_final_grades_read` published-only fix, deny-by-default RLS, `security_invoker = true` views, and atomic RPCs (`0016`).
+  3. Removed client-exposed `EXAM_ANSWER_KEYS` export from `src/data/examMockData.js` and isolated dev sandbox scoring/quick-fill behind bare `import.meta.env.DEV` in `src/components/ApplicantExamRunner.jsx`; verified `dist/assets/*.js` contains `0` answer keys, `0` dev quick-fill controls, and `0` service-role keys.
+  4. Added `.env.example` (public variable names only) and fail-closed `src/services/supabaseClient.js` scaffold.
+  5. Added repeatable automated verification suite `tests/prompt03a_cr001_cr002.verification.mjs` and published `.rskye/reports/implementation/PROMPT-03A-CR001-CR002-REPORT.md`.
 - **Pending Tasks:**
   1. **Unblock `D-08` Read-Only MCP Inspection:** Owner connects Supabase plugin/MCP in Antigravity so project name, project ref ID, environment classification, and remote migration history can be verified read-only.
-  2. **Phase 03A Completion:** Author ordered corrective migrations `0011`–`0016`, local Supabase CLI alignment, Supabase client & domain service migration plan, and remove client-bundled `EXAM_ANSWER_KEYS` from production build.
-  3. **Phase 03B (Disposable Local Supabase Stack):** Execute fresh install + upgrade migrations and full authenticated multi-user RLS security tests (anonymous, cross-student, cross-campus, unpublished grades, prohibited writes, applicant conversion, capacity contention, rollback, answer-key protection).
-  4. **Phase 03C (Remote Non-Production Target — ONLY after explicit owner authorization):** Apply reviewed migrations `0011`–`0016` and run remote integration tests & Supabase security/performance advisors.
-- **Modified Files (Branch `feat/prompt-03a-prep`):**
-  - `.rskye/reports/implementation/PROMPT-03A-PREP-REPORT.md` *(created)*
-  - `NAVIS_V3_IMPLEMENTATION_PROGRESS.md` *(updated)*
-- **Database Changes:** **None** (strictly read-only inspection; zero remote or local migrations executed).
-- **Test Results:**
-  - `npm run lint` (`oxlint`): **PASS** (`0 warnings, 0 errors`, `1.1s`).
-  - `npm run build` (`vite build`): **PASS** (`2.25s`).
-  - `node tests/prompt02.verification.mjs`: **PASS** (`10/10` frontend assertions).
-  - Remote Supabase MCP inspection & database RLS integration tests: **BLOCKED / NOT EXECUTED** (Supabase MCP not connected in Antigravity; `D-08` target unverified).
-- **Git Commit Identifier:** `feat/prompt-03a-prep` (prep commit on top of `main` `4c89031`; PR #1 remains unmerged at `845fbb2`).
-- **Dependencies:** `PROMPT-02` (`4c89031`, `VERIFIED`), PR #1 review/merge decision, Supabase MCP connection (`D-08`).
-- **Decisions That Require Owner Approval:** `D-08` (connect Supabase MCP + verify target + explicit remote migration authorization), `D-03`, `D-04`, `D-05`, `D-06` (policy structures & activation values; all remain inactive/fail-closed until approved).
+  2. **Phase 03B (Disposable Local PostgreSQL / Supabase Stack):** Execute fresh install + upgrade migrations (`0001`–`0016`) and live authenticated multi-user RLS integration tests.
+  3. **Phase 03C (Remote Non-Production Target — ONLY after explicit owner authorization):** Apply reviewed migrations `0011`–`0016`, wire live Supabase queries replacing synthetic stores, and run Supabase security/performance advisors.
+- **Database Changes:** Authored local ordered SQL migrations `0011`–`0016` (16 migration files total; `0001`–`0010` untouched). **Zero remote migrations executed.**
+- **Test Results *(Frontend, Build, Static SQL & Chromium Verification — Live Supabase RLS NOT YET EXECUTED)*:**
+  - `npm run lint` (`oxlint`): **PASS** (`0 warnings, 0 errors`, 60 files).
+  - `npm run build` (`vite build`): **PASS** + zero answer-key / service-role leaks in `dist/assets/*.js`.
+  - `node tests/prompt02.verification.mjs`: **PASS** (`10/10`).
+  - `node tests/prompt03a_cr001_cr002.verification.mjs`: **PASS** (`9/9`).
+  - Playwright Chromium (`1440×900` expanded & collapsed, `1024×768`, `390×844`): **PASS** (`0` page errors; `16px` desktop / `12px` mobile equal insets).
+  - Live Supabase MCP inspection & DB RLS execution: **BLOCKED / NOT EXECUTED (`D-08`)**.
+- **Git Commit Identifier:** `feat/prompt-03a-prep` (verified local checkpoint on top of `1d8b05d` / `main` `4c89031`; PR #1 & PR #2 remain unmerged).
+- **Decisions That Require Owner Approval:** `D-08` (connect Supabase MCP + verify target + explicit remote migration authorization), `D-03`, `D-04`, `D-05`, `D-06` (policy activation values remain inactive/fail-closed), `D-02` (deferred to Prompt 04).
 
 ---
 

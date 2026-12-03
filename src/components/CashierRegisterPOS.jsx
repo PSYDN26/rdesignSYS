@@ -1,19 +1,23 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  getAssessments, 
-  subscribeAssessments, 
-  getOfficialReceipts, 
-  subscribeOfficialReceipts, 
+import {
+  getAssessments,
+  subscribeAssessments,
+  getOfficialReceipts,
+  subscribeOfficialReceipts,
   postPaymentAndIssueReceipt
 } from '../data/examMockData';
+import {
+  getTargetedChargesForStudent,
+  subscribeTargetedCharges,
+} from '../services/cr001DomainService';
 import crestEmblem from '../assets/SCMBT_Crest.png';
-import { 
-  Search, 
-  Printer, 
-  CheckCircle2, 
-  QrCode, 
-  Receipt, 
-  ShieldCheck, 
+import {
+  Search,
+  Printer,
+  CheckCircle2,
+  QrCode,
+  Receipt,
+  ShieldCheck,
   ChevronRight,
   Sparkles
 } from 'lucide-react';
@@ -24,14 +28,15 @@ const PRINT_DATE_FIXED = 'November 26, 2024';
 export default function CashierRegisterPOS({ onNavigateToCOE }) {
   const [assessmentsList, setAssessmentsList] = useState(getAssessments());
   const [receiptsList, setReceiptsList] = useState(getOfficialReceipts());
+  const [targetedTick, setTargetedTick] = useState(0);
   const [searchQuery, setSearchQuery] = useState('SCMBT-2024-0891');
   const [selectedAsmId, setSelectedAsmId] = useState(assessmentsList[0]?.id || '');
-  
+
   // Payment Form State
   const [paymentAmount, setPaymentAmount] = useState(10000.0);
   const [paymentMode, setPaymentMode] = useState('Cash');
   const [paymentPurpose, setPaymentPurpose] = useState('Downpayment (AY 2024–2025 2nd Semester)');
-  
+
   // Generated Receipt Modal / View
   const [activeReceipt, setActiveReceipt] = useState(receiptsList[0] || null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
@@ -42,9 +47,11 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
   useEffect(() => {
     const unsubAsm = subscribeAssessments((updated) => setAssessmentsList(updated));
     const unsubRcpt = subscribeOfficialReceipts((updated) => setReceiptsList(updated));
+    const unsubTargeted = subscribeTargetedCharges(() => setTargetedTick((t) => t + 1));
     return () => {
       unsubAsm();
       unsubRcpt();
+      unsubTargeted();
     };
   }, []);
 
@@ -75,6 +82,16 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
       {}
     );
   }, [assessmentsList, selectedAsmId, filteredAssessments]);
+
+  const activeTargetedCharges = useMemo(() => {
+    void targetedTick;
+    if (!activeAssessment?.cadetNumber) return [];
+    return getTargetedChargesForStudent(activeAssessment.cadetNumber);
+  }, [activeAssessment, targetedTick]);
+
+  const activeTargetedTotal = activeTargetedCharges.reduce((s, t) => s + Number(t.amount || 0), 0);
+  const effectiveTotalDue = Number(activeAssessment.totalAssessment || 0) + activeTargetedTotal;
+  const effectiveBalance = Math.max(0, effectiveTotalDue - Number(activeAssessment.paidAmount || 0));
 
   // Handle Post Payment
   const handlePostPayment = (e) => {
@@ -231,8 +248,8 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
 
               <div className="financial-meter-strip">
                 <div className="meter-col">
-                  <span>Total Assessed:</span>
-                  <strong className="tabular-nums">₱{Number(activeAssessment.totalAssessment || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                  <span>Total Assessed{activeTargetedTotal > 0 ? ` (+${activeTargetedCharges.length} Targeted)` : ''}:</span>
+                  <strong className="tabular-nums">₱{Number(effectiveTotalDue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
                 </div>
                 <div className="meter-col">
                   <span>Paid to Date:</span>
@@ -240,7 +257,7 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
                 </div>
                 <div className="meter-col meter-balance">
                   <span>Outstanding Balance:</span>
-                  <strong className="tabular-nums text-red">₱{Number(activeAssessment.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                  <strong className="tabular-nums text-red">₱{Number(effectiveBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
                 </div>
               </div>
             </div>

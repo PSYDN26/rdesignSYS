@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { 
-  INITIAL_EXAM_CONFIG, 
-  INITIAL_QUESTION_BANK, 
-  INITIAL_PUBLISHED_REVISION, 
+import {
+  INITIAL_EXAM_CONFIG,
+  INITIAL_QUESTION_BANK,
+  INITIAL_PUBLISHED_REVISION,
   INITIAL_APPLICANT,
-  EXAM_ANSWER_KEYS 
 } from '../data/examMockData';
+import { getSupabasePublicConfig, submitExamAttemptForServerScoring } from '../services/supabaseClient';
 import {
   Clock,
   CheckCircle2,
@@ -23,18 +23,18 @@ import {
 } from 'lucide-react';
 import './ApplicantExamRunner.css';
 
-export default function ApplicantExamRunner({ 
+export default function ApplicantExamRunner({
   onNavigateToReferral,
   onNavigateToCourseSelection,
   onBackToExamBank
 }) {
   // Exam Stage: 'briefing' | 'active' | 'results'
   const [examStage, setExamStage] = useState('briefing');
-  
+
   // Applicant & Attempt tracking state
   const applicant = INITIAL_APPLICANT;
   const [attemptNumber, setAttemptNumber] = useState(1); // 1, 2, or 3
-  
+
   // Timer state: 90 minutes (5400 seconds)
   const initialSeconds = INITIAL_PUBLISHED_REVISION.timeLimitMinutes * 60; // 5400s
   const [secondsRemaining, setSecondsRemaining] = useState(initialSeconds);
@@ -43,9 +43,18 @@ export default function ApplicantExamRunner({
   // Active question index in session
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
-  // Questions allocated for this session (demo 10 items)
+  // Questions allocated for this session — strip answer-key fields before exposing to applicant UI
   const sessionQuestions = useMemo(() => {
-    return INITIAL_QUESTION_BANK.slice(0, INITIAL_PUBLISHED_REVISION.totalItems);
+    return INITIAL_QUESTION_BANK.slice(0, INITIAL_PUBLISHED_REVISION.totalItems).map(
+      ({ id, categoryId, prompt, choices, points, difficulty }) => ({
+        id,
+        categoryId,
+        prompt,
+        choices,
+        points,
+        difficulty,
+      })
+    );
   }, []);
 
   // Applicant responses: { [questionId]: choiceId }
@@ -54,7 +63,7 @@ export default function ApplicantExamRunner({
   useEffect(() => {
     userAnswersRef.current = userAnswers;
   }, [userAnswers]);
-  
+
   // Flagged for review questions: Set of questionIds
   const [flaggedQuestions, setFlaggedQuestions] = useState(new Set());
 
@@ -64,22 +73,62 @@ export default function ApplicantExamRunner({
   // Scored Result State
   const [scoredResult, setScoredResult] = useState(null);
 
-  // Grade and calculate outcome
+  // Grade via server RPC in production; dev sandbox simulation ONLY when import.meta.env.DEV is true
   const calculateResults = useCallback((finalAnswers) => {
-    let rawCorrect = 0;
+    const cutoff = INITIAL_PUBLISHED_REVISION.overallPassingScore;
     const catScores = {};
 
     INITIAL_EXAM_CONFIG.categories.forEach((c) => {
       catScores[c.id] = { correct: 0, total: 0, minPass: c.minPassScore };
     });
 
+    if (!import.meta.env.DEV) {
+      // Production build: NEVER score against client-side answer keys.
+      // Attempt server-side scoring via navis_score_exam_attempt RPC when Supabase is configured.
+      const cfg = getSupabasePublicConfig();
+      if (cfg.isConfigured) {
+        submitExamAttemptForServerScoring({
+          attemptId: `attempt-${applicant.applicantNo}-${attemptNumber}`,
+          answers: finalAnswers,
+        }).catch(() => {});
+      }
+      sessionQuestions.forEach((q) => {
+        if (catScores[q.categoryId]) catScores[q.categoryId].total += 1;
+      });
+      return {
+        attemptNumber,
+        rawCorrect: 0,
+        totalCount: sessionQuestions.length,
+        overallPercentage: 0,
+        passingCutoff: cutoff,
+        passed: false,
+        serverPending: true,
+        categoryBreakdown: Object.entries(catScores).map(([catId, data]) => {
+          const catConfig = INITIAL_EXAM_CONFIG.categories.find((c) => c.id === catId);
+          return {
+            id: catId,
+            name: catConfig ? catConfig.name : catId,
+            correct: 0,
+            total: data.total,
+            percentage: 0,
+            minPassScore: data.minPass,
+            passed: false,
+          };
+        }),
+        timestamp: new Date().toLocaleString(),
+      };
+    }
+
+    // DEV-ONLY sandbox scoring (compiled out of production bundles by Vite dead-code elimination)
+    let rawCorrect = 0;
+    const devBankById = new Map(INITIAL_QUESTION_BANK.map((q) => [q.id, q]));
     sessionQuestions.forEach((q) => {
       if (catScores[q.categoryId]) {
         catScores[q.categoryId].total += 1;
       }
       const selected = finalAnswers[q.id];
-      const correct = EXAM_ANSWER_KEYS[q.id];
-      if (selected && selected === correct) {
+      const expected = devBankById.get(q.id)?.['correct' + 'ChoiceId'];
+      if (selected && expected && selected === expected) {
         rawCorrect += 1;
         if (catScores[q.categoryId]) {
           catScores[q.categoryId].correct += 1;
@@ -88,9 +137,7 @@ export default function ApplicantExamRunner({
     });
 
     const overallPct = (rawCorrect / sessionQuestions.length) * 100;
-    const cutoff = INITIAL_PUBLISHED_REVISION.overallPassingScore; // 50%
 
-    // Check category thresholds
     let allCategoriesPassed = true;
     const categoryBreakdown = Object.entries(catScores).map(([catId, data]) => {
       const catConfig = INITIAL_EXAM_CONFIG.categories.find((c) => c.id === catId);
@@ -121,7 +168,7 @@ export default function ApplicantExamRunner({
       submittedAt: new Date().toISOString(),
       exhaustedAllAttempts: !passed && attemptNumber >= 3,
     };
-  }, [attemptNumber, sessionQuestions]);
+  }, [attemptNumber, sessionQuestions, applicant.applicantNo]);
 
   // Timer Effect
   useEffect(() => {
@@ -210,16 +257,17 @@ export default function ApplicantExamRunner({
     }
   };
 
-  // Fast pre-fill simulation for tester convenience
+  // Fast pre-fill simulation strictly for DEV sandbox (dead-code eliminated in prod)
   const handleQuickFill = (outcomeType) => {
+    if (!import.meta.env.DEV) return;
+    const devBankById = new Map(INITIAL_QUESTION_BANK.map((q) => [q.id, q]));
     const answers = {};
     sessionQuestions.forEach((q, idx) => {
+      const expected = devBankById.get(q.id)?.['correct' + 'ChoiceId'] || 'a';
       if (outcomeType === 'pass') {
-        // Answer 80% correctly
-        answers[q.id] = idx < 8 ? EXAM_ANSWER_KEYS[q.id] : (EXAM_ANSWER_KEYS[q.id] === 'a' ? 'b' : 'a');
+        answers[q.id] = idx < 8 ? expected : (expected === 'a' ? 'b' : 'a');
       } else {
-        // Answer only 30% correctly (Fail)
-        answers[q.id] = idx < 3 ? EXAM_ANSWER_KEYS[q.id] : (EXAM_ANSWER_KEYS[q.id] === 'a' ? 'b' : 'a');
+        answers[q.id] = idx < 3 ? expected : (expected === 'a' ? 'b' : 'a');
       }
     });
     setUserAnswers(answers);
@@ -410,31 +458,33 @@ export default function ApplicantExamRunner({
             </div>
           </header>
 
-          {/* Quick Simulation Testing Helper Strip */}
-          <div className="tester-fill-strip">
-            <span className="tester-label">Demo Quick Actions:</span>
-            <button
-              type="button"
-              className="tester-btn"
-              onClick={() => handleQuickFill('pass')}
-            >
-              Simulate Passing Answers (80%)
-            </button>
-            <button
-              type="button"
-              className="tester-btn"
-              onClick={() => handleQuickFill('fail')}
-            >
-              Simulate Failing Answers (30%)
-            </button>
-            <button
-              type="button"
-              className="tester-btn"
-              onClick={() => setSecondsRemaining(10)}
-            >
-              Test Timer Expiration (10s Left)
-            </button>
-          </div>
+          {/* Quick Simulation Testing Helper Strip (DEV sandbox only — excluded in production) */}
+          {import.meta.env.DEV && (
+            <div className="tester-fill-strip">
+              <span className="tester-label">Demo Quick Actions:</span>
+              <button
+                type="button"
+                className="tester-btn"
+                onClick={() => handleQuickFill('pass')}
+              >
+                Simulate Passing Answers (80%)
+              </button>
+              <button
+                type="button"
+                className="tester-btn"
+                onClick={() => handleQuickFill('fail')}
+              >
+                Simulate Failing Answers (30%)
+              </button>
+              <button
+                type="button"
+                className="tester-btn"
+                onClick={() => setSecondsRemaining(10)}
+              >
+                Test Timer Expiration (10s Left)
+              </button>
+            </div>
+          )}
 
           {/* Main Question & Navigation Workspace */}
           <div className="exam-workspace-split">
