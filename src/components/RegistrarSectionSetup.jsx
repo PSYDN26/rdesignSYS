@@ -4,6 +4,7 @@ import {
   getSubjects,
   subscribeSubjects,
   updateSection,
+  deleteSection,
 } from '../data/examMockData';
 import {
   CAMPUSES,
@@ -821,7 +822,11 @@ export default function RegistrarSectionSetup({ onNavigateToRuns, onNavigateToFa
                               destructive: true,
                               disabled: enrolled > 0,
                               disabledReason: 'Cannot remove a section with enrolled students',
-                              onClick: () => {},
+                              onClick: () => {
+                                deleteSection(sec.id);
+                                setSectionsList(getNormalizedSections());
+                                setNotice(`Removed section ${secLabel} (${sec.subjectCode}).`);
+                              },
                             },
                           ]}
                         />
