@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "repository": "PSYDN26/rdesignSYS",
+  "progress_register": "NAVIS_V3_IMPLEMENTATION_PROGRESS.md",
+  "decision_register": ".rskye/DECISION_REGISTER.md",
+  "tasks": [
+    {
+      "id": "PROMPT-01",
+      "status": "VERIFIED_REPORTED"
+    },
+    {
+      "id": "PROMPT-02",
+      "status": "VERIFIED_REPORTED",
+      "independent_review": "PENDING"
+    },
+    {
+      "id": "PROMPT-03",
+      "status": "PREPARED_AWAITING_OWNER_EXECUTION",
+      "instruction": ".rskye/instructions/PROMPT-03.md",
+      "dependencies": [
+        "PROMPT-02"
+      ],
+      "allowed_scope": "Preparation and read-only inspection after owner starts task; no remote writes",
+      "gates": [
+        "D-03",
+        "D-04",
+        "D-05",
+        "D-06",
+        "D-08"
+      ],
+      "remote_migration_authorized": false
+    },
+    {
+      "id": "PROMPT-04",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-03"
+      ]
+    },
+    {
+      "id": "PROMPT-05",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-02",
+        "PROMPT-03"
+      ]
+    },
+    {
+      "id": "PROMPT-06",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-03",
+        "PROMPT-04",
+        "PROMPT-05"
+      ]
+    }
+  ]
+}
