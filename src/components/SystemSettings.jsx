@@ -1,51 +1,24 @@
 import React, { useState } from 'react';
-import { 
-  SYSTEM_ROLES, 
-  ROLE_TAB_MAP 
-} from '../data/examMockData';
-import { 
-  Users, 
-  UserCheck, 
-  ArrowRight, 
-  CheckCircle2, 
-  Sparkles, 
-  Shield, 
-  BookOpen, 
-  Layers, 
-  FileSpreadsheet, 
-  Calculator, 
-  ShieldCheck, 
-  ClipboardCheck, 
-  Receipt, 
-  FileCheck2, 
-  GraduationCap, 
-  Brain, 
-  LayoutGrid, 
+import { SYSTEM_ROLES } from '../data/examMockData';
+import {
+  Users,
+  UserCheck,
+  ArrowRight,
+  CheckCircle2,
+  Sparkles,
+  Shield,
+  ShieldCheck,
   ExternalLink
 } from 'lucide-react';
+import { NavigationConfigurationService } from '../navigation/NavigationConfigurationService';
+import { collectAuthorizedPages } from '../navigation/NavigationPermissionFilter';
+import { getPageByTabId } from '../navigation/NavigationRegistry';
 import './SystemSettings.css';
 
-// Page Registry mapping tab IDs to display labels and icons
-const PAGE_REGISTRY = {
-  'home': { label: 'Dashboard', icon: LayoutGrid, desc: 'Central institutional portal hub' },
-  'gate-7': { label: 'Subject Master List', icon: BookOpen, desc: 'Course catalog & prerequisite master' },
-  'gate-8': { label: 'Curriculum Builder', icon: Layers, desc: 'Degree program year/semester grid' },
-  'gate-9': { label: 'Enrollment Run Setup', icon: FileSpreadsheet, desc: 'Term activation & offered subjects' },
-  'gate-10': { label: 'Section Management', icon: Users, desc: 'Capacity & preferential slot allocation' },
-  'gate-11': { label: 'Tuition Assessment', icon: Calculator, desc: 'Tuition fees & course installment rates' },
-  'gate-12': { label: 'Academic Clearance', icon: ShieldCheck, desc: 'Parallel department clearance & slip' },
-  'gate-13': { label: 'Interim Evaluation', icon: ClipboardCheck, desc: '3-Tab prerequisite audit & assessment' },
-  'gate-14a': { label: 'Receipt Series Manager', icon: FileSpreadsheet, desc: 'Cashier OR booklet range allocation' },
-  'gate-14b': { label: 'Cashier Register POS', icon: Receipt, desc: 'Payment register, permit unlock & SOA' },
-  'gate-15': { label: 'Enrollment Confirmation & COE', icon: FileCheck2, desc: 'Official COE validation & printout' },
-  'exam-bank': { label: 'Guidance Exam Bank', icon: BookOpen, desc: 'Institutional entrance exam authoring' },
-  'applicant-exam': { label: 'Entrance Exam Runner', icon: ClipboardCheck, desc: 'Timed 90-minute applicant test' },
-  'referral-slip': { label: 'Guidance Referral Slip', icon: FileCheck2, desc: 'Physical referral for RPM evaluation' },
-  'aptitude-results': { label: 'RPM Aptitude Encoding', icon: Brain, desc: 'Mode A/B psychological test encoding' },
-  'legacy-migration': { label: 'Legacy Exam Migration', icon: FileSpreadsheet, desc: 'Paper archive digitalization & EVP sign-off' },
-  'faculty-roster': { label: 'Class Roster Sheet', icon: GraduationCap, desc: 'Section roll & student baseline readiness' },
-  'profile': { label: 'Cadet Profile Form', icon: Users, desc: '5-Step Philippine standard biodata sheet' },
-};
+function getAuthorizedTabIdsForRole(roleId) {
+  const nav = NavigationConfigurationService.getNavigationForRole(roleId);
+  return collectAuthorizedPages(nav.rootItems).map((p) => p.tab_id);
+}
 
 export default function SystemSettings({
   currentRole,
@@ -60,10 +33,10 @@ export default function SystemSettings({
   };
 
   const handleSelectRole = (roleId, targetTab = null) => {
-    onRoleChange(roleId);
+    onRoleChange(roleId, targetTab);
     const roleObj = SYSTEM_ROLES.find((r) => r.id === roleId);
     showToast(`Switched active user to ${roleObj?.label} (${roleObj?.user?.name}).`);
-    if (targetTab && onNavigateToTab) {
+    if (targetTab && onNavigateToTab && roleId === currentRole) {
       onNavigateToTab(targetTab);
     }
   };
@@ -109,7 +82,7 @@ export default function SystemSettings({
         <div className="roles-cards-grid">
           {SYSTEM_ROLES.map((role) => {
             const isCurrent = currentRole === role.id;
-            const allowedTabs = ROLE_TAB_MAP[role.id] || [];
+            const allowedTabs = getAuthorizedTabIdsForRole(role.id);
             const pageCount = allowedTabs.length;
 
             return (
@@ -144,16 +117,16 @@ export default function SystemSettings({
                   </div>
                   <div className="pages-tags-container">
                     {allowedTabs.map((tabId) => {
-                      const pageInfo = PAGE_REGISTRY[tabId] || { label: tabId };
+                      const pageInfo = getPageByTabId(tabId) || { title: tabId, label: tabId };
                       return (
                         <button
                           key={tabId}
                           type="button"
                           className="page-jump-chip"
-                          title={`Jump to ${pageInfo.label} as ${role.label}`}
+                          title={`Jump to ${pageInfo.title || pageInfo.label} as ${role.label}`}
                           onClick={() => handleSelectRole(role.id, tabId)}
                         >
-                          <span>{pageInfo.label}</span>
+                          <span>{pageInfo.title || pageInfo.label}</span>
                           <ExternalLink size={10} />
                         </button>
                       );
@@ -211,7 +184,7 @@ export default function SystemSettings({
             </thead>
             <tbody>
               {SYSTEM_ROLES.map((role) => {
-                const allowedTabs = ROLE_TAB_MAP[role.id] || [];
+                const allowedTabs = getAuthorizedTabIdsForRole(role.id);
                 const isCurrent = currentRole === role.id;
 
                 let roleResponsibilities = '';
@@ -264,16 +237,19 @@ export default function SystemSettings({
                     </td>
                     <td>
                       <div className="matrix-links-list">
-                        {allowedTabs.map((tabId) => (
-                          <button
-                            key={tabId}
-                            type="button"
-                            className="btn-matrix-link"
-                            onClick={() => handleSelectRole(role.id, tabId)}
-                          >
-                            {PAGE_REGISTRY[tabId]?.label || tabId}
-                          </button>
-                        ))}
+                        {allowedTabs.map((tabId) => {
+                          const pageInfo = getPageByTabId(tabId);
+                          return (
+                            <button
+                              key={tabId}
+                              type="button"
+                              className="btn-matrix-link"
+                              onClick={() => handleSelectRole(role.id, tabId)}
+                            >
+                              {pageInfo?.title || pageInfo?.label || tabId}
+                            </button>
+                          );
+                        })}
                       </div>
                     </td>
                   </tr>

@@ -1,0 +1,645 @@
+{
+  "schema_version": 1,
+  "config_family": "interface.navigation",
+  "default_navigation_settings": {
+    "max_visible_items": 7,
+    "recommended_max_depth": 3,
+    "back_position": "first",
+    "submenu_behavior": "replace",
+    "transition": "horizontal_slide",
+    "transition_duration_ms": 220
+  },
+  "roles": {
+    "registrar": {
+      "schema_version": 1,
+      "role_key": "registrar",
+      "default_page_key": "registrar.subjects",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "registrar_dashboard",
+          "label": "Dashboard",
+          "icon_key": "layout-grid",
+          "type": "page",
+          "page_key": "portal.dashboard",
+          "required_permissions": ["screen:dashboard:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "registrar_curriculum_group",
+          "label": "Curriculum",
+          "icon_key": "layers",
+          "type": "group",
+          "required_permissions": ["product:registrar:view"],
+          "order": 2,
+          "enabled": true,
+          "children": [
+            {
+              "id": "registrar_subjects",
+              "label": "Subjects",
+              "icon_key": "book-open",
+              "type": "page",
+              "page_key": "registrar.subjects",
+              "required_permissions": ["screen:subjects:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "registrar_curriculum",
+              "label": "Builder",
+              "icon_key": "layers",
+              "type": "page",
+              "page_key": "registrar.curriculum",
+              "required_permissions": ["screen:curriculum:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "registrar_enrollment_group",
+          "label": "Enrollment",
+          "icon_key": "clipboard-check",
+          "type": "group",
+          "required_permissions": ["product:registrar:view"],
+          "order": 3,
+          "enabled": true,
+          "children": [
+            {
+              "id": "registrar_enrollment_runs",
+              "label": "Runs",
+              "icon_key": "file-spreadsheet",
+              "type": "page",
+              "page_key": "registrar.enrollment_runs",
+              "required_permissions": ["screen:enrollment_runs:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "registrar_sections",
+              "label": "Sections",
+              "icon_key": "users",
+              "type": "page",
+              "page_key": "registrar.sections",
+              "required_permissions": ["screen:sections:view"],
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "registrar_clearance",
+              "label": "Clearance",
+              "icon_key": "shield-check",
+              "type": "page",
+              "page_key": "enrollment.clearance",
+              "required_permissions": ["screen:clearance:view"],
+              "order": 3,
+              "enabled": true
+            },
+            {
+              "id": "registrar_evaluation",
+              "label": "Evaluation",
+              "icon_key": "clipboard-check",
+              "type": "page",
+              "page_key": "enrollment.evaluation",
+              "required_permissions": ["screen:evaluation:view"],
+              "order": 4,
+              "enabled": true
+            },
+            {
+              "id": "registrar_confirmation",
+              "label": "Confirmation",
+              "icon_key": "file-check-2",
+              "type": "page",
+              "page_key": "registrar.enrollment_confirm",
+              "required_permissions": ["screen:enrollment_confirm:view"],
+              "order": 5,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "registrar_cashiering_group",
+          "label": "Cashiering",
+          "icon_key": "receipt",
+          "type": "group",
+          "required_permissions": ["product:finance:view"],
+          "order": 4,
+          "enabled": true,
+          "children": [
+            {
+              "id": "registrar_receipt_series",
+              "label": "Series",
+              "icon_key": "file-spreadsheet",
+              "type": "page",
+              "page_key": "cashier.receipt_series",
+              "required_permissions": ["screen:receipt_series:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "registrar_cashier_pos",
+              "label": "Payments",
+              "icon_key": "receipt",
+              "type": "page",
+              "page_key": "cashier.pos",
+              "required_permissions": ["screen:cashier_pos:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "registrar_rosters",
+          "label": "Rosters",
+          "icon_key": "graduation-cap",
+          "type": "page",
+          "page_key": "faculty.roster",
+          "required_permissions": ["screen:faculty_roster:view"],
+          "order": 5,
+          "enabled": true
+        }
+      ]
+    },
+    "evaluator": {
+      "schema_version": 1,
+      "role_key": "evaluator",
+      "default_page_key": "enrollment.evaluation",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "evaluator_evaluation",
+          "label": "Evaluation",
+          "icon_key": "clipboard-check",
+          "type": "page",
+          "page_key": "enrollment.evaluation",
+          "required_permissions": ["screen:evaluation:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "evaluator_clearance",
+          "label": "Clearance",
+          "icon_key": "shield-check",
+          "type": "page",
+          "page_key": "enrollment.clearance",
+          "required_permissions": ["screen:clearance:view"],
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "evaluator_curriculum_group",
+          "label": "Curriculum",
+          "icon_key": "layers",
+          "type": "group",
+          "required_permissions": ["product:registrar:view"],
+          "order": 3,
+          "enabled": true,
+          "children": [
+            {
+              "id": "evaluator_subjects",
+              "label": "Subjects",
+              "icon_key": "book-open",
+              "type": "page",
+              "page_key": "registrar.subjects",
+              "required_permissions": ["screen:subjects:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "evaluator_curriculum",
+              "label": "Builder",
+              "icon_key": "layers",
+              "type": "page",
+              "page_key": "registrar.curriculum",
+              "required_permissions": ["screen:curriculum:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "evaluator_scheduling_group",
+          "label": "Scheduling",
+          "icon_key": "users",
+          "type": "group",
+          "required_permissions": ["product:registrar:view"],
+          "order": 4,
+          "enabled": true,
+          "children": [
+            {
+              "id": "evaluator_runs",
+              "label": "Runs",
+              "icon_key": "file-spreadsheet",
+              "type": "page",
+              "page_key": "registrar.enrollment_runs",
+              "required_permissions": ["screen:enrollment_runs:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "evaluator_sections",
+              "label": "Sections",
+              "icon_key": "users",
+              "type": "page",
+              "page_key": "registrar.sections",
+              "required_permissions": ["screen:sections:view"],
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "evaluator_rosters",
+              "label": "Rosters",
+              "icon_key": "graduation-cap",
+              "type": "page",
+              "page_key": "faculty.roster",
+              "required_permissions": ["screen:faculty_roster:view"],
+              "order": 3,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "accounting_officer": {
+      "schema_version": 1,
+      "role_key": "accounting_officer",
+      "default_page_key": "accounting.tuition",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "accounting_dashboard",
+          "label": "Dashboard",
+          "icon_key": "layout-grid",
+          "type": "page",
+          "page_key": "portal.dashboard",
+          "required_permissions": ["screen:dashboard:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "accounting_tuition",
+          "label": "Tuition",
+          "icon_key": "calculator",
+          "type": "page",
+          "page_key": "accounting.tuition",
+          "required_permissions": ["screen:tuition:view"],
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "accounting_assessment",
+          "label": "Assessment",
+          "icon_key": "clipboard-check",
+          "type": "page",
+          "page_key": "enrollment.evaluation",
+          "required_permissions": ["screen:evaluation:view"],
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "accounting_payments",
+          "label": "Payments",
+          "icon_key": "receipt",
+          "type": "page",
+          "page_key": "cashier.pos",
+          "required_permissions": ["screen:cashier_pos:view"],
+          "order": 4,
+          "enabled": true
+        }
+      ]
+    },
+    "cashier": {
+      "schema_version": 1,
+      "role_key": "cashier",
+      "default_page_key": "cashier.pos",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "cashier_dashboard",
+          "label": "Dashboard",
+          "icon_key": "layout-grid",
+          "type": "page",
+          "page_key": "portal.dashboard",
+          "required_permissions": ["screen:dashboard:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "cashier_pos",
+          "label": "Payments",
+          "icon_key": "receipt",
+          "type": "page",
+          "page_key": "cashier.pos",
+          "required_permissions": ["screen:cashier_pos:view"],
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "cashier_series",
+          "label": "Series",
+          "icon_key": "file-spreadsheet",
+          "type": "page",
+          "page_key": "cashier.receipt_series",
+          "required_permissions": ["screen:receipt_series:view"],
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "cashier_verification_group",
+          "label": "Verification",
+          "icon_key": "shield-check",
+          "type": "group",
+          "required_permissions": ["product:finance:view"],
+          "order": 4,
+          "enabled": true,
+          "children": [
+            {
+              "id": "cashier_clearance",
+              "label": "Clearance",
+              "icon_key": "shield-check",
+              "type": "page",
+              "page_key": "enrollment.clearance",
+              "required_permissions": ["screen:clearance:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "cashier_assessment",
+              "label": "Assessment",
+              "icon_key": "clipboard-check",
+              "type": "page",
+              "page_key": "enrollment.evaluation",
+              "required_permissions": ["screen:evaluation:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "cadet": {
+      "schema_version": 1,
+      "role_key": "cadet",
+      "default_page_key": "registrar.enrollment_confirm",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "cadet_profile",
+          "label": "Profile",
+          "icon_key": "users",
+          "type": "page",
+          "page_key": "student.profile",
+          "required_permissions": ["screen:student_profile:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "cadet_enrollment_group",
+          "label": "Enrollment",
+          "icon_key": "file-check-2",
+          "type": "group",
+          "required_permissions": ["product:student_portal:view"],
+          "order": 2,
+          "enabled": true,
+          "children": [
+            {
+              "id": "cadet_clearance",
+              "label": "Clearance",
+              "icon_key": "shield-check",
+              "type": "page",
+              "page_key": "enrollment.clearance",
+              "required_permissions": ["screen:clearance:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "cadet_assessment",
+              "label": "Assessment",
+              "icon_key": "clipboard-check",
+              "type": "page",
+              "page_key": "enrollment.evaluation",
+              "required_permissions": ["screen:evaluation:view"],
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "cadet_coe",
+              "label": "COE",
+              "icon_key": "file-check-2",
+              "type": "page",
+              "page_key": "registrar.enrollment_confirm",
+              "required_permissions": ["screen:enrollment_confirm:view"],
+              "order": 3,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "cadet_finance_group",
+          "label": "Finance",
+          "icon_key": "receipt",
+          "type": "group",
+          "required_permissions": ["product:student_portal:view"],
+          "order": 3,
+          "enabled": true,
+          "children": [
+            {
+              "id": "cadet_tuition",
+              "label": "Tuition",
+              "icon_key": "calculator",
+              "type": "page",
+              "page_key": "accounting.tuition",
+              "required_permissions": ["screen:tuition:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "cadet_receipts",
+              "label": "Receipts",
+              "icon_key": "receipt",
+              "type": "page",
+              "page_key": "cashier.pos",
+              "required_permissions": ["screen:cashier_pos:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "guidance": {
+      "schema_version": 1,
+      "role_key": "guidance",
+      "default_page_key": "guidance.aptitude_results",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "guidance_aptitude",
+          "label": "Aptitude",
+          "icon_key": "brain",
+          "type": "page",
+          "page_key": "guidance.aptitude_results",
+          "required_permissions": ["screen:aptitude_results:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "guidance_referrals",
+          "label": "Referrals",
+          "icon_key": "file-text",
+          "type": "page",
+          "page_key": "guidance.referral_slip",
+          "required_permissions": ["screen:referral_slip:view"],
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "guidance_exams_group",
+          "label": "Exams",
+          "icon_key": "book-open",
+          "type": "group",
+          "required_permissions": ["product:admissions:view"],
+          "order": 3,
+          "enabled": true,
+          "children": [
+            {
+              "id": "guidance_exam_bank",
+              "label": "Exam Bank",
+              "icon_key": "book-open",
+              "type": "page",
+              "page_key": "guidance.exam_bank",
+              "required_permissions": ["screen:exam_bank:view"],
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "guidance_exam_runner",
+              "label": "Exam Runner",
+              "icon_key": "clipboard-check",
+              "type": "page",
+              "page_key": "guidance.applicant_exam",
+              "required_permissions": ["screen:applicant_exam:view"],
+              "order": 2,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "faculty": {
+      "schema_version": 1,
+      "role_key": "faculty",
+      "default_page_key": "faculty.roster",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "faculty_rosters",
+          "label": "Rosters",
+          "icon_key": "graduation-cap",
+          "type": "page",
+          "page_key": "faculty.roster",
+          "required_permissions": ["screen:faculty_roster:view"],
+          "order": 1,
+          "enabled": true
+        }
+      ]
+    },
+    "executive_vp": {
+      "schema_version": 1,
+      "role_key": "executive_vp",
+      "default_page_key": "guidance.legacy_migration",
+      "navigation_settings": {
+        "max_visible_items": 7,
+        "recommended_max_depth": 3,
+        "back_position": "first",
+        "submenu_behavior": "replace",
+        "transition": "horizontal_slide",
+        "transition_duration_ms": 220
+      },
+      "items": [
+        {
+          "id": "evp_migration",
+          "label": "Migration",
+          "icon_key": "file-spreadsheet",
+          "type": "page",
+          "page_key": "guidance.legacy_migration",
+          "required_permissions": ["screen:legacy_migration:view"],
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "evp_dashboard",
+          "label": "Dashboard",
+          "icon_key": "layout-grid",
+          "type": "page",
+          "page_key": "portal.dashboard",
+          "required_permissions": ["screen:dashboard:view"],
+          "order": 2,
+          "enabled": true
+        }
+      ]
+    }
+  },
+  "utilities": [
+    {
+      "id": "utility_signout",
+      "label": "Signout",
+      "icon_key": "log-out",
+      "type": "utility",
+      "action_key": "auth.signout",
+      "required_permissions": [],
+      "order": 1,
+      "enabled": true
+    }
+  ]
+}

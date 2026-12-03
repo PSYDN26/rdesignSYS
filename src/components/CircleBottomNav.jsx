@@ -1,35 +1,34 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  ClipboardCheck, 
-  Building2, 
-  Users, 
+import {
   MoreHorizontal,
-  GraduationCap,
-  Wallet,
-  TrendingUp,
+  ArrowLeft,
+  ChevronRight,
   LogOut,
   X
 } from 'lucide-react';
 import shipMenuImg from '../assets/scmbt-ship-menu.png';
+import { useNavigation } from '../navigation/useNavigation';
+import { getRegisteredIcon } from '../navigation/NavigationRegistry';
+import { doesGroupContainTab } from '../navigation/NavigationPermissionFilter';
 import './CircleBottomNav.css';
 
 /**
  * CircleBottomNav
- * Sizing and layout matching circle-cta-fullwidth-mobile-preview.html:
- * - Height: 78px (+ safe-area-inset-bottom)
- * - Full-bleed viewport dock: width 100%, max-width none
- * - SVG Formula: w = navWidth, c = w/2, s = 61, d = 42
- *   `M 9 0 H ${c-s} C ${c-35} 0 ${c-36} ${d} ${c} ${d} C ${c+36} ${d} ${c+35} 0 ${c+s} 0 H ${w-9} Q ${w} 0 ${w} 9 V 78 H 0 V 9 Q 0 0 9 0 Z`
- * - Center CTA button: 68px x 68px, top: -34px, 4px border
- * - Label: top 54px, 11.5px / 14px line-height
- * - SCMBT tokens: #042B4E Dark Navy, #F98809 Amber, white disc with ship emblem
+ * Preserves the SCMBT full-bleed curved-notch mobile dock while sharing the exact
+ * same configuration-driven NavigationProvider tree and permission filter as desktop.
+ * Inside the More drawer, uses hierarchical submenu replacement with a first-position Back item.
  */
-export default function CircleBottomNav({
-  activeTab = 'profile',
-  onTabSelect,
-  todoBadge = 1,
-}) {
+export default function CircleBottomNav({ onUtilityAction }) {
+  const {
+    activeTree,
+    authorizedPages,
+    activePage,
+    utilities,
+    navigateToPage,
+  } = useNavigation();
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [drawerStack, setDrawerStack] = useState([]);
   const containerRef = useRef(null);
   const [navWidth, setNavWidth] = useState(390);
 
@@ -49,54 +48,87 @@ export default function CircleBottomNav({
     return () => observer.disconnect();
   }, []);
 
-  // Exact formula from circle-cta-fullwidth-mobile-preview.html
+  // Curved-notch SVG formula
   const height = 78;
   const c = navWidth / 2;
   const s = 61;
   const d = 42;
   const svgPath = `M 9 0 H ${c - s} C ${c - 35} 0 ${c - 36} ${d} ${c} ${d} C ${c + 36} ${d} ${c + 35} 0 ${c + s} 0 H ${navWidth - 9} Q ${navWidth} 0 ${navWidth} 9 V ${height} H 0 V 9 Q 0 0 9 0 Z`;
 
-  const mainTabs = [
-    { id: 'todo', label: 'Tasks', icon: ClipboardCheck, badge: todoBadge },
-    { id: 'campus', label: 'Campus', icon: Building2 },
-    // Center is SCMBT Ship (Home)
-    { id: 'profile', label: 'Profile', icon: Users },
-    { id: 'more', label: 'More', icon: MoreHorizontal, isAction: true },
-  ];
+  // Derive top dock items directly from the active role's authorized pages (max 3 direct slots + Home CTA + More)
+  const dockPages = authorizedPages.slice(0, 3);
+  const homeTargetTab = authorizedPages.some((p) => p.tab_id === 'home')
+    ? 'home'
+    : authorizedPages[0]?.tab_id || 'settings';
 
-  const secondaryTabs = [
-    { id: 'academics', label: 'Academics', icon: GraduationCap },
-    { id: 'finance', label: 'Finance', icon: Wallet },
-    { id: 'analytics', label: 'Analytics', icon: TrendingUp },
-    { id: 'signout', label: 'Signout', icon: LogOut, isDanger: true },
-  ];
+  const activeDrawerGroup =
+    drawerStack.length > 0 ? drawerStack[drawerStack.length - 1] : null;
+  const drawerItems = activeDrawerGroup ? activeDrawerGroup.children || [] : activeTree;
 
-  const handleTabClick = (tab) => {
-    if (tab.isAction) {
-      setIsDrawerOpen(true);
-    } else {
-      if (onTabSelect) onTabSelect(tab.id);
+  const openDrawer = () => {
+    setDrawerStack([]);
+    setIsDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+    setDrawerStack([]);
+  };
+
+  const handleDrawerItemClick = (item) => {
+    if (item.type === 'group') {
+      setDrawerStack((prev) => [...prev, item]);
+    } else if (item.type === 'page') {
+      navigateToPage(item.tab_id, { reconstructPath: true });
+      closeDrawer();
     }
   };
 
-  const handleSecondarySelect = (tabId) => {
-    setIsDrawerOpen(false);
-    if (tabId === 'signout') {
+  const handleDrawerBack = () => {
+    setDrawerStack((prev) => prev.slice(0, -1));
+  };
+
+  const handleSignout = (utilItem) => {
+    closeDrawer();
+    if (onUtilityAction) {
+      onUtilityAction(utilItem);
+    } else if (window.confirm('Are you sure you want to sign out?')) {
       alert('Signed out successfully.');
-    } else if (onTabSelect) {
-      onTabSelect(tabId);
     }
+  };
+
+  const renderDockTab = (entry, idx) => {
+    if (!entry) {
+      return <span key={`spacer-${idx}`} className="circle-bottom-nav__tab" aria-hidden="true" />;
+    }
+    const Icon = getRegisteredIcon(entry.icon_key);
+    const isActive = activePage === entry.tab_id;
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        className={`circle-bottom-nav__tab ${isActive ? 'is-active' : ''}`}
+        onClick={() => navigateToPage(entry.tab_id, { reconstructPath: true })}
+        aria-label={entry.label}
+        aria-current={isActive ? 'page' : undefined}
+      >
+        <span className="circle-bottom-nav__icon">
+          <Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} />
+        </span>
+        <span className="circle-bottom-nav__label">{entry.label}</span>
+      </button>
+    );
   };
 
   return (
     <>
-      <nav 
-        className="circle-bottom-nav" 
-        role="navigation" 
+      <nav
+        className="circle-bottom-nav"
+        role="navigation"
         aria-label="Bottom navigation"
         ref={containerRef}
       >
-        <svg 
+        <svg
           className="circle-bottom-nav__background"
           viewBox={`0 0 ${navWidth} ${height}`}
           xmlns="http://www.w3.org/2000/svg"
@@ -107,74 +139,36 @@ export default function CircleBottomNav({
         </svg>
 
         <div className="circle-bottom-nav__tabs">
-          {/* Tab 1: Tasks */}
-          <button
-            type="button"
-            className={`circle-bottom-nav__tab ${activeTab === 'todo' ? 'is-active' : ''}`}
-            onClick={() => handleTabClick(mainTabs[0])}
-            aria-label="Tasks"
-            aria-current={activeTab === 'todo' ? 'page' : undefined}
-          >
-            <span className="circle-bottom-nav__icon">
-              <ClipboardCheck size={20} strokeWidth={activeTab === 'todo' ? 2.4 : 1.8} />
-              {todoBadge ? (
-                <span className="circle-bottom-nav__badge">{todoBadge}</span>
-              ) : null}
-            </span>
-            <span className="circle-bottom-nav__label">Tasks</span>
-          </button>
+          {renderDockTab(dockPages[0], 0)}
+          {renderDockTab(dockPages[1], 1)}
 
-          {/* Tab 2: Campus */}
+          {/* Center Tab: SCMBT Ship (Primary/Home) */}
           <button
             type="button"
-            className={`circle-bottom-nav__tab ${activeTab === 'campus' ? 'is-active' : ''}`}
-            onClick={() => handleTabClick(mainTabs[1])}
-            aria-label="Campus"
-            aria-current={activeTab === 'campus' ? 'page' : undefined}
-          >
-            <span className="circle-bottom-nav__icon">
-              <Building2 size={20} strokeWidth={activeTab === 'campus' ? 2.4 : 1.8} />
-            </span>
-            <span className="circle-bottom-nav__label">Campus</span>
-          </button>
-
-          {/* Center Tab: SCMBT Ship (Home) */}
-          <button
-            type="button"
-            className={`circle-bottom-nav__tab circle-bottom-nav__tab--center ${activeTab === 'home' ? 'is-active' : ''}`}
-            onClick={() => onTabSelect && onTabSelect('home')}
+            className={`circle-bottom-nav__tab circle-bottom-nav__tab--center ${
+              activePage === homeTargetTab ? 'is-active' : ''
+            }`}
+            onClick={() => navigateToPage(homeTargetTab, { reconstructPath: true })}
             aria-label="Home"
-            aria-current={activeTab === 'home' ? 'page' : undefined}
+            aria-current={activePage === homeTargetTab ? 'page' : undefined}
           >
             <span className="circle-bottom-nav__center-button">
-              <img 
-                src={shipMenuImg} 
-                alt="SCMBT Ship Home" 
-                className="circle-bottom-nav__ship-img" 
+              <img
+                src={shipMenuImg}
+                alt="SCMBT Ship Home"
+                className="circle-bottom-nav__ship-img"
               />
             </span>
             <span className="circle-bottom-nav__label">Home</span>
           </button>
 
-          {/* Tab 4: Profile */}
-          <button
-            type="button"
-            className={`circle-bottom-nav__tab ${activeTab === 'profile' ? 'is-active' : ''}`}
-            onClick={() => handleTabClick(mainTabs[2])}
-            aria-label="Profile"
-            aria-current={activeTab === 'profile' ? 'page' : undefined}
-          >
-            <span className="circle-bottom-nav__icon">
-              <Users size={20} strokeWidth={activeTab === 'profile' ? 2.4 : 1.8} />
-            </span>
-            <span className="circle-bottom-nav__label">Profile</span>
-          </button>
+          {renderDockTab(dockPages[2], 2)}
 
-          {/* Tab 5: More */}
+          {/* Tab 5: Hierarchical Navigation Drawer */}
           <button
             type="button"
             className={`circle-bottom-nav__tab ${isDrawerOpen ? 'is-active' : ''}`}
-            onClick={() => handleTabClick(mainTabs[3])}
+            onClick={openDrawer}
             aria-label="More"
           >
             <span className="circle-bottom-nav__icon">
@@ -185,47 +179,78 @@ export default function CircleBottomNav({
         </div>
       </nav>
 
-      {/* Slide-Up Drawer for Secondary Navigation */}
+      {/* Slide-Up Drawer Using Same Hierarchical Replacement Behavior */}
       {isDrawerOpen && (
-        <div 
-          className="circle-nav-drawer-backdrop" 
-          onClick={() => setIsDrawerOpen(false)}
+        <div
+          className="circle-nav-drawer-backdrop"
+          onClick={closeDrawer}
           role="dialog"
           aria-modal="true"
+          aria-label="Portal Navigation Drawer"
         >
-          <div 
-            className="circle-nav-drawer-sheet" 
+          <div
+            className="circle-nav-drawer-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="circle-nav-drawer-header">
-              <span className="circle-nav-drawer-title">Portal Navigation</span>
-              <button 
-                type="button" 
-                className="circle-nav-drawer-close" 
-                onClick={() => setIsDrawerOpen(false)}
+              <span className="circle-nav-drawer-title">
+                {activeDrawerGroup ? activeDrawerGroup.label : 'Portal Navigation'}
+              </span>
+              <button
+                type="button"
+                className="circle-nav-drawer-close"
+                onClick={closeDrawer}
                 aria-label="Close"
               >
                 <X size={18} />
               </button>
             </div>
-            <div className="circle-nav-drawer-grid">
-              {secondaryTabs.map((item) => {
-                const Icon = item.icon;
-                const isSelected = activeTab === item.id;
+
+            <div className="circle-nav-drawer-list">
+              {activeDrawerGroup && (
+                <button
+                  type="button"
+                  className="circle-nav-drawer-row circle-nav-drawer-back"
+                  onClick={handleDrawerBack}
+                >
+                  <ArrowLeft size={16} strokeWidth={2.2} />
+                  <span>Back</span>
+                </button>
+              )}
+
+              {drawerItems.map((item) => {
+                const Icon = getRegisteredIcon(item.icon_key);
+                const isSelected =
+                  (item.type === 'page' && item.tab_id === activePage) ||
+                  (item.type === 'group' && doesGroupContainTab(item, activePage));
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    className={`circle-nav-drawer-item ${isSelected ? 'active' : ''} ${item.isDanger ? 'danger' : ''}`}
-                    onClick={() => handleSecondarySelect(item.id)}
+                    className={`circle-nav-drawer-row ${isSelected ? 'active' : ''}`}
+                    onClick={() => handleDrawerItemClick(item)}
                   >
-                    <div className="circle-nav-drawer-icon-box">
-                      <Icon size={18} />
-                    </div>
-                    <span>{item.label}</span>
+                    <Icon size={17} strokeWidth={isSelected ? 2.2 : 1.8} />
+                    <span className="circle-nav-drawer-row-label">{item.label}</span>
+                    {item.type === 'group' && (
+                      <ChevronRight size={15} strokeWidth={2} className="circle-nav-drawer-chevron" />
+                    )}
                   </button>
                 );
               })}
+
+              {!activeDrawerGroup &&
+                utilities.map((utilItem) => (
+                  <button
+                    key={utilItem.id}
+                    type="button"
+                    className="circle-nav-drawer-row danger"
+                    onClick={() => handleSignout(utilItem)}
+                  >
+                    <LogOut size={17} strokeWidth={1.8} />
+                    <span className="circle-nav-drawer-row-label">{utilItem.label}</span>
+                  </button>
+                ))}
             </div>
           </div>
         </div>

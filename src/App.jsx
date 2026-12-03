@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Mail, Phone, Clock } from 'lucide-react';
+import { X, Mail, Phone, Clock, ShieldAlert } from 'lucide-react';
+import NavigationProvider from './navigation/NavigationProvider';
+import { useNavigation } from './navigation/useNavigation';
+import { getPageByTabId } from './navigation/NavigationRegistry';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import MainContent from './components/MainContent';
@@ -27,24 +30,40 @@ import CashierSeriesManager from './components/CashierSeriesManager';
 import CashierRegisterPOS from './components/CashierRegisterPOS';
 import RegistrarEnrollmentConfirm from './components/RegistrarEnrollmentConfirm';
 import SystemSettings from './components/SystemSettings';
-import { 
-  SYSTEM_ROLES,
-  ROLE_TAB_MAP
-} from './data/examMockData';
+import { SYSTEM_ROLES } from './data/examMockData';
 
-export default function App() {
-  // Navigation & Role state
-  const [currentRole, setCurrentRole] = useState('registrar');
-  const [activeTab, setActiveTab] = useState('gate-7');
+const ALLOW_ROLE_SWITCH =
+  import.meta.env.DEV || import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH !== 'false';
+
+function AppShell() {
+  const {
+    activeRole: currentRole,
+    activePage: activeTab,
+    navigateToPage,
+    switchRole,
+    canAccessTab,
+    accessDeniedNotice,
+  } = useNavigation();
+
   const [profileStep, setProfileStep] = useState(1);
   const [filter, setFilter] = useState('all');
   const [classes, setClasses] = useState([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEnterModalOpen, setIsEnterModalOpen] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
 
+  const [currentLesson, setCurrentLesson] = useState({
+    id: 'lucy-1400',
+    title: '111426 1400 Lucy',
+    time: 'Today 14:00 Start (40min)',
+    teacher: '006a.user.cl...',
+    type: 'Public Lesson',
+    present: '0/2',
+    startedAgo: '< 1min',
+  });
+
+  // Global Cmd+K / Ctrl+K quick search shortcut
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -56,28 +75,22 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  // Lesson data matching the design
-  const [currentLesson, setCurrentLesson] = useState({
-    id: 'lucy-1400',
-    title: '111426 1400 Lucy',
-    time: 'Today 14:00 Start (40min)',
-    teacher: '006a.user.cl...',
-    type: 'Public Lesson',
-    present: '0/2',
-    startedAgo: '< 1min',
-  });
+  // Direct URL access (?page=...) guarded by authorization & path reconstruction (Section 17 & 20)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const directPage = params.get('page');
+    if (directPage) {
+      navigateToPage(directPage, { reconstructPath: true });
+    }
+  }, [navigateToPage]);
 
   const handleRoleChange = (newRoleId, targetTab = null) => {
-    setCurrentRole(newRoleId);
-    const roleObj = SYSTEM_ROLES.find((r) => r.id === newRoleId);
-    const allowed = ROLE_TAB_MAP[newRoleId] || [];
-    if (targetTab && (allowed.includes(targetTab) || targetTab === 'settings')) {
-      setActiveTab(targetTab);
-    } else if (activeTab === 'settings') {
-      return;
-    } else if (!allowed.includes(activeTab)) {
-      setActiveTab(roleObj ? roleObj.defaultTab : (allowed[0] || 'gate-7'));
-    }
+    if (!ALLOW_ROLE_SWITCH) return;
+    switchRole(newRoleId, targetTab);
+  };
+
+  const handleDirectNavigate = (tabId) => {
+    navigateToPage(tabId, { reconstructPath: true });
   };
 
   const handleAddClass = (newClass) => {
@@ -90,50 +103,8 @@ export default function App() {
   };
 
   const getPageTitle = () => {
-    switch (activeTab) {
-      case 'settings':
-        return 'System Settings & Role Explorer';
-      case 'gate-7':
-        return 'Subject Master List';
-      case 'gate-8':
-        return 'Curriculum Builder';
-      case 'gate-9':
-        return 'Enrollment Run Setup';
-      case 'gate-10':
-        return 'Section Management & Preferential Slots';
-      case 'gate-11':
-        return 'Tuition & Fee Assessment';
-      case 'gate-12':
-        return 'Parallel Academic Clearance';
-      case 'gate-13':
-        return 'Interim Evaluation & Assessment';
-      case 'gate-14a':
-        return 'Receipt Series Manager';
-      case 'gate-14b':
-        return 'Cashier Register POS';
-      case 'gate-14':
-        return 'Cashier Register POS';
-      case 'gate-15':
-        return 'Enrollment Confirmation & COE';
-      case 'exam-bank':
-        return 'Exam Bank & Setup';
-      case 'applicant-exam':
-        return 'Entrance Examination';
-      case 'referral-slip':
-        return 'Guidance Referral Slip';
-      case 'aptitude-results':
-        return 'RPM Aptitude Encoding';
-      case 'legacy-migration':
-        return 'Legacy Exam Migration';
-      case 'faculty-roster':
-        return 'Class Roster Sheet';
-      case 'profile':
-        return 'Cadet Profile';
-      case 'home':
-        return 'Dashboard';
-      default:
-        return 'SCMBT Portal';
-    }
+    const pageMeta = getPageByTabId(activeTab);
+    return pageMeta?.title || 'SCMBT Portal';
   };
 
   const getUserBadge = () => {
@@ -144,32 +115,26 @@ export default function App() {
     return { name: 'Juan Dela Cruz', tier: 'Cadet', avatar: '01' };
   };
 
+  // Route-level authorization guard (Section 20)
+  const isAuthorizedForActiveTab = canAccessTab(activeTab);
+
   return (
     <div className="app-grey-page-wrapper">
-      {/* 1 Main Container on Grey Page */}
       <div className="prod-app-shell">
-        {/* Column 1: Leftmost Full-Height Navigation Sidebar (Collapsible into Floating Capsule) */}
-        <Sidebar
-          activeTab={activeTab}
-          onTabSelect={setActiveTab}
-          todoCount={1}
-          isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
-          currentRole={currentRole}
-        />
+        {/* Shared Hierarchical Role-Based Sidebar (Expanded & Collapsed) */}
+        <Sidebar />
 
         {/* Main Workspace Stage (TopBar + Content Stage) */}
         <div className="prod-stage-wrapper">
-          {/* Top Header Bar with Cmd+K search, role switcher, and utility icons */}
           <TopBar
             title={getPageTitle()}
             lessonCount={1}
             user={getUserBadge()}
             currentRole={currentRole}
-            rolesList={SYSTEM_ROLES}
-            onRoleChange={handleRoleChange}
+            rolesList={ALLOW_ROLE_SWITCH ? SYSTEM_ROLES : null}
+            onRoleChange={ALLOW_ROLE_SWITCH ? handleRoleChange : null}
             onSearchClick={() => setIsSearchOpen(true)}
-            onSettingsClick={() => setActiveTab('settings')}
+            onSettingsClick={() => handleDirectNavigate('settings')}
             isSettingsActive={activeTab === 'settings'}
             onSupportClick={() => setIsSupportOpen(true)}
             isSupportActive={isSupportOpen}
@@ -177,22 +142,37 @@ export default function App() {
             unreadCount={1}
           />
 
-          {/* VIEW SWITCHER */}
-          {activeTab === 'gate-7' ? (
+          {accessDeniedNotice && (
+            <div className="nav-access-denied-toast" role="alert">
+              <ShieldAlert size={15} strokeWidth={2.2} />
+              <span>{accessDeniedNotice}</span>
+            </div>
+          )}
+
+          {/* AUTHORIZED VIEW SWITCHER */}
+          {!isAuthorizedForActiveTab ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarSubjectSetup onNavigateToCurriculum={() => setActiveTab('gate-8')} />
+              <div className="nav-unauthorized-card">
+                <ShieldAlert size={28} strokeWidth={2} />
+                <h2>Access Restricted</h2>
+                <p>Your active role does not have permission to open this screen.</p>
+              </div>
+            </div>
+          ) : activeTab === 'gate-7' ? (
+            <div className="prod-fullwidth-workspace">
+              <RegistrarSubjectSetup onNavigateToCurriculum={() => handleDirectNavigate('gate-8')} />
             </div>
           ) : activeTab === 'gate-8' ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarCurriculumSetup onNavigateToSubjects={() => setActiveTab('gate-7')} />
+              <RegistrarCurriculumSetup onNavigateToSubjects={() => handleDirectNavigate('gate-7')} />
             </div>
           ) : activeTab === 'gate-9' ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarEnrollmentRun onNavigateToSections={() => setActiveTab('gate-10')} />
+              <RegistrarEnrollmentRun onNavigateToSections={() => handleDirectNavigate('gate-10')} />
             </div>
           ) : activeTab === 'gate-10' ? (
             <div className="prod-fullwidth-workspace">
-              <RegistrarSectionSetup onNavigateToRuns={() => setActiveTab('gate-9')} />
+              <RegistrarSectionSetup onNavigateToRuns={() => handleDirectNavigate('gate-9')} />
             </div>
           ) : activeTab === 'gate-11' ? (
             <div className="prod-fullwidth-workspace">
@@ -200,19 +180,19 @@ export default function App() {
             </div>
           ) : activeTab === 'gate-12' ? (
             <div className="prod-fullwidth-workspace">
-              <StudentClearanceGate onNavigateToEvaluation={() => setActiveTab('gate-13')} />
+              <StudentClearanceGate onNavigateToEvaluation={() => handleDirectNavigate('gate-13')} />
             </div>
           ) : activeTab === 'gate-13' ? (
             <div className="prod-fullwidth-workspace">
-              <InterimEvaluationHub onNavigateToCashier={() => setActiveTab('gate-14b')} />
+              <InterimEvaluationHub onNavigateToCashier={() => handleDirectNavigate('gate-14b')} />
             </div>
           ) : activeTab === 'gate-14a' ? (
             <div className="prod-fullwidth-workspace">
-              <CashierSeriesManager onNavigateToPOS={() => setActiveTab('gate-14b')} />
+              <CashierSeriesManager onNavigateToPOS={() => handleDirectNavigate('gate-14b')} />
             </div>
           ) : activeTab === 'gate-14b' || activeTab === 'gate-14' ? (
             <div className="prod-fullwidth-workspace">
-              <CashierRegisterPOS onNavigateToCOE={() => setActiveTab('gate-15')} />
+              <CashierRegisterPOS onNavigateToCOE={() => handleDirectNavigate('gate-15')} />
             </div>
           ) : activeTab === 'gate-15' ? (
             <div className="prod-fullwidth-workspace">
@@ -225,18 +205,18 @@ export default function App() {
           ) : activeTab === 'applicant-exam' ? (
             <div className="prod-fullwidth-workspace">
               <ApplicantExamRunner
-                onNavigateToReferral={() => setActiveTab('referral-slip')}
+                onNavigateToReferral={() => handleDirectNavigate('referral-slip')}
                 onNavigateToCourseSelection={() => {
                   alert('Admission requirement satisfied! Application status updated to "course_selection".');
-                  setActiveTab('profile');
+                  handleDirectNavigate('profile');
                 }}
-                onBackToExamBank={() => setActiveTab('exam-bank')}
+                onBackToExamBank={() => handleDirectNavigate('exam-bank')}
               />
             </div>
           ) : activeTab === 'referral-slip' ? (
             <div className="prod-fullwidth-workspace">
               <ApplicantReferralSlip
-                onBackToExam={() => setActiveTab('applicant-exam')}
+                onBackToExam={() => handleDirectNavigate('applicant-exam')}
               />
             </div>
           ) : activeTab === 'aptitude-results' ? (
@@ -254,10 +234,10 @@ export default function App() {
           ) : activeTab === 'profile' ? (
             <div className="prod-touching-workspace">
               <div className="prod-center-column">
-                <StudentProfileForm 
+                <StudentProfileForm
                   currentStep={profileStep}
                   onStepChange={setProfileStep}
-                  onSaveSuccess={() => setActiveTab('home')}
+                  onSaveSuccess={() => handleDirectNavigate('home')}
                 />
               </div>
               <ProfileProgressSidebar
@@ -270,10 +250,10 @@ export default function App() {
             </div>
           ) : activeTab === 'settings' ? (
             <div className="prod-fullwidth-workspace">
-              <SystemSettings 
+              <SystemSettings
                 currentRole={currentRole}
                 onRoleChange={handleRoleChange}
-                onNavigateToTab={(tabId) => setActiveTab(tabId)}
+                onNavigateToTab={handleDirectNavigate}
               />
             </div>
           ) : (
@@ -294,26 +274,13 @@ export default function App() {
           )}
         </div>
 
-        {/* Mobile Native Bottom Navigation Bar (< 768px) */}
-        <CircleBottomNav
-          activeTab={activeTab}
-          onTabSelect={(tabId) => {
-            if (tabId === 'support') {
-              setIsSupportOpen(true);
-            } else {
-              setActiveTab(tabId);
-            }
-          }}
-          todoBadge={1}
-        />
+        {/* Mobile Native Bottom Navigation Bar (< 768px) sharing NavigationProvider */}
+        <CircleBottomNav />
 
         {/* Dialog Modals */}
         <CommandSearchModal
           isOpen={isSearchOpen}
           onClose={() => setIsSearchOpen(false)}
-          currentRole={currentRole}
-          onNavigateTab={(tabId) => setActiveTab(tabId)}
-          onRoleChange={handleRoleChange}
           onOpenSupport={() => setIsSupportOpen(true)}
         />
 
@@ -381,7 +348,7 @@ export default function App() {
         <CreateClassModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          onCreateClass={handleAddClass}
+          onAddClass={handleAddClass}
         />
 
         <EnterClassModal
@@ -391,5 +358,13 @@ export default function App() {
         />
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <NavigationProvider initialRole="registrar" initialPage="gate-7">
+      <AppShell />
+    </NavigationProvider>
   );
 }

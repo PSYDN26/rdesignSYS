@@ -52,8 +52,23 @@ rdesignSYS/
 ├── EXECUTION_SPEC_04.md                           # Duplicate copy of 04_PARALLEL_CLEARANCE_AND_INTERIM_EVALUATION.md
 ├── EXECUTION_SPEC_05.md                           # Duplicate copy of 05_CASHIER_POS_AND_ENROLLMENT.md
 │
+├── navigation-config.json                         # Configuration-driven role navigation trees (interface.navigation)
+├── NAVIGATION_ARCHITECTURE.md                     # Hierarchical sidebar architecture & decisions
+├── ROLE_NAVIGATION_MATRIX.md                      # Role-by-role navigation trees & item limit audit
+├── PAGE_NAVIGATION_MAPPING.md                     # Complete page_key -> tab_id -> feature_id mapping
+├── NAVIGATION_CONFIGURATION_SCHEMA.md             # interface.navigation JSON Schema & validation rules
+├── NAVIGATION_STATE_MANAGEMENT.md                 # NavigationProvider state & transition invariants
+├── NAVIGATION_ACCEPTANCE_TESTS.md                 # Acceptance verification matrix (NAV-01..NAV-17)
+│
+├── docs/
+│   └── NAVIS_EIMS_V2_RECONCILIATION_PLAN.md       # V2.0 Architecture Reconciliation & Migration Plan
+│
 ├── database/
-│   └── schema.sql                                 # PostgreSQL DDL (10 tables, 7 indexes)
+│   ├── README_BOLT_CLOUD_DATABASE.md              # Multi-campus Bolt.new / Bolt Cloud setup guide
+│   ├── SCHEMA_DATA_DICTIONARY.md                  # 62-table field-level data dictionary
+│   ├── migrations/                                # Ordered PostgreSQL 15+ migrations (0001 through 0010)
+│   ├── seeds/                                     # Isolated dev-only multi-campus seed script
+│   └── schema.sql                                 # Legacy Gates 1–6 DDL blueprint (superseded by migrations/)
 │
 ├── public/                                        # Static public assets served at root URL
 │   ├── favicon.svg
@@ -66,9 +81,9 @@ rdesignSYS/
 │
 └── src/
     ├── main.jsx                                   # React 19 DOM entry point
-    ├── App.jsx                                    # Root shell, role/tab state, Cmd+K shortcut & view switcher
+    ├── App.jsx                                    # Root shell wrapped in NavigationProvider with route auth guard
     ├── App.css                                    # Unused Vite template CSS boilerplate
-    ├── index.css                                  # Global design tokens, shell, TopBar, Sidebar, Cmd+K & modals
+    ├── index.css                                  # Global design tokens, shell, TopBar, hierarchical Sidebar & modals
     │
     ├── assets/                                    # Vite-bundled brand and emblem images
     │   ├── hero.png
@@ -83,15 +98,31 @@ rdesignSYS/
     ├── data/
     │   └── examMockData.js                        # Central mock datasets, roles, & reactive pub/sub CRUD store
     │
+    ├── navigation/                                # Shared configuration-driven navigation services & context
+    │   ├── NavigationContext.js
+    │   ├── NavigationProvider.jsx                 # Stack, transitions, path reconstruction & role switching
+    │   ├── useNavigation.js                       # Reusable navigation hook
+    │   ├── NavigationRegistry.js                  # PAGE_REGISTRY, ICON_REGISTRY & 4-tier permission matrix
+    │   ├── NavigationPermissionFilter.js          # Schema validator, permission filter, empty-group pruner & path finder
+    │   └── NavigationConfigurationService.js      # Loads & validates navigation-config.json per role
+    │
     └── components/
+        ├── navigation/                            # Reusable hierarchical sidebar building blocks
+        │   ├── SidebarShell.jsx                   # Shared expanded/collapsed sidebar shell
+        │   ├── SidebarToggle.jsx                  # Brand logo / crest collapse toggle
+        │   ├── SidebarMenu.jsx                    # Full submenu replacement with horizontal slide transitions
+        │   ├── SidebarGroupHeader.jsx             # Expanded submenu group header
+        │   ├── SidebarBackItem.jsx                # First-position generated Back item
+        │   ├── SidebarMenuItem.jsx                # Unified page/group/utility item renderer
+        │   └── SidebarTooltip.jsx                 # Collapsed sidebar tooltips
         ├── BrandLogo.jsx                          # SCMBT logo renderer
         ├── TopBar.jsx                             # Top header: Cmd+K search bar, Role switcher, Support/Settings/Bell, User pill
-        ├── Sidebar.jsx                            # Collapsible left nav rail (expanded sidebar <-> floating capsule)
-        ├── CommandSearchModal.jsx                 # Keyboard-navigable Cmd+K / Ctrl+K quick search modal
-        ├── CircleBottomNav.jsx                    # Mobile curved-notch bottom nav bar + slide-up drawer
+        ├── Sidebar.jsx                            # Thin wrapper around shared SidebarShell
+        ├── CommandSearchModal.jsx                 # Permission-filtered Cmd+K search with path reconstruction
+        ├── CircleBottomNav.jsx                    # Mobile curved-notch dock sharing NavigationProvider + hierarchical drawer
         ├── CircleBottomNav.css
         ├── MobileBottomNav.jsx                    # Re-export alias for CircleBottomNav
-        ├── SystemSettings.jsx                     # Interactive role switcher, permission matrix & system specs
+        ├── SystemSettings.jsx                     # Role explorer backed by shared NavigationRegistry
         ├── SystemSettings.css
         │
         ├── GuidanceExamBank.jsx                   # Gate 1: Entrance exam config, categories & question bank CRUD

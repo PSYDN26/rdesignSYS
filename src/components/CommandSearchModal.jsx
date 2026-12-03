@@ -1,56 +1,28 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Search,
-  LayoutGrid,
-  BookOpen,
-  ClipboardCheck,
-  FileText,
-  Brain,
-  FileSpreadsheet,
-  GraduationCap,
-  Users,
-  Layers,
-  Calculator,
-  ShieldCheck,
-  Receipt,
-  FileCheck2,
   Settings,
   HelpCircle,
   UserCheck,
   CornerDownLeft,
   X
 } from 'lucide-react';
-import { SYSTEM_ROLES, ROLE_TAB_MAP } from '../data/examMockData';
+import { SYSTEM_ROLES } from '../data/examMockData';
+import { useNavigation } from '../navigation/useNavigation';
+import { getRegisteredIcon } from '../navigation/NavigationRegistry';
 
-const SEARCHABLE_PAGES = [
-  { id: 'home', label: 'Dashboard', section: 'General', keywords: 'home overview schedule classes', icon: LayoutGrid },
-  { id: 'gate-7', label: 'Subject Master List', section: 'Registrar', keywords: 'subjects courses units catalog gate 7', icon: BookOpen },
-  { id: 'gate-8', label: 'Curriculum Builder', section: 'Registrar', keywords: 'curriculum program prospectus gate 8', icon: Layers },
-  { id: 'gate-9', label: 'Enrollment Run Setup', section: 'Registrar', keywords: 'enrollment run term semester gate 9', icon: FileSpreadsheet },
-  { id: 'gate-10', label: 'Section Management', section: 'Registrar', keywords: 'sections preferential slots schedule gate 10', icon: Users },
-  { id: 'gate-11', label: 'Tuition & Fee Assessment', section: 'Accounting', keywords: 'tuition fees installment billing gate 11', icon: Calculator },
-  { id: 'gate-12', label: 'Parallel Academic Clearance', section: 'Clearance', keywords: 'clearance holds academic gate 12', icon: ShieldCheck },
-  { id: 'gate-13', label: 'Interim Evaluation', section: 'Evaluation', keywords: 'evaluation assessment load gate 13', icon: ClipboardCheck },
-  { id: 'gate-14a', label: 'Receipt Series Manager', section: 'Cashier', keywords: 'receipt series or numbers gate 14a', icon: FileSpreadsheet },
-  { id: 'gate-14b', label: 'Cashier Register POS', section: 'Cashier', keywords: 'cashier pos payment billing gate 14b', icon: Receipt },
-  { id: 'gate-15', label: 'Enrollment Confirmation & COE', section: 'Registrar', keywords: 'coe certificate enrollment confirm gate 15', icon: FileCheck2 },
-  { id: 'exam-bank', label: 'Exam Bank & Setup', section: 'Guidance', keywords: 'exam questions entrance test bank', icon: BookOpen },
-  { id: 'applicant-exam', label: 'Entrance Examination', section: 'Guidance', keywords: 'applicant exam runner test', icon: ClipboardCheck },
-  { id: 'referral-slip', label: 'Guidance Referral Slip', section: 'Guidance', keywords: 'referral slip guidance counseling', icon: FileText },
-  { id: 'aptitude-results', label: 'RPM Aptitude Encoding', section: 'Guidance', keywords: 'aptitude rpm results psychometric', icon: Brain },
-  { id: 'legacy-migration', label: 'Legacy Exam Migration', section: 'Executive', keywords: 'migration legacy import records', icon: FileSpreadsheet },
-  { id: 'faculty-roster', label: 'Class Roster Sheet', section: 'Faculty', keywords: 'faculty class roster grades students', icon: GraduationCap },
-  { id: 'profile', label: 'Cadet Profile', section: 'Cadet', keywords: 'student biodata personal information documents', icon: Users },
-  { id: 'settings', label: 'System Settings & Role Explorer', section: 'System', keywords: 'settings preferences roles system', icon: Settings },
-];
+const ALLOW_ROLE_SWITCH =
+  import.meta.env.DEV || import.meta.env.VITE_ALLOW_DEMO_ROLE_SWITCH !== 'false';
 
-function CommandSearchDialog({
-  onClose,
-  currentRole,
-  onNavigateTab,
-  onRoleChange,
-  onOpenSupport,
-}) {
+function CommandSearchDialog({ onClose, onOpenSupport }) {
+  const {
+    activeRole,
+    authorizedPages,
+    canAccessTab,
+    navigateToPage,
+    switchRole,
+  } = useNavigation();
+
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -61,65 +33,96 @@ function CommandSearchDialog({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const allowedTabs = ROLE_TAB_MAP[currentRole] || [];
 
-    const pageItems = SEARCHABLE_PAGES
-      .filter((page) => {
-        if (!q) return allowedTabs.includes(page.id) || page.id === 'settings';
+    // Only authorized pages from the active role's validated navigation tree (Section 20)
+    const pageItems = authorizedPages
+      .filter((entry) => {
+        if (!q) return true;
+        const meta = entry.page_meta || {};
+        const groupLabels = (entry.groupPath || []).map((g) => g.label.toLowerCase()).join(' ');
         return (
-          page.label.toLowerCase().includes(q) ||
-          page.section.toLowerCase().includes(q) ||
-          page.keywords.includes(q) ||
-          page.id.toLowerCase().includes(q)
+          entry.label.toLowerCase().includes(q) ||
+          (meta.title || '').toLowerCase().includes(q) ||
+          (meta.section || '').toLowerCase().includes(q) ||
+          (meta.keywords || '').toLowerCase().includes(q) ||
+          groupLabels.includes(q)
         );
       })
-      .map((page) => ({
-        key: `page-${page.id}`,
-        type: 'page',
-        id: page.id,
-        label: page.label,
-        meta: page.section,
-        icon: page.icon,
-      }));
+      .map((entry) => {
+        const pathLabel =
+          entry.groupPath && entry.groupPath.length > 0
+            ? entry.groupPath.map((g) => g.label).join(' › ')
+            : entry.page_meta?.section || 'Main Menu';
+        return {
+          key: `page-${entry.id}`,
+          type: 'page',
+          tabId: entry.tab_id,
+          label: entry.page_meta?.title || entry.label,
+          meta: pathLabel,
+          icon: getRegisteredIcon(entry.icon_key),
+        };
+      });
+
+    // Authorized Settings entry (lives in TopBar utility cluster)
+    const settingsItem =
+      canAccessTab('settings') &&
+      (!q || 'settings preferences roles system'.includes(q) || q.includes('set'))
+        ? [
+            {
+              key: 'page-settings',
+              type: 'page',
+              tabId: 'settings',
+              label: 'System Settings & Role Explorer',
+              meta: 'Utility',
+              icon: Settings,
+            },
+          ]
+        : [];
 
     const supportItem =
       !q || 'support help desk contact assistance'.includes(q) || q.includes('support') || q.includes('help')
-        ? [{
-            key: 'action-support',
-            type: 'support',
-            label: 'Support & Help Desk',
-            meta: 'System',
-            icon: HelpCircle,
-          }]
+        ? [
+            {
+              key: 'action-support',
+              type: 'support',
+              label: 'Support & Help Desk',
+              meta: 'Utility',
+              icon: HelpCircle,
+            },
+          ]
         : [];
 
-    const roleItems = q
-      ? SYSTEM_ROLES.filter(
-          (role) =>
-            role.label.toLowerCase().includes(q) ||
-            role.user.name.toLowerCase().includes(q) ||
-            'switch role'.includes(q)
-        ).map((role) => ({
-          key: `role-${role.id}`,
-          type: 'role',
-          id: role.id,
-          label: `Switch to ${role.label}`,
-          meta: role.user.name,
-          icon: UserCheck,
-        }))
-      : [];
+    // Role switcher only in non-production / demo mode (Section 20)
+    const roleItems =
+      ALLOW_ROLE_SWITCH && q
+        ? SYSTEM_ROLES.filter(
+            (role) =>
+              role.id !== activeRole &&
+              (role.label.toLowerCase().includes(q) ||
+                role.user.name.toLowerCase().includes(q) ||
+                'switch role'.includes(q))
+          ).map((role) => ({
+            key: `role-${role.id}`,
+            type: 'role',
+            roleId: role.id,
+            label: `Switch to ${role.label}`,
+            meta: role.user.name,
+            icon: UserCheck,
+          }))
+        : [];
 
-    return [...pageItems, ...supportItem, ...roleItems];
-  }, [query, currentRole]);
+    return [...pageItems, ...settingsItem, ...supportItem, ...roleItems];
+  }, [query, authorizedPages, canAccessTab, activeRole]);
 
   const safeActiveIndex = results.length ? Math.min(activeIndex, results.length - 1) : 0;
 
   const handleSelect = (item) => {
     if (!item) return;
     if (item.type === 'page') {
-      onNavigateTab(item.id);
-    } else if (item.type === 'role') {
-      onRoleChange(item.id);
+      // Reconstructs authorized navigation stack path for the selected page (Section 17)
+      navigateToPage(item.tabId, { reconstructPath: true });
+    } else if (item.type === 'role' && ALLOW_ROLE_SWITCH) {
+      switchRole(item.roleId);
     } else if (item.type === 'support') {
       onOpenSupport();
     }
@@ -167,7 +170,7 @@ function CommandSearchDialog({
             ref={inputRef}
             type="text"
             className="cmdk-input"
-            placeholder="Search pages, modules, or switch roles..."
+            placeholder="Search authorized pages and utilities..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -194,7 +197,9 @@ function CommandSearchDialog({
 
         <div className="cmdk-results" role="listbox">
           {results.length === 0 ? (
-            <div className="cmdk-empty">No matching pages or actions for &ldquo;{query}&rdquo;</div>
+            <div className="cmdk-empty">
+              No authorized pages matching &ldquo;{query}&rdquo;
+            </div>
           ) : (
             results.map((item, idx) => {
               const Icon = item.icon;
