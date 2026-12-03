@@ -481,13 +481,13 @@ export default function GuidanceAptitudeResults() {
 
         <div className="card-body no-padding">
           <div className="aptitude-table-container">
-            <table className="aptitude-intake-table">
+            <table className="aptitude-intake-table aptitude-table">
               <thead>
                 <tr>
-                  <th style={{ width: '36%' }}>Name</th>
-                  <th style={{ width: '22%' }}>Status Of Result</th>
-                  <th style={{ width: '22%' }}>Released / Restricted</th>
-                  <th style={{ width: '20%', textAlign: 'right' }}>Actions</th>
+                  <th style={{ width: '38%' }}>Candidate</th>
+                  <th style={{ width: '20%' }}>Status</th>
+                  <th style={{ width: '22%' }}>Visibility</th>
+                  <th className="ui-cell-actions" style={{ width: '20%' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>

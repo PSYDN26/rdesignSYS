@@ -112,13 +112,8 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
       {/* Top Header Card */}
       <div className="pos-header-card">
         <div className="pos-header-left">
-          <div className="pos-tag-strip">
-            <span className="gate-tag">Gate 14B</span>
-            <span className="station-tag">Cashier Station 01 • Lourdes Bautista</span>
-            <span className="active-series-tag">Active Series: OR-2024-</span>
-          </div>
           <h1>Cashier Register POS</h1>
-          <p>Search Assessment ID, record payment, consume pre-numbered Receipt, and unlock Exam Permits.</p>
+          <p>Station 01 • Active Series: <strong>OR-2024-</strong> — Post payments and issue official receipts.</p>
         </div>
 
         {onNavigateToCOE && (
@@ -127,7 +122,7 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
             className="btn-header-coe-link"
             onClick={onNavigateToCOE}
           >
-            <span>Proceed to Confirmation & COE</span>
+            <span>Confirmation &amp; COE</span>
             <ChevronRight size={15} />
           </button>
         )}
@@ -144,10 +139,10 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
         {/* Left Column: Search & Assessment Roster */}
         <div className="pos-left-panel">
           <div className="pos-search-box">
-            <Search size={16} color="#64748b" />
+            <Search size={15} color="#64748b" />
             <input
               type="text"
-              placeholder="Search Student ID, Cadet Name, or Assessment ID..."
+              placeholder="Search student or assessment..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pos-search-input"
@@ -157,8 +152,10 @@ export default function CashierRegisterPOS({ onNavigateToCOE }) {
           {/* Pending Assessments List */}
           <div className="assessments-queue-box">
             <div className="queue-header-strip">
-              <h4>Pending Assessments Queue</h4>
-              <span className="queue-counter">{filteredAssessments.length} Records</span>
+              <h4>Pending Assessments</h4>
+              <span className="queue-counter">
+                {filteredAssessments.length} {filteredAssessments.length === 1 ? 'record' : 'records'}
+              </span>
             </div>
 
             <div className="assessments-list-scroll">

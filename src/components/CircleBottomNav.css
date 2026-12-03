@@ -315,14 +315,14 @@
 .circle-nav-drawer-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .circle-nav-drawer-row {
   width: 100%;
   min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: #f8fafc;
   color: #042b4e;

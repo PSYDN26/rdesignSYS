@@ -13,6 +13,8 @@ import {
   Building2, 
   ChevronRight
 } from 'lucide-react';
+import RowActionMenu from './ui/RowActionMenu';
+import StatusBadge from './ui/StatusBadge';
 import './StudentClearanceGate.css';
 
 const PRINT_DATE_STRING = 'November 26, 2024';
@@ -76,31 +78,18 @@ export default function StudentClearanceGate({ onNavigateToEvaluation }) {
       {/* Page Header */}
       <div className="clearance-page-header-card">
         <div className="header-title-group">
-          <div className="header-badge-row">
-            <span className="gate-tag">Gate 12</span>
-            <span className="term-tag">AY 2024–2025 • 2nd Semester</span>
-          </div>
-          <h1>Parallel Clearance Gate</h1>
-          <p>Verify departmental clearance in the system and print physical forms for documentary compliance.</p>
+          <h1>Academic Clearance</h1>
+          <p>AY 2024–2025 • 2nd Semester — Departmental clearance verification.</p>
         </div>
         <div className="header-actions-group">
-          {activeRecord.status !== 'Cleared' ? (
+          {activeRecord.status !== 'Cleared' && (
             <button
               type="button"
               className="btn-approve-clearance"
               onClick={() => handleApproveAll(activeRecord.cadetNumber)}
             >
-              <CheckCircle2 size={16} />
-              <span>Approve Clearance</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn-print-slip-primary"
-              onClick={() => setShowSlipModal(true)}
-            >
-              <Printer size={16} />
-              <span>Print Clearance Form</span>
+              <CheckCircle2 size={15} />
+              <span>Approve All</span>
             </button>
           )}
         </div>
@@ -114,26 +103,24 @@ export default function StudentClearanceGate({ onNavigateToEvaluation }) {
 
       {/* Main Workspace Split: Roster Table + Quick Inspection Panel */}
       <div className="clearance-stage-layout">
-        {/* Left Column: Full-Width Clearance Master Table */}
+        {/* Left Column: Clean Non-Clipping Clearance Roster Table */}
         <div className="clearance-table-card">
           <div className="table-header-strip">
             <h3>Cadet Clearance Roster</h3>
             <span className="roster-counter">
-              Showing {clearanceList.length} of {clearanceList.length} Clearance Records
+              {clearanceList.length} records
             </span>
           </div>
 
           <div className="table-responsive-wrapper">
-            <table className="clearance-master-table">
+            <table className="clearance-master-table clearance-table">
               <thead>
                 <tr>
-                  <th>Cadet Number</th>
-                  <th>Cadet Name</th>
-                  <th>Program</th>
+                  <th>Student No.</th>
+                  <th>Cadet</th>
                   <th>Signatories</th>
                   <th>Status</th>
-                  <th>Remarks</th>
-                  <th style={{ textAlign: 'center' }}>Action</th>
+                  <th className="ui-cell-actions">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -143,6 +130,12 @@ export default function StudentClearanceGate({ onNavigateToEvaluation }) {
                     (s) => s.status === 'Cleared'
                   ).length;
                   const totalSigs = (c.signatories || []).length;
+                  const statusTone =
+                    c.status === 'Cleared'
+                      ? 'cleared'
+                      : c.status === 'Hold'
+                      ? 'blocked'
+                      : 'pending';
 
                   return (
                     <tr
@@ -150,41 +143,53 @@ export default function StudentClearanceGate({ onNavigateToEvaluation }) {
                       className={isSelected ? 'row-active-cadet' : ''}
                       onClick={() => setSelectedCadetNumber(c.cadetNumber)}
                     >
-                      <td className="cadet-num-cell">{c.cadetNumber}</td>
-                      <td className="cadet-name-cell">
+                      <td className="cadet-num-cell ui-cell-nowrap">{c.cadetNumber}</td>
+                      <td className="cadet-name-cell ui-cell-truncate" title={`${c.cadetName} — ${c.program}`}>
                         <strong>{c.cadetName}</strong>
                       </td>
-                      <td className="program-cell">{c.program}</td>
-                      <td className="sig-count-cell tabular-nums">
-                        {passedSigs} of {totalSigs} Cleared
+                      <td className="sig-count-cell ui-cell-nowrap tabular-nums">
+                        {passedSigs}/{totalSigs} cleared
                       </td>
-                      <td>
-                        <span
-                          className={`status-pill ${
-                            c.status === 'Cleared'
-                              ? 'status-cleared'
-                              : c.status === 'Hold'
-                              ? 'status-hold'
-                              : 'status-pending'
-                          }`}
-                        >
-                          {c.status}
-                        </span>
+                      <td className="ui-cell-nowrap">
+                        <StatusBadge status={statusTone} label={c.status} />
                       </td>
-                      <td className="remarks-cell">{c.remarks}</td>
-                      <td style={{ textAlign: 'center' }}>
-                        <button
-                          type="button"
-                          className="btn-inspect-slip"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedCadetNumber(c.cadetNumber);
-                            setShowSlipModal(true);
-                          }}
-                        >
-                          <Printer size={13} />
-                          <span>View Slip</span>
-                        </button>
+                      <td className="ui-cell-actions">
+                        <div className="ui-row-actions">
+                          <button
+                            type="button"
+                            className="btn-inspect-slip"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCadetNumber(c.cadetNumber);
+                              setShowSlipModal(true);
+                            }}
+                          >
+                            <Printer size={13} />
+                            <span>Slip</span>
+                          </button>
+                          <RowActionMenu
+                            ariaLabel={`More actions for ${c.cadetName}`}
+                            actions={[
+                              {
+                                id: 'view-slip',
+                                label: 'View Slip',
+                                icon: Printer,
+                                onClick: () => {
+                                  setSelectedCadetNumber(c.cadetNumber);
+                                  setShowSlipModal(true);
+                                },
+                              },
+                              {
+                                id: 'approve-all',
+                                label: 'Approve All',
+                                icon: CheckCircle2,
+                                disabled: c.status === 'Cleared',
+                                disabledReason: 'Already cleared',
+                                onClick: () => handleApproveAll(c.cadetNumber),
+                              },
+                            ]}
+                          />
+                        </div>
                       </td>
                     </tr>
                   );

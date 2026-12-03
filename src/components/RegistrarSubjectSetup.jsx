@@ -3,9 +3,11 @@ import {
   getSubjects, 
   subscribeSubjects, 
   addSubject, 
-  updateSubject 
+  updateSubject,
+  deleteSubject
 } from '../data/examMockData';
-import { Plus, Search, Edit2, X, Check } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, X, Check } from 'lucide-react';
+import RowActionMenu from './ui/RowActionMenu';
 import './RegistrarSubjectSetup.css';
 
 export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
@@ -139,8 +141,8 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
       {/* 1 Title + 1 Subline Page Header */}
       <header className="subject-header-card">
         <div className="subject-header-left">
-          <h1>Subject Master List</h1>
-          <p>Create and update subjects for institutional curricula.</p>
+          <h1>Subjects</h1>
+          <p>Course catalog and prerequisites.</p>
         </div>
         <div className="subject-header-actions">
           {onNavigateToCurriculum && (
@@ -150,7 +152,7 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
               onClick={onNavigateToCurriculum}
               title="Open Curriculum Builder"
             >
-              Open Curriculum Builder
+              Curriculum
             </button>
           )}
           <button 
@@ -158,8 +160,8 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
             className="btn-primary-action" 
             onClick={openCreateModal}
           >
-            <Plus size={16} strokeWidth={2.2} />
-            <span>+ Create Subject</span>
+            <Plus size={15} strokeWidth={2.2} />
+            <span>Add Subject</span>
           </button>
         </div>
       </header>
@@ -167,11 +169,11 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
       {/* Toolbar: Search and Filter */}
       <div className="subject-toolbar">
         <div className="subject-search-box">
-          <Search size={16} color="#64748b" />
+          <Search size={15} color="#64748b" />
           <input
             type="text"
             className="subject-search-input"
-            placeholder="Search by code or title..."
+            placeholder="Search code or title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -184,7 +186,7 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
             onChange={(e) => setProgramFilter(e.target.value)}
             aria-label="Filter by program"
           >
-            <option value="all">All Degree Programs</option>
+            <option value="all">All Programs</option>
             <option value="BSMT">BS Marine Transportation (BSMT)</option>
             <option value="BSMarE">BS Marine Engineering (BSMarE)</option>
           </select>
@@ -196,21 +198,21 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
         <table className="subject-table">
           <thead>
             <tr>
-              <th style={{ width: '120px' }}>Subject Code</th>
-              <th>Subject Title</th>
-              <th>Program</th>
-              <th style={{ width: '90px', textAlign: 'right' }}>Lec Units</th>
-              <th style={{ width: '90px', textAlign: 'right' }}>Lab Units</th>
-              <th style={{ width: '90px', textAlign: 'right' }}>Total Units</th>
-              <th>Prerequisites</th>
-              <th style={{ width: '90px', textAlign: 'center' }}>Action</th>
+              <th style={{ width: '112px' }}>Code</th>
+              <th>Title</th>
+              <th style={{ width: '190px' }}>Program</th>
+              <th className="ui-cell-num" style={{ width: '64px' }}>Lec</th>
+              <th className="ui-cell-num" style={{ width: '64px' }}>Lab</th>
+              <th className="ui-cell-num" style={{ width: '68px' }}>Units</th>
+              <th style={{ width: '130px' }}>Prerequisites</th>
+              <th className="ui-cell-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredSubjects.length === 0 ? (
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>
-                  No subjects match the search query.
+                <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                  No subjects match the current filter.
                 </td>
               </tr>
             ) : (
@@ -224,13 +226,13 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
 
                 return (
                   <tr key={subject.id}>
-                    <td className="subject-code-cell">{code}</td>
-                    <td className="subject-title-cell">{title}</td>
-                    <td style={{ color: '#475569' }}>{subject.program}</td>
-                    <td className="unit-num-cell">{Number(lec).toFixed(1)}</td>
-                    <td className="unit-num-cell">{Number(lab).toFixed(1)}</td>
-                    <td className="total-unit-cell">{Number(total).toFixed(1)}</td>
-                    <td>
+                    <td className="subject-code-cell ui-cell-nowrap">{code}</td>
+                    <td className="subject-title-cell ui-cell-truncate" title={title}>{title}</td>
+                    <td className="ui-cell-truncate" style={{ color: '#475569' }} title={subject.program}>{subject.program}</td>
+                    <td className="unit-num-cell ui-cell-num">{Number(lec).toFixed(1)}</td>
+                    <td className="unit-num-cell ui-cell-num">{Number(lab).toFixed(1)}</td>
+                    <td className="total-unit-cell ui-cell-num">{Number(total).toFixed(1)}</td>
+                    <td className="ui-cell-nowrap">
                       {prereqs.length > 0 ? (
                         prereqs.map((p) => (
                           <span key={p} className="prereq-badge">{p}</span>
@@ -239,16 +241,40 @@ export default function RegistrarSubjectSetup({ onNavigateToCurriculum }) {
                         <span className="empty-prereq">None</span>
                       )}
                     </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <button 
-                        type="button" 
-                        className="btn-edit-action" 
-                        onClick={() => openEditModal(subject)}
-                        title={`Edit ${code}`}
-                      >
-                        <Edit2 size={13} />
-                        <span>Edit</span>
-                      </button>
+                    <td className="ui-cell-actions">
+                      <div className="ui-row-actions">
+                        <button
+                          type="button"
+                          className="btn-edit-action"
+                          onClick={() => openEditModal(subject)}
+                          title={`Edit ${code}`}
+                        >
+                          <Edit2 size={13} />
+                          <span>Edit</span>
+                        </button>
+                        <RowActionMenu
+                          ariaLabel={`More actions for ${code}`}
+                          actions={[
+                            {
+                              id: 'edit',
+                              label: 'Edit Subject',
+                              icon: Edit2,
+                              onClick: () => openEditModal(subject),
+                            },
+                            {
+                              id: 'delete',
+                              label: 'Delete Subject',
+                              icon: Trash2,
+                              destructive: true,
+                              onClick: () => {
+                                if (window.confirm(`Delete subject ${code}?`)) {
+                                  deleteSubject(subject.id);
+                                }
+                              },
+                            },
+                          ]}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );

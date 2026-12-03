@@ -17,9 +17,10 @@ import {
   Plus, 
   Check, 
   Layers,
-  ArrowRight,
-  ShieldCheck
+  ArrowRight
 } from 'lucide-react';
+import ConnectedStepper from './ui/ConnectedStepper';
+import StatusBadge from './ui/StatusBadge';
 import './InterimEvaluationHub.css';
 
 export default function InterimEvaluationHub({ onNavigateToCashier }) {
@@ -276,56 +277,63 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
   return (
     <div className="interim-eval-workspace">
-      {/* Header Bar */}
+      {/* Compact Header Bar */}
       <div className="eval-header-card">
         <div className="eval-header-left">
-          <div className="eval-badge-row">
-            <span className="eval-gate-tag">Gate 13</span>
-            <span className="eval-curriculum-tag">Curriculum: {cadet.curriculumCode}</span>
-            <span className="eval-clearance-status-tag">
-              <ShieldCheck size={12} />
-              <span>Clearance Cleared</span>
-            </span>
-          </div>
-          <h1>Interim Evaluation & Assessment Hub</h1>
+          <h1>Interim Evaluation &amp; Assessment</h1>
           <p>
-            Cadet: <strong>{cadet.fullName}</strong> ({cadet.cadetNumber}) • {cadet.program}
+            <strong>{cadet.fullName}</strong> ({cadet.cadetNumber}) • {cadet.program} • {cadet.curriculumCode}
           </p>
         </div>
-
-        {/* 3 Sequential Step Navigation Tabs */}
-        <div className="eval-tabs-nav">
-          <button
-            type="button"
-            className={`eval-tab-btn ${activeTab === 'select-subjects' ? 'active-tab' : ''}`}
-            onClick={() => setActiveTab('select-subjects')}
-          >
-            <span className="tab-step-num">1</span>
-            <span>Select Subjects</span>
-          </button>
-
-          <button
-            type="button"
-            className={`eval-tab-btn ${activeTab === 'assign-sections' ? 'active-tab' : ''}`}
-            onClick={() => setActiveTab('assign-sections')}
-          >
-            <span className="tab-step-num">2</span>
-            <span>Assign Sections</span>
-            {selectedSubjectCodes.length > 0 && (
-              <span className="tab-pill-badge">{selectedSubjectCodes.length}</span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className={`eval-tab-btn ${activeTab === 'print-assessment' ? 'active-tab' : ''}`}
-            onClick={() => setActiveTab('print-assessment')}
-          >
-            <span className="tab-step-num">3</span>
-            <span>Print Assessment</span>
-          </button>
-        </div>
+        <StatusBadge status="cleared" label="Clearance Cleared" />
       </div>
+
+      {/* Connected-Circle Workflow Stepper (Sections 18-20) */}
+      <ConnectedStepper
+        ariaLabel="Interim evaluation progress"
+        steps={[
+          {
+            id: 'select-subjects',
+            number: 1,
+            label: 'Select Subjects',
+            status:
+              activeTab === 'select-subjects'
+                ? 'current'
+                : selectedSubjectCodes.length > 0
+                ? 'completed'
+                : 'pending',
+          },
+          {
+            id: 'assign-sections',
+            number: 2,
+            label: `Assign Sections (${selectedSubjectCodes.length})`,
+            status:
+              activeTab === 'assign-sections'
+                ? 'current'
+                : selectedSubjectCodes.length === 0
+                ? 'blocked'
+                : Object.keys(assignedSectionsMap).length >= selectedSubjectCodes.length &&
+                  activeTab === 'print-assessment'
+                ? 'completed'
+                : 'pending',
+            note: selectedSubjectCodes.length === 0 ? 'Select at least 1 subject first' : undefined,
+          },
+          {
+            id: 'print-assessment',
+            number: 3,
+            label: 'Print Assessment',
+            status:
+              activeTab === 'print-assessment'
+                ? 'current'
+                : generatedAssessment
+                ? 'completed'
+                : selectedSubjectCodes.length === 0
+                ? 'blocked'
+                : 'pending',
+          },
+        ]}
+        onStepClick={(step) => setActiveTab(step.id)}
+      />
 
       {toastMessage && (
         <div className="eval-toast-banner">
@@ -367,7 +375,7 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
                     return (
                       <tr key={`${g.code}-${g.attempt}-${idx}`} className={isRetake ? 'row-retake' : ''}>
-                        <td className="term-cell">{g.semester}</td>
+                        <td className="term-cell ui-cell-nowrap">{g.semester}</td>
                         <td className="code-cell">
                           <strong>{g.code}</strong>
                           <span className="title-subtext">{g.title}</span>
@@ -375,17 +383,17 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
                             <span className="deficiency-note">{g.evaluatorRemarks}</span>
                           )}
                         </td>
-                        <td className="tabular-nums units-cell">{Number(g.units).toFixed(1)}</td>
-                        <td className="tabular-nums text-center">
-                          <span className={`attempt-badge ${isRetake ? 'badge-retake-passed' : ''}`}>
+                        <td className="ui-cell-num units-cell">{Number(g.units).toFixed(1)}</td>
+                        <td className="ui-cell-nowrap text-center tabular-nums">
+                          <span className={`attempt-badge ui-cell-nowrap ${isRetake ? 'badge-retake-passed' : ''}`}>
                             Attempt {g.attempt}
                           </span>
                         </td>
-                        <td className="tabular-nums grade-cell">
+                        <td className="ui-cell-num grade-cell">
                           <strong>{g.grade}</strong>
                         </td>
-                        <td>
-                          <span className={`grade-status-pill ${isPassed ? 'pill-passed' : 'pill-failed'}`}>
+                        <td className="ui-cell-nowrap">
+                          <span className={`grade-status-pill ui-cell-nowrap ${isPassed ? 'pill-passed' : 'pill-failed'}`}>
                             {g.gradeStatus}
                           </span>
                         </td>
@@ -403,18 +411,18 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
               <Layers size={18} color="#042B4E" />
               <div>
                 <h3>Eligible Offered Subjects</h3>
-                <p>Enrollment Run: AY 2024–2025 2nd Semester</p>
+                <p>AY 2024–2025 • 2nd Semester</p>
               </div>
             </div>
 
             <div className="offered-table-wrap">
-              <table className="offered-selection-table">
+              <table className="offered-selection-table eval-table">
                 <thead>
                   <tr>
-                    <th>Subject Code</th>
+                    <th>Subject</th>
                     <th>Prerequisites</th>
-                    <th>Units</th>
-                    <th style={{ textAlign: 'center' }}>Action</th>
+                    <th className="ui-cell-num">Units</th>
+                    <th className="ui-cell-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -428,23 +436,23 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
                           <strong>{code}</strong>
                           <span className="title-subtext">{s.title || s.subjectTitle}</span>
                         </td>
-                        <td className="prereq-cell">
+                        <td className="prereq-cell ui-cell-nowrap">
                           {(s.prerequisites || []).length > 0 ? (
-                            <span className="prereq-pill">
+                            <span className="prereq-pill ui-cell-nowrap">
                               ✓ {s.prerequisites.join(', ')} Passed
                             </span>
                           ) : (
                             <span className="no-prereq">None</span>
                           )}
                         </td>
-                        <td className="tabular-nums units-cell">
+                        <td className="ui-cell-num units-cell">
                           {Number(s.totalUnits || 3.0).toFixed(1)}
                         </td>
-                        <td style={{ textAlign: 'center' }}>
+                        <td className="ui-cell-actions">
                           {isAdded ? (
                             <button
                               type="button"
-                              className="btn-added-state"
+                              className="btn-added-state ui-cell-nowrap"
                               onClick={() => handleRemoveSubject(code)}
                               title="Click to remove from selection"
                             >
@@ -454,7 +462,7 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
                           ) : (
                             <button
                               type="button"
-                              className="btn-add-subject"
+                              className="btn-add-subject ui-cell-nowrap"
                               onClick={() => handleAddSubject(code)}
                             >
                               <Plus size={12} />
@@ -471,18 +479,18 @@ export default function InterimEvaluationHub({ onNavigateToCashier }) {
 
             {/* Selected Subjects Summary Footer */}
             <div className="tab1-selection-summary-card">
-              <div className="summary-units-text">
-                <span>Selected Subjects: <strong>{selectedSubjectCodes.length}</strong></span>
+              <div className="summary-units-text ui-cell-nowrap">
+                <span>Selected: <strong className="tabular-nums">{selectedSubjectCodes.length}</strong></span>
                 <span>•</span>
-                <span>Total Units: <strong className="tabular-nums">{totalSelectedUnits.toFixed(1)} Units</strong></span>
+                <span>Units: <strong className="tabular-nums">{totalSelectedUnits.toFixed(1)}</strong></span>
               </div>
               <button
                 type="button"
-                className="btn-proceed-step"
+                className="btn-proceed-step ui-cell-nowrap"
                 onClick={() => setActiveTab('assign-sections')}
                 disabled={selectedSubjectCodes.length === 0}
               >
-                <span>Proceed to Assign Sections</span>
+                <span>Assign Sections</span>
                 <ArrowRight size={15} />
               </button>
             </div>

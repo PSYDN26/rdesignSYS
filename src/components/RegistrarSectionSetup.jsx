@@ -8,7 +8,8 @@ import {
   subscribeSubjects,
   checkScheduleConflict 
 } from '../data/examMockData';
-import { Plus, Sliders, X, Check, AlertTriangle } from 'lucide-react';
+import { Plus, Sliders, Trash2, X, Check, AlertTriangle } from 'lucide-react';
+import RowActionMenu from './ui/RowActionMenu';
 import './RegistrarSectionSetup.css';
 
 const AVAILABLE_PRIORITY_TAGS = [
@@ -175,8 +176,8 @@ export default function RegistrarSectionSetup({ onNavigateToRuns }) {
             className="btn-primary-action"
             onClick={openAddModal}
           >
-            <Plus size={16} strokeWidth={2.2} />
-            <span>+ Add Section</span>
+            <Plus size={15} strokeWidth={2.2} />
+            <span>Add Section</span>
           </button>
         </div>
       </header>
@@ -184,14 +185,14 @@ export default function RegistrarSectionSetup({ onNavigateToRuns }) {
       {/* Toolbar */}
       <div className="section-toolbar">
         <div className="section-subject-select-wrapper">
-          <label htmlFor="filter-subject" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#475569' }}>Offered Subject:</label>
+          <label htmlFor="filter-subject" style={{ fontSize: '12px', fontWeight: 600, color: '#475569', whiteSpace: 'nowrap' }}>Subject:</label>
           <select
             id="filter-subject"
             className="section-subject-select"
             value={selectedSubjectFilter}
             onChange={(e) => setSelectedSubjectFilter(e.target.value)}
           >
-            <option value="ALL">All Offered Subjects ({sectionsList.length} Sections)</option>
+            <option value="ALL">All Offered Subjects ({sectionsList.length})</option>
             {subjectsList.map((subj) => {
               const code = subj.code || subj.subjectCode;
               return (
@@ -204,8 +205,8 @@ export default function RegistrarSectionSetup({ onNavigateToRuns }) {
         </div>
 
         <div className="section-stats-summary">
-          <span>Capacity: <strong>{totalCapacitySum}</strong></span>
-          <span>Preferential Slots: <strong>{totalPreferentialSum}</strong></span>
+          <span>Capacity: <strong className="tabular-nums">{totalCapacitySum}</strong></span>
+          <span>Priority Slots: <strong className="tabular-nums">{totalPreferentialSum}</strong></span>
         </div>
       </div>
 
@@ -214,22 +215,22 @@ export default function RegistrarSectionSetup({ onNavigateToRuns }) {
         <table className="section-table">
           <thead>
             <tr>
-              <th style={{ width: '130px' }}>Section</th>
+              <th>Section</th>
               <th>Subject</th>
               <th>Schedule</th>
               <th>Room</th>
               <th>Instructor</th>
-              <th style={{ width: '90px', textAlign: 'right' }}>Capacity</th>
-              <th style={{ width: '100px', textAlign: 'right' }}>Enrolled</th>
-              <th>Preferential Slots &amp; Priority Groups</th>
-              <th style={{ width: '130px', textAlign: 'center' }}>Action</th>
+              <th className="ui-cell-num">Cap</th>
+              <th className="ui-cell-num">Enrolled</th>
+              <th>Priority Slots</th>
+              <th className="ui-cell-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredSections.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>
-                  No sections found for the selected subject. Click "+ Add Section" to create one.
+                <td colSpan={9} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                  No sections found for the selected subject.
                 </td>
               </tr>
             ) : (
@@ -238,38 +239,59 @@ export default function RegistrarSectionSetup({ onNavigateToRuns }) {
                 const enrolled = sec.enrolledCount || 0;
                 const pref = sec.preferentialSlots || 0;
                 const tags = sec.preferentialTags || [];
+                const secLabel = sec.sectionName || sec.sectionCode;
 
                 return (
                   <tr key={sec.id}>
-                    <td className="section-name-cell">{sec.sectionName || sec.sectionCode}</td>
-                    <td style={{ fontWeight: 600, color: '#042B4E' }}>{sec.subjectCode}</td>
-                    <td style={{ color: '#0f172a' }}>{sec.schedule || `${sec.days} ${sec.time}`}</td>
-                    <td style={{ color: '#475569' }}>{sec.room}</td>
-                    <td style={{ color: '#475569' }}>{sec.assignedInstructor}</td>
-                    <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{cap}</td>
-                    <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: enrolled >= cap ? '#dc2626' : '#166534', fontWeight: 600 }}>
-                      {enrolled} / {cap}
+                    <td className="section-name-cell ui-cell-nowrap">{secLabel}</td>
+                    <td className="ui-cell-nowrap" style={{ fontWeight: 600, color: '#042B4E' }}>{sec.subjectCode}</td>
+                    <td className="ui-cell-nowrap" style={{ color: '#0f172a' }}>{sec.schedule || `${sec.days} ${sec.time}`}</td>
+                    <td className="ui-cell-truncate" style={{ color: '#475569', maxWidth: '150px' }} title={sec.room}>{sec.room}</td>
+                    <td className="ui-cell-truncate" style={{ color: '#475569', maxWidth: '170px' }} title={sec.assignedInstructor}>{sec.assignedInstructor}</td>
+                    <td className="ui-cell-num" style={{ fontWeight: 600 }}>{cap}</td>
+                    <td className="ui-cell-num" style={{ color: enrolled >= cap ? '#dc2626' : '#166534', fontWeight: 600 }}>
+                      {enrolled}/{cap}
                     </td>
-                    <td>
-                      <span className="preferential-slot-badge">{pref} Slots</span>
+                    <td className="ui-cell-nowrap" title={tags.join(', ')}>
+                      <span className="preferential-slot-badge">{pref} slots</span>
                       {tags.length > 0 && (
-                        <div style={{ marginTop: '0.2rem' }}>
-                          {tags.map((t) => (
-                            <span key={t} className="priority-tag-pill">{t}</span>
-                          ))}
-                        </div>
+                        <span className="priority-tag-pill" style={{ marginLeft: '6px' }}>
+                          {tags[0]}{tags.length > 1 ? ` +${tags.length - 1}` : ''}
+                        </span>
                       )}
                     </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <button
-                        type="button"
-                        className="btn-manage-slots"
-                        onClick={() => openSlotModal(sec)}
-                        title={`Manage slots for ${sec.sectionName || sec.sectionCode}`}
-                      >
-                        <Sliders size={13} />
-                        <span>Manage Slots</span>
-                      </button>
+                    <td className="ui-cell-actions">
+                      <div className="ui-row-actions">
+                        <button
+                          type="button"
+                          className="btn-manage-slots"
+                          onClick={() => openSlotModal(sec)}
+                          title={`Manage slots for ${secLabel}`}
+                        >
+                          <Sliders size={13} />
+                          <span>Slots</span>
+                        </button>
+                        <RowActionMenu
+                          ariaLabel={`More actions for ${secLabel}`}
+                          actions={[
+                            {
+                              id: 'manage-slots',
+                              label: 'Manage Slots',
+                              icon: Sliders,
+                              onClick: () => openSlotModal(sec),
+                            },
+                            {
+                              id: 'delete-section',
+                              label: 'Remove Section',
+                              icon: Trash2,
+                              destructive: true,
+                              disabled: enrolled > 0,
+                              disabledReason: 'Cannot remove a section with enrolled cadets',
+                              onClick: () => {},
+                            },
+                          ]}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );

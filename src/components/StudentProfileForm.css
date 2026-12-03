@@ -3,6 +3,18 @@
    Compliant with SCMBT Design System, Bond Paper Form Design, and Unslop Heuristics
    ========================================================================== */
 
+.bond-paper-canvas .ui-stepper {
+  width: 100%;
+  max-width: 816px;
+  margin: 0 auto 16px;
+}
+
+.bond-paper-sheet .form-label,
+.bond-paper-sheet label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .profile-section-card {
   display: flex;
   flex-direction: column;

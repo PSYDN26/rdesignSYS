@@ -91,27 +91,22 @@ export default function RegistrarEnrollmentConfirm() {
       {/* Workspace Header Banner */}
       <div className="confirm-header-card">
         <div className="confirm-header-left">
-          <div className="confirm-tag-strip">
-            <span className="gate-tag">Gate 15</span>
-            <span className="office-tag">Office of the College Registrar</span>
-            <span className="term-tag">AY 2024–2025 2nd Semester</span>
-          </div>
-          <h1>Enrollment Confirmation & Certificate of Enrollment (COE)</h1>
-          <p>Confirm verified paid Cadets, assign official COE numbers, and print Certificates of Enrollment.</p>
+          <h1>Enrollment Confirmation &amp; COE</h1>
+          <p>AY 2024–2025 • 2nd Semester — Confirm paid cadets and issue official COEs.</p>
         </div>
 
         <div className="confirm-header-metrics">
           <div className="metric-pill">
-            <span className="pill-label">Total Cadets:</span>
-            <strong>{cadetsList.length}</strong>
+            <span className="pill-label">Total</span>
+            <strong className="tabular-nums">{cadetsList.length}</strong>
           </div>
           <div className="metric-pill pill-enrolled">
-            <span className="pill-label">Officially Enrolled:</span>
-            <strong>{cadetsList.filter((c) => c.enrollmentStatus === 'Officially Enrolled').length}</strong>
+            <span className="pill-label">Enrolled</span>
+            <strong className="tabular-nums">{cadetsList.filter((c) => c.enrollmentStatus === 'Officially Enrolled').length}</strong>
           </div>
           <div className="metric-pill pill-pending">
-            <span className="pill-label">Pending Confirmation:</span>
-            <strong>{cadetsList.filter((c) => c.enrollmentStatus === 'Pending Confirmation').length}</strong>
+            <span className="pill-label">Pending</span>
+            <strong className="tabular-nums">{cadetsList.filter((c) => c.enrollmentStatus === 'Pending Confirmation').length}</strong>
           </div>
         </div>
       </div>
@@ -122,70 +117,73 @@ export default function RegistrarEnrollmentConfirm() {
         </div>
       )}
 
-      {/* Control Filter Bar */}
-      <div className="confirm-toolbar-card">
-        <div className="search-filter-wrapper">
-          <Search size={16} color="#64748b" />
-          <input
-            type="text"
-            placeholder="Search Cadet Name, Student Number, or COE..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-filter-input"
-          />
-        </div>
-
-        <div className="filter-button-group">
-          <button
-            type="button"
-            className={`filter-btn ${statusFilter === 'ALL' ? 'active-filter' : ''}`}
-            onClick={() => setStatusFilter('ALL')}
-          >
-            All ({cadetsList.length})
-          </button>
-          <button
-            type="button"
-            className={`filter-btn ${statusFilter === 'PENDING' ? 'active-filter' : ''}`}
-            onClick={() => setStatusFilter('PENDING')}
-          >
-            Pending Confirmation ({cadetsList.filter((c) => c.enrollmentStatus === 'Pending Confirmation').length})
-          </button>
-          <button
-            type="button"
-            className={`filter-btn ${statusFilter === 'ENROLLED' ? 'active-filter' : ''}`}
-            onClick={() => setStatusFilter('ENROLLED')}
-          >
-            Officially Enrolled ({cadetsList.filter((c) => c.enrollmentStatus === 'Officially Enrolled').length})
-          </button>
-          <button
-            type="button"
-            className={`filter-btn ${statusFilter === 'HOLD' ? 'active-filter' : ''}`}
-            onClick={() => setStatusFilter('HOLD')}
-          >
-            On Hold ({cadetsList.filter((c) => c.enrollmentStatus.includes('Hold')).length})
-          </button>
-        </div>
-      </div>
-
-      {/* Cadets Roster Table */}
+      {/* Unified Cadets Roster Table Card with Compact Toolbar */}
       <div className="cadets-roster-table-card">
-        <table className="confirm-roster-table">
+        <div className="ui-table-toolbar">
+          <div className="ui-table-toolbar-left">
+            <div className="search-filter-wrapper">
+              <Search size={15} color="#64748b" />
+              <input
+                type="text"
+                placeholder="Search cadet, student no., or COE..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-filter-input"
+              />
+            </div>
+          </div>
+
+          <div className="ui-table-toolbar-right">
+            <div className="filter-button-group">
+              <button
+                type="button"
+                className={`filter-btn ${statusFilter === 'ALL' ? 'active-filter' : ''}`}
+                onClick={() => setStatusFilter('ALL')}
+              >
+                All ({cadetsList.length})
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${statusFilter === 'PENDING' ? 'active-filter' : ''}`}
+                onClick={() => setStatusFilter('PENDING')}
+              >
+                Pending ({cadetsList.filter((c) => c.enrollmentStatus === 'Pending Confirmation').length})
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${statusFilter === 'ENROLLED' ? 'active-filter' : ''}`}
+                onClick={() => setStatusFilter('ENROLLED')}
+              >
+                Enrolled ({cadetsList.filter((c) => c.enrollmentStatus === 'Officially Enrolled').length})
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${statusFilter === 'HOLD' ? 'active-filter' : ''}`}
+                onClick={() => setStatusFilter('HOLD')}
+              >
+                Hold ({cadetsList.filter((c) => c.enrollmentStatus.includes('Hold')).length})
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <table className="confirm-roster-table confirm-table">
           <thead>
             <tr>
-              <th>Cadet Details</th>
-              <th>Program & Section</th>
-              <th>Official Receipt</th>
-              <th>Amount Paid</th>
-              <th>Total Units</th>
-              <th>Enrollment Status</th>
-              <th style={{ textAlign: 'right' }}>Registrar Action</th>
+              <th>Cadet</th>
+              <th>Program &amp; Section</th>
+              <th>Receipt No.</th>
+              <th className="ui-cell-num">Paid</th>
+              <th className="ui-cell-num">Units</th>
+              <th>Status</th>
+              <th className="ui-cell-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredCadets.length === 0 ? (
               <tr>
                 <td colSpan="7" className="empty-roster-cell">
-                  No Cadets match the selected filter criteria.
+                  No cadets match the selected filter.
                 </td>
               </tr>
             ) : (
@@ -196,7 +194,7 @@ export default function RegistrarEnrollmentConfirm() {
                 return (
                   <tr key={cadet.id} className={isEnrolled ? 'row-enrolled' : ''}>
                     {/* Cadet Details */}
-                    <td>
+                    <td className="ui-cell-nowrap">
                       <div className="cadet-name-block">
                         <strong>{cadet.fullName}</strong>
                         <span className="cadet-sub-id">{cadet.cadetNumber}</span>
@@ -206,48 +204,48 @@ export default function RegistrarEnrollmentConfirm() {
                     {/* Program & Section */}
                     <td>
                       <div className="cadet-program-block">
-                        <span>{cadet.program}</span>
-                        <strong className="section-pill">{cadet.sectionCode}</strong>
+                        <span className="ui-cell-truncate" style={{ maxWidth: '200px' }} title={cadet.program}>{cadet.program}</span>
+                        <strong className="section-pill ui-cell-nowrap">{cadet.sectionCode}</strong>
                       </div>
                     </td>
 
-                    {/* Official Receipt */}
-                    <td>
+                    {/* Official Receipt (Never wrap critical identifier) */}
+                    <td className="ui-cell-nowrap">
                       {cadet.latestReceiptNo ? (
-                        <span className="receipt-tag-valid">
+                        <span className="receipt-tag-valid ui-cell-nowrap tabular-nums">
                           {cadet.latestReceiptNo}
                         </span>
                       ) : (
-                        <span className="receipt-tag-missing">No Receipt</span>
+                        <span className="receipt-tag-missing ui-cell-nowrap">Unpaid</span>
                       )}
                     </td>
 
                     {/* Amount Paid */}
-                    <td className="tabular-nums">
+                    <td className="ui-cell-num">
                       ₱{Number(cadet.amountPaid || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </td>
 
                     {/* Total Units */}
-                    <td className="tabular-nums units-cell">
-                      {Number(cadet.totalUnits || 0).toFixed(1)} Units
+                    <td className="ui-cell-num units-cell">
+                      {Number(cadet.totalUnits || 0).toFixed(1)}
                     </td>
 
-                    {/* Status Badge */}
-                    <td>
+                    {/* Single-Line Status Badge */}
+                    <td className="ui-cell-nowrap">
                       {isEnrolled ? (
-                        <span className="badge-enrolled">
+                        <span className="badge-enrolled ui-cell-nowrap">
                           <CheckCircle2 size={12} />
-                          <span>Officially Enrolled</span>
+                          <span>Enrolled</span>
                         </span>
                       ) : isHold ? (
-                        <span className="badge-hold">
+                        <span className="badge-hold ui-cell-nowrap">
                           <AlertCircle size={12} />
-                          <span>Hold</span>
+                          <span>Blocked</span>
                         </span>
                       ) : (
-                        <span className="badge-pending">
+                        <span className="badge-pending ui-cell-nowrap">
                           <Calendar size={12} />
-                          <span>Pending Confirmation</span>
+                          <span>Pending</span>
                         </span>
                       )}
                     </td>

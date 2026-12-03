@@ -16,6 +16,7 @@ import {
   Plus,
   Trash2
 } from 'lucide-react';
+import ConnectedStepper from './ui/ConnectedStepper';
 import './StudentProfileForm.css';
 
 const DEFAULT_ACCOMPLISHED_DATE = '2024-08-15';
@@ -246,7 +247,23 @@ export default function StudentProfileForm({ currentStep = 1, onStepChange, onSa
 
   return (
     <div className="bond-paper-canvas">
-      
+      {/* Connected-Circle 5-Step Progress Indicator (Sections 18-20) */}
+      <ConnectedStepper
+        ariaLabel="Cadet profile steps"
+        steps={stepsList.map((s) => ({
+          id: s.num,
+          number: s.num,
+          label: s.label,
+          status:
+            currentStep === s.num
+              ? 'current'
+              : completedSteps.includes(s.num)
+              ? 'completed'
+              : 'pending',
+        }))}
+        onStepClick={(step) => onStepChange(step.id)}
+      />
+
       {/* THE PHYSICAL BOND PAPER SHEET */}
       <article className="bond-paper-sheet" aria-label="Official Student Profile Form">
         
