@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "repository": "PSYDN26/rdesignSYS",
+  "progress_register": "NAVIS_V3_IMPLEMENTATION_PROGRESS.md",
+  "decision_register": ".rskye/DECISION_REGISTER.md",
+  "tasks": [
+    {
+      "id": "PROMPT-01",
+      "status": "VERIFIED_REPORTED"
+    },
+    {
+      "id": "PROMPT-02",
+      "status": "VERIFIED_REPORTED",
+      "independent_review": "PENDING"
+    },
+    {
+      "id": "PROMPT-03",
+      "status": "PREPARED_WITH_BLOCKED_REMOTE_GATE",
+      "instruction": ".rskye/instructions/PROMPT-03.md",
+      "dependencies": [
+        "PROMPT-02"
+      ],
+      "allowed_scope": "Owner-initiated safe local preparation and tests; read-only MCP inspection when connected; no remote writes, merge or policy activation without separate authorization",
+      "gates": [
+        "D-03",
+        "D-04",
+        "D-05",
+        "D-06",
+        "D-08"
+      ],
+      "remote_migration_authorized": false,
+      "supplementary_changes": [
+        "CR-001",
+        "CR-002"
+      ],
+      "owner_reported_gates": {
+        "D-08": "BLOCKED_MCP_CONNECTION",
+        "D-03": "STRUCTURE_PROPOSED",
+        "D-04": "STRUCTURE_PROPOSED",
+        "D-05": "STRUCTURE_PROPOSED",
+        "D-06": "STRUCTURE_PROPOSED",
+        "PR-1": "DRAFT_OWNER_REVIEW",
+        "D-02": "DEFERRED_TO_PROMPT-04"
+      }
+    },
+    {
+      "id": "PROMPT-04",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-03"
+      ]
+    },
+    {
+      "id": "PROMPT-05",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-02",
+        "PROMPT-03"
+      ]
+    },
+    {
+      "id": "PROMPT-06",
+      "status": "PENDING",
+      "dependencies": [
+        "PROMPT-03",
+        "PROMPT-04",
+        "PROMPT-05"
+      ]
+    }
+  ]
+}
